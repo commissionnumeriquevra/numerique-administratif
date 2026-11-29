@@ -73,7 +73,12 @@
       attemptMeta() {
         const o = ctx._obs;
         // « Avec aide » = indice demandé ou formateur appelé pendant l'essai (aide réellement utilisée).
-        return { lvl: ctx.level, aided: o.hints > 0 || o.help > 0, hints: o.hints, hintMax: o.hintMax, help: o.help, corr: o.corr, spin: o.spin, v: 2 };
+        // Lieu : « atelier » si l'essai a lieu pendant une séance démarrée par le formateur, sinon « maison ».
+        // Rien n'est noté si le formateur n'a jamais utilisé le bouton « Démarrer l'atelier ».
+        const ses = AN.student?.state?.workshop?.session;
+        const now = Date.now();
+        const where = ses ? (now >= ses.start && now < ses.end ? "atelier" : "maison") : null;
+        return { where, lvl: ctx.level, aided: o.hints > 0 || o.help > 0, hints: o.hints, hintMax: o.hintMax, help: o.help, corr: o.corr, spin: o.spin, v: 2 };
       },
 
       act(name, fn) { ctx._acts[name] = fn; },

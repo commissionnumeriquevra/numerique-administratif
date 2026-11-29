@@ -80,6 +80,7 @@
       pct: x.t ? x.s / x.t : 0,
       // « avec aide » : indice demandé ou formateur appelé (essais récents) ; essais anciens : niveau Débutant (astuce alors toujours affichée)
       aided: x.aided != null ? !!x.aided : (x.lvl || m.level || "beginner") === "beginner",
+      where: x.where || null,
       help: x.help || 0, hints: x.hints || 0, hintMax: x.hintMax || 0, spin: x.spin || 0, corr: x.corr || 0, conf: x.conf ?? null, lvl: x.lvl || m.level || "beginner"
     }));
   }
@@ -232,7 +233,11 @@
       started: prof.filter(p => p.att.length).length,
       due: prof.filter(p => p.due).length,
       weakReviews: prof.filter(p => p.reviewWeak).length,
-      trend, last: att.length ? att[att.length - 1].at : null
+      trend, last: att.length ? att[att.length - 1].at : null,
+      home: att.filter(a => a.where === "maison").length,                 // essais faits à la maison
+      homeAuto: att.filter(a => a.where === "maison" && a.ok && !a.aided).length,
+      // compétences réussies seul(e) à la maison alors qu'en atelier elles demandaient encore de l'aide
+      homeGrow: prof.filter(p => p.att.some(a => a.where === "atelier" && a.aided) && p.att.some(a => a.where === "maison" && a.ok && !a.aided)).map(p => p.sk)
     };
     const why = [];
     let status;

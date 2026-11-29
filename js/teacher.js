@@ -105,7 +105,30 @@
     if (!T.teacher) return;
     renderBadges();
     renderGroupPicker();
+    renderSession();
     ({ dashboard: renderDashboard, live: renderLive, groups: renderGroups, participants: renderParticipants, missions: renderMissions, chapters: renderChapters, messages: renderMessages, stats: renderStats, analytics: renderAnalytics, quick: renderQuick })[T.view]?.();
+  }
+  /* ---------- séance en cours : distingue les essais « en atelier » et « à la maison » ---------- */
+  const SESSION_MS = 3 * 3600 * 1000;
+  const sessionOn = w => !!(w?.session && Date.now() >= w.session.start && Date.now() < w.session.end);
+  function renderSession() {
+    const b = $("#sessionBtn"); if (!b) return;
+    const w = active(); b.disabled = !w;
+    if (sessionOn(w)) { b.textContent = `🟢 Atelier en cours (jusqu'à ${new Date(w.session.end).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}) · Terminer`; b.classList.add("on"); }
+    else { b.textContent = "🏫 Démarrer l'atelier"; b.classList.remove("on"); }
+  }
+  async function startSession(w, silent = false) {
+    if (!w || sessionOn(w)) return;
+    const now = Date.now();
+    await T.store.updateWorkshop(w.id, { session: { start: now, end: now + SESSION_MS } });
+    if (!silent) toast("Atelier démarré : les essais des 3 prochaines heures seront notés « en atelier ». Le reste du temps, « à la maison ».", "good", 6000);
+  }
+  async function toggleSession() {
+    const w = active(); if (!w) return;
+    try {
+      if (sessionOn(w)) { await T.store.updateWorkshop(w.id, { session: { ...w.session, end: Date.now() } }); toast("Atelier terminé : les prochains essais seront notés « à la maison ».", "good"); }
+      else await startSession(w);
+    } catch (e) { toast(e.message, "bad"); }
   }
   function renderBadges() {
     const unread = T.data.messages.filter(m => m.from === "student" && !m.readByTeacher).length;
@@ -355,6 +378,7 @@
   async function openKey(k) {
     const w = active(); const r = lockedByType(w).find(x => x.k === k); if (!r) return;
     try {
+      await startSession(w, true); // ouvrir une mission en séance = l'atelier a commencé
       await Promise.all(r.list.map(({ m, s }) => T.store.updateMission(w.id, s.id, m.id, { locked: false })));
       toast(`Ouverte pour ${r.list.length} participant(s) : ils peuvent la faire maintenant, et la refaire à la maison.`, "good", 5000);
     } catch (e) { toast(e.message, "bad"); }
@@ -656,7 +680,9 @@
           <span><b>${attempts.length}</b> essai(s) noté(s)</span>
           <span><b>${helpN}</b> essai(s) avec appel au formateur</span>
           <span><b>${spinN}</b> essai(s) avec blocage répété</span>
+          <span><b>${ov.m.home}</b> essai(s) à la maison${ov.m.home ? `, dont <b>${ov.m.homeAuto}</b> réussi(s) sans aide` : ""}</span>
         </div>
+        ${ov.m.homeGrow.length ? `<p class="lg-grow">🏠✨ Réussit maintenant <b>seul(e) à la maison</b> ce qui demandait de l'aide en atelier : ${ov.m.homeGrow.map(sk => `${sk.icon} ${esc(sk.label)}`).join(", ")}. Beau signe d'autonomie.</p>` : ""}
         ${attempts.length >= 2 ? `<p class="muted">Trajectoire de l'aide (derniers essais) : ${esc(autoTraj)}</p>` : ""}
         ${confs.length ? `<p class="muted">Confiance déclarée en fin de mission : ${confs.slice(-4).map(a => ["« pas encore »", "« avec un mémo »", "« oui, seul(e) »"][a.conf]).join(", ")}</p>` : ""}
       </div>
@@ -733,11 +759,11 @@
       <th>Participant</th><th>État</th><th title="Missions terminées / attribuées">Missions</th><th title="Moyenne au premier essai, 6 derniers essais">Réussite récente</th>
       <th title="Part des derniers essais réussis sans indice ni appel">Sans aide</th><th title="Indices demandés par essai (derniers essais)">Indices / essai</th>
       <th>Appels formateur</th><th title="Derniers essais avec blocage répété">Blocages</th><th title="Compétences réussies sans aide / retenues dans le temps">Compétences seul(e) / retenues</th>
-      <th title="Évolution entre la 1re et la 2e moitié des essais">Tendance</th><th>Dernier essai</th></tr></thead><tbody>
+      <th title="Évolution entre la 1re et la 2e moitié des essais">Tendance</th><th title="Essais faits à la maison (dont réussis sans aide)">🏠 Maison</th><th>Dernier essai</th></tr></thead><tbody>
       ${sorted.map(r => { const m = r.ov.m; return `<tr><td><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button></td>
         <td>${L.STATUS[r.ov.status].icon} ${esc(L.STATUS[r.ov.status].label)}</td><td>${m.done}/${m.assigned}</td><td>${pct20(m.recentRate)}</td><td>${pctN(m.autoShare)}</td>
         <td>${m.hintsPer == null ? "—" : m.hintsPer.toFixed(1)}</td><td>${m.helpCalls}</td><td>${m.spins}</td><td>${m.acquired} / ${m.retained}</td>
-        <td>${m.trend == null ? "—" : m.trend > 0 ? `↗ +${m.trend}` : m.trend < 0 ? `↘ ${m.trend}` : "→"}</td><td>${dateFR(m.last)}</td></tr>`; }).join("")}
+        <td>${m.trend == null ? "—" : m.trend > 0 ? `↗ +${m.trend}` : m.trend < 0 ? `↘ ${m.trend}` : "→"}</td><td>${m.home ? `${m.home} <small>(${m.homeAuto} seul)</small>` : "—"}</td><td>${dateFR(m.last)}</td></tr>`; }).join("")}
       </tbody></table></div></section>`;
   }
   function lgHistory(prof) {
@@ -745,8 +771,8 @@
     if (!att.length) return "";
     const conf = ["« pas encore »", "« avec un mémo »", "« oui, seul(e) »"];
     return `<details class="lg-hist" open><summary>Historique des essais (15 derniers)</summary><div class="lg-matrix"><table class="cyber-table"><thead><tr>
-      <th>Date</th><th>Mission</th><th>Compétence</th><th>Score</th><th>Aide</th><th>Corrections</th><th>Blocage</th><th>Confiance</th></tr></thead><tbody>
-      ${att.map(a => `<tr><td>${dateFR(a.at)}</td><td>${esc(AN.catalog.missions[a.type]?.short || AN.catalog.label(a.type))}</td><td>${a.sk.icon} ${esc(a.sk.label)}</td>
+      <th>Date</th><th>Lieu</th><th>Mission</th><th>Compétence</th><th>Score</th><th>Aide</th><th>Corrections</th><th>Blocage</th><th>Confiance</th></tr></thead><tbody>
+      ${att.map(a => `<tr><td>${dateFR(a.at)}</td><td>${a.where === "maison" ? "🏠 maison" : a.where === "atelier" ? "🏫 atelier" : "—"}</td><td>${esc(AN.catalog.missions[a.type]?.short || AN.catalog.label(a.type))}</td><td>${a.sk.icon} ${esc(a.sk.label)}</td>
         <td class="${a.ok ? "ok" : "ko"}">${Math.round(a.pct * 20)}/20</td>
         <td>${a.aided ? `${a.hints ? `${a.hints} indice(s)` : ""}${a.hints && a.help ? " + " : ""}${a.help ? "formateur appelé" : ""}${!a.hints && !a.help ? "niveau Débutant" : ""}` : "sans aide"}</td>
         <td>${a.corr || 0}</td><td>${a.spin ? "oui" : "—"}</td><td>${a.conf != null ? conf[a.conf] : "—"}</td></tr>`).join("")}
@@ -820,10 +846,10 @@
   }
   function exportAnalyticsCsv() {
     const L = AN.learning;
-    const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Rappel prévu", "Ce qui coince", "Suggestion"]];
+    const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Essais à la maison", "Rappel prévu", "Ce qui coince", "Suggestion"]];
     lgParticipants().forEach(p => L.profile(missionsOf(p.id), p.seat.validated || {}, Date.now(), p.seat.quizHistory).filter(x => x.att.length).forEach(x => {
       const d = L.decide(x);
-      rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
+      rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.att.filter(a => a.where === "maison").length, x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
     }));
     if (rows.length === 1) return toast("Pas encore de mission notée à exporter.", "bad");
     const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
@@ -862,6 +888,8 @@
     $$("[data-jump]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.jump)));
     $("#teacherLogoutBtn").addEventListener("click", stop);
     $("#newGroupBtn").addEventListener("click", () => { switchView("groups"); $("#workshopName").focus(); });
+    $("#sessionBtn")?.addEventListener("click", toggleSession);
+    setInterval(renderSession, 60000);
     $("#activeGroupSelect").addEventListener("change", e => { T.activeWid = e.target.value; T.thread = null; $("#teacherThread").dataset.thread = ""; render(); });
     $("#teacherGlobalSearch").addEventListener("input", renderDashboard);
     $("#groupFilterStatus").addEventListener("change", renderDashboard);

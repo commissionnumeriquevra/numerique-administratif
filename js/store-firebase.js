@@ -262,7 +262,8 @@
         fb.onSnapshot(P.sub(wid, sid, "messages"), s => { st.messages = data(s); ready.add(2); emit(); }, () => {}),
         fb.onSnapshot(P.sub(wid, sid, "achievements"), s => { st.achievements = data(s); ready.add(3); emit(); }, () => {})
       ];
-      fb.getDoc(P.w(wid)).then(w => { st.workshop = w.exists() ? { id: w.id, ...w.data() } : null; emit(); }).catch(() => {});
+      // suivi en direct du groupe : sert à savoir si l'atelier est en cours (essai « en atelier » ou « à la maison »)
+      unsubs.push(fb.onSnapshot(P.w(wid), w => { st.workshop = w.exists() ? { id: w.id, ...w.data() } : null; emit(); }, () => {}));
       return () => unsubs.forEach(u => u());
     },
     async updateMySeat(wid, sid, patch) { await fb.updateDoc(P.s(wid, sid), patch); },
