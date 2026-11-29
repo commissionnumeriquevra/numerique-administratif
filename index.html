@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧭%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css?v=20261113a">
   <link rel="stylesheet" href="css/missions.css?v=20261113a">
-  <link rel="stylesheet" href="css/teacher.css?v=20261113a">
+  <link rel="stylesheet" href="css/teacher.css?v=20261129a">
   <link rel="stylesheet" href="css/mail.css?v=20261113a">
   <link rel="stylesheet" href="css/browser.css?v=20261113a">
   <link rel="stylesheet" href="css/comptes.css?v=20261113a">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/clic-master.css?v=20261113a">
   <link rel="stylesheet" href="css/lesson.css?v=20261128a">
   <link rel="stylesheet" href="css/live.css?v=20261113a">
-  <link rel="stylesheet" href="css/exercise.css?v=20261129a">
+  <link rel="stylesheet" href="css/exercise.css?v=20261129b">
 </head>
 <body>
   <a class="skip-link" href="#app">Aller au contenu</a>
@@ -97,7 +97,7 @@
             <button class="teacher-nav-btn" data-view="missions" type="button">✦ Missions</button>
             <button class="teacher-nav-btn" data-view="messages" type="button">✉ Messagerie <span class="nav-badge"></span></button>
             <button class="teacher-nav-btn" data-view="stats" type="button">% Statistiques</button>
-            <button class="teacher-nav-btn" data-view="analytics" type="button">📊 Analytics</button>
+            <button class="teacher-nav-btn" data-view="analytics" type="button">🎯 Suivi des compétences</button>
             <button class="teacher-nav-btn" data-view="quick" type="button">⚡ Réponses rapides</button>
           </nav>
           <div class="sidebar-footer" id="syncStatus"></div>
@@ -230,74 +230,25 @@
             </div>
           </section>
 
-          <!-- Analytics : Points forts, faibles et progression personnalisée -->
+          <!-- Suivi des compétences : stades de maîtrise, signaux, suggestions (le médiateur décide) -->
           <section id="tv-analytics" class="teacher-view">
             <div class="panel-head">
               <div>
-                <p class="terminal-kicker">// LEARNING_ANALYTICS</p>
-                <h2>Points forts et faibles</h2>
-                <p>Analyse comportementale : temps/missions, mouvements souris, hésitations, erreurs.</p>
+                <p class="terminal-kicker">// SUIVI_DES_COMPÉTENCES</p>
+                <h2>Suivi des compétences</h2>
+                <p>Ce que chacun sait faire, avec ou sans aide, et si c'est retenu dans le temps. Le temps passé n'est jamais utilisé : lent ne veut pas dire en difficulté. Les suggestions sont des propositions : vous décidez.</p>
               </div>
               <div class="group-card-actions">
                 <select id="analyticsParticipant" class="cyber-select" aria-label="Participant"></select>
                 <button id="exportAnalyticsBtn" class="cyber-btn secondary" type="button">⇩ Exporter</button>
               </div>
             </div>
+            <section class="cyber-panel" id="lgGroup"></section>
             <section class="cyber-panel">
-              <div id="analyticsNotAvailable" class="empty-state">Sélectionnez un participant pour voir son analyse détaillée.</div>
-              <div id="analyticsContent" class="hidden">
-                <div class="analytics-grid">
-                  <article class="metric-card cyan">
-                    <span class="metric-icon">⏱</span>
-                    <div>
-                      <small>Temps moyen par mission</small>
-                      <strong id="analyticTime">-</strong>
-                    </div>
-                  </article>
-                  <article class="metric-card green">
-                    <span class="metric-icon">💡</span>
-                    <div>
-                      <small>Autonomie</small>
-                      <strong id="analyticAuto">-</strong>
-                    </div>
-                  </article>
-                  <article class="metric-card amber">
-                    <span class="metric-icon">⚠️</span>
-                    <div>
-                      <small>Hésitations</small>
-                      <strong id="analyticHesitation">-</strong>
-                    </div>
-                  </article>
-                  <article class="metric-card red">
-                    <span class="metric-icon">❌</span>
-                    <div>
-                      <small>Taux d'erreur</small>
-                      <strong id="analyticErrors">-</strong>
-                    </div>
-                  </article>
-                </div>
-
-                <div class="analytics-section">
-                  <h3>Points forts</h3>
-                  <div id="analyticsStrengths" class="analytics-list"></div>
-                </div>
-
-                <div class="analytics-section">
-                  <h3>Domaines de progression</h3>
-                  <div id="analyticsWeaknesses" class="analytics-list"></div>
-                </div>
-
-                <div class="analytics-section">
-                  <h3>Étapes difficiles</h3>
-                  <div id="analyticsDifficultSteps" class="analytics-table"></div>
-                </div>
-
-                <div class="analytics-section">
-                  <h3>Recommandations personnalisées</h3>
-                  <div id="analyticsRecommendation" class="analytics-box"></div>
-                </div>
-              </div>
+              <div id="analyticsNotAvailable" class="empty-state">Sélectionnez un participant pour voir son suivi détaillé.</div>
+              <div id="analyticsContent" class="hidden"></div>
             </section>
+            <details class="cyber-panel lg-legend"><summary>Comment lire ce suivi ? (stades et règles)</summary><div id="lgLegend"></div></details>
           </section>
 
           <!-- Réponses rapides -->
@@ -419,7 +370,8 @@
   <script src="js/quiz.js?v=20261113a"></script>
   <script src="js/a11y.js?v=20261113a"></script>
   <script src="js/analytics.js?v=20261113a"></script>
-  <script src="js/missions/runtime.js?v=20261129a"></script>
+  <script src="js/learning.js?v=20261129b"></script>
+  <script src="js/missions/runtime.js?v=20261129b"></script>
   <script src="js/missions/basics.js?v=20261113a"></script>
   <script src="js/missions/documents.js?v=20261113a"></script>
   <script src="js/missions/demarches.js?v=20261113a"></script>
@@ -458,8 +410,8 @@
   <script src="js/games/peripheriques-games.js?v=20261113a"></script>
   <script src="js/games/franceconnect-games.js?v=20261113a"></script>
   <script src="js/games/souris-clavier-games.js?v=20261113a"></script>
-  <script src="js/student.js?v=20261129a"></script>
-  <script src="js/teacher.js?v=20261113a"></script>
+  <script src="js/student.js?v=20261129c"></script>
+  <script src="js/teacher.js?v=20261129b"></script>
   <script src="js/app.js?v=20261113a"></script>
 </body>
 </html>

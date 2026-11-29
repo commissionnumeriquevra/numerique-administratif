@@ -559,133 +559,139 @@
     AN.util.downloadBlob(`bilan_atelier_${new Date().toISOString().slice(0, 10)}.csv`, new Blob([csv], { type: "text/csv;charset=utf-8" }));
   }
 
-  /* ======================= ANALYTICS — Points forts/faibles ======================= */
+  /* ======================= SUIVI DES COMPÉTENCES (AN.learning) =======================
+     Indicateurs retenus d'après le dossier pédagogique : réussite sans aide, réussite différée (≥ 7 j),
+     transfert sur une autre mission, trajectoire de l'aide, étapes bloquantes, patinage, calibration.
+     Jamais le temps passé, la vitesse ou le nombre de clics. */
+  const LG_TONE = { 0: "none", 3: "aided", 4: "auto", 5: "auto", 6: "solid", 7: "solid", 8: "real" };
+  function lgParticipants() {
+    const out = [];
+    groups().forEach(w => w.seats.filter(s => s.displayName).forEach(s => out.push({ id: s.id, name: s.displayName, wid: w.id, w, seat: s, group: w.name })));
+    return out;
+  }
+  function lgSignals(prof) {
+    const sig = [];
+    prof.forEach(p => {
+      const d = AN.learning.decide(p);
+      if (p.last?.spin) sig.push({ k: "spin", p, txt: `Blocage répété sur « ${p.sk.label} » au dernier essai` });
+      if (d?.kind === "simplify" && !p.last?.spin) sig.push({ k: "low", p, txt: `Réussite faible sur « ${p.sk.label} »` });
+      if (p.calib === "under") sig.push({ k: "under", p, txt: `Réussit seul(e) « ${p.sk.label} » mais ne s'en sent pas capable : à rassurer` });
+      if (p.calib === "over") sig.push({ k: "over", p, txt: `Se dit autonome sur « ${p.sk.label} », réussite encore fragile : proposer une vérification` });
+      if (p.due) sig.push({ k: "due", p, txt: `Rappel espacé à faire : « ${p.sk.label} »` });
+    });
+    return sig;
+  }
   function renderAnalytics() {
-    const participants = [];
-    groups().forEach(w => w.seats.filter(s => s.displayName).forEach(s => {
-      participants.push({ id: s.id, name: s.displayName, wid: w.id, group: w.name });
-    }));
-
+    const L = AN.learning;
+    const people = lgParticipants();
     const sel = $("#analyticsParticipant");
     const selected = sel.value;
-    sel.innerHTML = participants.length
-      ? `<option value="">Sélectionnez un participant…</option>` + participants.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.group)})</option>`).join("")
+    sel.innerHTML = people.length
+      ? `<option value="">Tout le groupe — qui regarder en priorité ?</option>` + people.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.group)})</option>`).join("")
       : `<option value="">Aucun participant</option>`;
-    if (selected && participants.some(p => p.id === selected)) sel.value = selected;
+    if (selected && people.some(p => p.id === selected)) sel.value = selected;
+    $("#lgLegend").innerHTML = `<ol class="lg-stages">${[3, 4, 5, 6, 7, 8].map(k => `<li class="t-${LG_TONE[k]}"><b>${esc(L.STAGES[k].short)}</b></li>`).join("")}</ol>
+      <p><b>Avec aide</b> = astuces affichées (niveau Débutant) ou formateur appelé pendant l'essai. <b>Réussi</b> = au moins 70 % des critères réussis du premier coup (14/20).
+      <b>Retenu</b> = réussi sans aide au moins 7 jours après une réussite précédente. <b>Réutilisé</b> = réussi sans aide sur au moins 2 missions différentes de la compétence.
+      <b>Autonomie réelle</b> : vous seul pouvez la valider, après l'avoir observée sur une vraie démarche.</p>
+      <p><b>Règles de suggestion</b> (dossier, section 9) : blocage ou réussite faible → <i>simplifier</i> ; réussi seulement avec aide → <i>retirer l'aide</i> (niveau Intermédiaire) ; 1 réussite sans aide → <i>répéter</i> ; plusieurs réussites → <i>vérifier à 7 jours</i> ; retenu → <i>autre situation</i> (transfert proche). Rappels espacés : 3 j, puis 7, 14, 30 j selon la solidité.</p>
+      <p class="muted">Les mesures portent sur les simulations de l'application. Elles ne remplacent pas votre observation, et un seul essai ne dit pas tout.</p>`;
 
-    if (!selected) {
-      $("#analyticsContent").classList.add("hidden");
-      $("#analyticsNotAvailable").classList.remove("hidden");
-      return;
-    }
+    // Vue groupe : signaux à regarder en priorité
+    const rows = people.map(pp => ({ pp, prof: L.profile(missionsOf(pp.id), pp.seat.validated || {}) })).map(x => ({ ...x, sig: lgSignals(x.prof) }));
+    const prio = { spin: 0, low: 1, over: 2, under: 3, due: 4 };
+    const flagged = rows.filter(r => r.sig.length).sort((a, b) => Math.min(...a.sig.map(x => prio[x.k])) - Math.min(...b.sig.map(x => prio[x.k])));
+    $("#lgGroup").innerHTML = `<h3>À regarder en priorité</h3>${flagged.length ? `<div class="lg-flags">${flagged.map(r => `<button type="button" class="lg-flag" data-lg-open="${r.pp.id}">
+        <strong>${esc(r.pp.name)}</strong><small>${esc(r.pp.group)}</small>
+        <ul>${r.sig.sort((a, b) => prio[a.k] - prio[b.k]).slice(0, 3).map(x => `<li class="k-${x.k}">${esc(x.txt)}</li>`).join("")}</ul></button>`).join("")}</div>`
+      : `<p class="muted">Aucun signal particulier pour le moment.</p>`}
+      ${rows.length ? `<details class="lg-matrix-wrap"><summary>Tableau du groupe (stade par compétence)</summary>${lgMatrix(rows)}</details>` : ""}`;
 
-    const p = participants.find(x => x.id === selected);
-    if (!p) return;
-
+    const p = people.find(x => x.id === sel.value);
+    if (!p) { $("#analyticsContent").classList.add("hidden"); $("#analyticsNotAvailable").classList.remove("hidden"); $("#analyticsNotAvailable").textContent = "Choisissez un participant pour voir son suivi détaillé."; return; }
     const missions = missionsOf(p.id);
-    if (!missions.length) {
-      $("#analyticsContent").classList.add("hidden");
-      $("#analyticsNotAvailable").textContent = "Aucune mission attribuée à ce participant.";
-      return;
-    }
-
-    // Analyser toutes les missions terminées
-    const completed = missions.filter(m => m.status === "done");
-    if (!completed.length) {
-      $("#analyticsContent").classList.add("hidden");
-      $("#analyticsNotAvailable").textContent = "Aucune mission terminée. Les analyses apparaîtront après completion.";
-      return;
-    }
-
-    const avgTime = Math.round(completed.reduce((s, m) => s + (m.completedAt - m.startedAt), 0) / completed.length / 1000 / 60);
-    const quizzes = completed.filter(m => m.score?.total);
-    const avgQuizScore = quizzes.length ? Math.round(quizzes.reduce((s, m) => s + (m.score.score / m.score.total) * 100, 0) / quizzes.length) : 0;
-    const helpUsed = missions.filter(m => m.hints > 0).length;
-    const avgHints = missions.filter(m => m.hints > 0).reduce((s, m) => s + m.hints, 0) / Math.max(1, missions.filter(m => m.hints > 0).length);
-
-    // Génération des recommandations
-    const strengths = [];
-    const weaknesses = [];
-
-    if (avgTime < 5) strengths.push("💨 Exécution très rapide");
-    else if (avgTime > 15) weaknesses.push("⏱ Travail ralenti, considérer du soutien");
-
-    if (avgQuizScore > 80) strengths.push("✨ Excellente compréhension");
-    else if (avgQuizScore < 50) weaknesses.push("❓ Difficultés persistantes");
-    else strengths.push("📚 Bonne progression");
-
-    if (helpUsed === 0) strengths.push("🎯 Très autonome");
-    else if (helpUsed > missions.length * 0.5) weaknesses.push("⚠️ Recours fréquent aux indices");
-
-    const difficultMissions = missions.filter(m => m.score && m.score.score / m.score.total < 0.5);
-    const strongMissions = missions.filter(m => m.score && m.score.score / m.score.total >= 0.8);
-
-    // Affichage
-    $("#analyticsContent").classList.remove("hidden");
+    const prof = L.profile(missions, p.seat.validated || {});
     $("#analyticsNotAvailable").classList.add("hidden");
+    const box = $("#analyticsContent"); box.classList.remove("hidden");
+    if (!prof.some(x => x.att.length)) { box.innerHTML = `<p class="muted">${esc(p.name)} n'a encore terminé aucune mission notée. Le suivi apparaîtra après la première.</p>`; return; }
 
-    const fmt = (s) => String(s).padStart(2, "0");
-    const timeStr = avgTime > 60 ? `${fmt(Math.floor(avgTime/60))}:${fmt(avgTime%60)}` : `${avgTime}min`;
-
-    $("#analyticTime").textContent = timeStr;
-    $("#analyticAuto").textContent = helpUsed === 0 ? "100%" : Math.round((1 - helpUsed / missions.length) * 100) + "%";
-    $("#analyticHesitation").textContent = missions.filter(m => (m.lastActivityAt - m.startedAt) / 1000 > 60).length + " pauses";
-    $("#analyticErrors").textContent = difficultMissions.length > 0 ? (difficultMissions.length + " mission(s)") : "0%";
-
-    $("#analyticsStrengths").innerHTML = strengths.length
-      ? strengths.map(s => `<div class="analytics-item"><strong>${s}</strong></div>`).join("")
-      : `<div class="analytics-item">Aucun point fort relevé pour le moment.</div>`;
-
-    $("#analyticsWeaknesses").innerHTML = weaknesses.length
-      ? weaknesses.map(w => `<div class="analytics-item weakness"><strong>${w}</strong></div>`).join("")
-      : `<div class="analytics-item">Pas de domaine de progression identifié.</div>`;
-
-    $("#analyticsDifficultSteps").innerHTML = difficultMissions.length
-      ? difficultMissions.map(m => {
-          const missionName = missionLabel(m);
-          const score = m.score ? m.score.score + "/" + m.score.total : "—";
-          const slowness = m.completedAt - m.startedAt > 600000 ? "1.5x+" : "1x";
-          return `<div class="analytics-row"><span class="step-name">${esc(missionName)}</span><span>Niveau ${levelName(m.level)}</span><span class="slowness">${score}</span></div>`;
-        }).join("")
-      : `<div class="analytics-item">Très bonne maîtrise générale !</div>`;
-
-    const recommendation = avgQuizScore > 75 && p.level === "beginner"
-      ? `✅ Peut progresser vers <b>Intermédiaire</b>`
-      : avgQuizScore < 50
-      ? `📖 Reprendre les notions : ${difficultMissions.slice(0, 2).map(m => missionLabel(m)).join(", ")}`
-      : difficultMissions.length > 0
-      ? `📌 Focus sur : ${difficultMissions.map(m => missionLabel(m)).join(", ")}`
-      : `👍 Progression normale. Continuer.`;
-
-    $("#analyticsRecommendation").innerHTML = recommendation;
+    const attempts = prof.flatMap(x => x.att);
+    const helpN = attempts.filter(a => a.help > 0).length, spinN = attempts.filter(a => a.spin > 0).length;
+    const autoTraj = attempts.slice(-6).map(a => a.aided ? "avec aide" : "seul(e)").join(" → ");
+    const confs = attempts.filter(a => a.conf != null);
+    box.innerHTML = `
+      <div class="lg-head"><h3>${esc(p.name)} <small>${esc(p.group)} · niveau ${esc(levelName(p.seat.level || "beginner"))}</small></h3>
+        <div class="lg-kpis">
+          <span><b>${prof.filter(x => x.stage >= 4).length}</b> compétence(s) réussie(s) sans aide</span>
+          <span><b>${prof.filter(x => x.stage >= 6).length}</b> retenue(s) dans le temps</span>
+          <span><b>${attempts.length}</b> essai(s) noté(s)</span>
+          <span><b>${helpN}</b> essai(s) avec appel au formateur</span>
+          <span><b>${spinN}</b> essai(s) avec blocage répété</span>
+        </div>
+        ${attempts.length >= 2 ? `<p class="muted">Trajectoire de l'aide (derniers essais) : ${esc(autoTraj)}</p>` : ""}
+        ${confs.length ? `<p class="muted">Confiance déclarée en fin de mission : ${confs.slice(-4).map(a => ["« pas encore »", "« avec un mémo »", "« oui, seul(e) »"][a.conf]).join(", ")}</p>` : ""}
+      </div>
+      <table class="cyber-table lg-table"><thead><tr><th>Compétence</th><th>Stade</th><th>Essais</th><th>Ce qui coince</th><th>Suggestion</th><th></th></tr></thead><tbody>
+      ${prof.sort((a, b) => b.stage - a.stage).map(x => {
+        const d = L.decide(x);
+        const sug = d ? `<span class="lg-kind k-${d.kind}">${{ simplify: "Simplifier", fade: "Retirer l'aide", repeat: "Répéter", recall: "Vérifier à 7 j", transfer: "Autre situation", real: "Démarche réelle" }[d.kind]}</span> ${esc(d.pro)}` : `<span class="muted">—</span>`;
+        const assignType = d?.kind === "transfer" ? d.type : d?.kind === "fade" ? d.type : null;
+        const assignLvl = d?.kind === "fade" ? "intermediate" : (p.seat.level || "beginner");
+        const already = assignType && missions.some(m => m.type === assignType && (d.kind !== "fade" || m.level !== "beginner"));
+        return `<tr>
+          <td>${x.sk.icon} <b>${esc(x.sk.label)}</b>${x.sk.ref ? `<br><small class="muted">CRCN ${esc(x.sk.ref)}</small>` : ""}</td>
+          <td><span class="lg-stage t-${LG_TONE[x.stage]}">${esc(L.STAGES[x.stage].short)}</span>${x.next && x.stage < 8 ? `<br><small class="${x.due ? "lg-due" : "muted"}">Rappel ${x.due ? "à faire" : "le " + new Date(x.next).toLocaleDateString("fr-FR")}</small>` : ""}</td>
+          <td>${x.att.length ? `${x.succN} réussi(s) dont ${x.autoN} sans aide` : "—"}</td>
+          <td>${x.missed.length ? `<ul class="lg-miss">${x.missed.slice(0, 3).map(i => `<li>${esc(i.label)}${i.n > 1 ? ` <small>(×${i.n})</small>` : ""}</li>`).join("")}</ul>` : `<span class="muted">—</span>`}</td>
+          <td>${sug}</td>
+          <td class="lg-actions">
+            ${assignType && !already ? `<button type="button" class="cyber-btn secondary" data-lg-assign="${p.id}" data-type="${assignType}" data-level="${assignLvl}">＋ Attribuer ${esc(AN.catalog.missions[assignType]?.short || assignType)}${d.kind === "fade" ? " (Intermédiaire)" : ""}</button>` : ""}
+            <button type="button" class="cyber-btn ${x.stage === 8 ? "primary" : "secondary"}" data-lg-real="${p.id}" data-skill="${x.sk.id}">${x.stage === 8 ? "✓ Autonomie réelle validée" : "Valider l'autonomie réelle"}</button>
+          </td></tr>`;
+      }).join("")}</tbody></table>`;
+  }
+  function lgMatrix(rows) {
+    const L = AN.learning;
+    const used = L.SKILLS.filter(sk => rows.some(r => r.prof.some(p => p.sk.id === sk.id && p.stage >= 3)));
+    if (!used.length) return `<p class="muted">Pas encore de mission notée.</p>`;
+    return `<div class="lg-matrix"><table class="cyber-table"><thead><tr><th>Participant</th>${used.map(sk => `<th title="${esc(sk.label)}">${sk.icon}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button></td>${used.map(sk => { const p = r.prof.find(x => x.sk.id === sk.id); return `<td>${p && p.stage >= 3 ? `<span class="lg-dot t-${LG_TONE[p.stage]}" title="${esc(L.STAGES[p.stage].short)}">${p.stage}</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
+      </tbody></table><p class="muted">3 = avec aide · 4 = sans aide · 5 = plusieurs fois · 6 = retenu · 7 = réutilisé · 8 = autonomie réelle</p></div>`;
+  }
+  async function lgAction(e) {
+    const open = e.target.closest("[data-lg-open]");
+    if (open) { $("#analyticsParticipant").value = open.dataset.lgOpen; renderAnalytics(); $("#analyticsContent").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const as = e.target.closest("[data-lg-assign]");
+    if (as) {
+      const p = lgParticipants().find(x => x.id === as.dataset.lgAssign); if (!p) return;
+      const type = as.dataset.type, level = as.dataset.level;
+      if (!(await AN.util.confirmBox({ title: "Attribuer cette mission ?", text: `${C.label(type)} — niveau ${levelName(level)}, à ${p.name}.`, ok: "Attribuer" }))) return;
+      try {
+        await T.store.assignMissions([AN.model.newMission({ workshopId: p.wid, seatId: p.id, teacherUid: p.w.teacherUid, type, level })]);
+        await T.store.sendMessage(p.wid, p.id, AN.model.newMessage({ workshopId: p.wid, seatId: p.id, teacherUid: p.w.teacherUid, from: "system", subject: "Nouvelle mission", text: `Une nouvelle mission vous attend : ${C.label(type)}.` }));
+        toast(`Mission attribuée à ${p.name}.`, "good");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
+    const rv = e.target.closest("[data-lg-real]");
+    if (rv) {
+      const p = lgParticipants().find(x => x.id === rv.dataset.lgReal); if (!p) return;
+      const v = { ...(p.seat.validated || {}) }, k = rv.dataset.skill;
+      if (v[k]) delete v[k]; else v[k] = Date.now();
+      try { await T.store.updateSeat(p.wid, p.id, { validated: v }); p.seat.validated = v; renderAnalytics(); toast(v[k] ? "Autonomie réelle validée." : "Validation retirée.", "good"); }
+      catch (err) { toast(err.message, "bad"); }
+    }
   }
   function exportAnalyticsCsv() {
-    const participants = [];
-    groups().forEach(w => w.seats.filter(s => s.displayName).forEach(s => {
-      participants.push({ id: s.id, name: s.displayName, wid: w.id, group: w.name });
+    const L = AN.learning;
+    const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Rappel prévu", "Ce qui coince", "Suggestion"]];
+    lgParticipants().forEach(p => L.profile(missionsOf(p.id), p.seat.validated || {}).filter(x => x.att.length).forEach(x => {
+      const d = L.decide(x);
+      rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
     }));
-    const selected = $("#analyticsParticipant").value;
-    if (!selected) return toast("Sélectionnez d'abord un participant.", "bad");
-    const p = participants.find(x => x.id === selected);
-    if (!p) return;
-    const missions = missionsOf(p.id);
-    if (!missions.length) return toast("Aucune mission pour ce participant.", "bad");
-
-    const rows = [["Mission", "Niveau", "Statut", "Temps (min)", "Score quiz", "Indices utilisés", "Terminée le"]];
-    missions.forEach(m => {
-      const duration = m.completedAt && m.startedAt ? Math.round((m.completedAt - m.startedAt) / 1000 / 60) : "—";
-      rows.push([
-        missionLabel(m),
-        levelName(m.level),
-        m.status === "done" ? "terminée" : m.status === "in_progress" ? "en cours" : "à faire",
-        duration,
-        m.score?.total ? `${m.score.score}/${m.score.total}` : "—",
-        m.hints || 0,
-        m.completedAt ? new Date(m.completedAt).toLocaleDateString("fr-FR") : ""
-      ]);
-    });
-    const csv = "﻿" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-    AN.util.downloadBlob(`analytics_${p.name}_${new Date().toISOString().slice(0, 10)}.csv`, new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    if (rows.length === 1) return toast("Pas encore de mission notée à exporter.", "bad");
+    const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    AN.util.downloadBlob(`suivi_competences_${new Date().toISOString().slice(0, 10)}.csv`, new Blob([csv], { type: "text/csv;charset=utf-8" }));
   }
 
   /* ======================= RÉPONSES RAPIDES ======================= */
@@ -728,6 +734,7 @@
     $("#exportCsvBtn").addEventListener("click", exportCsv);
     $("#analyticsParticipant").addEventListener("change", renderAnalytics);
     $("#exportAnalyticsBtn").addEventListener("click", exportAnalyticsCsv);
+    $("#tv-analytics").addEventListener("click", lgAction);
     $("#livePrint").addEventListener("click", () => active() && printCodes(active()));
     $("#liveProject").addEventListener("click", () => active() && project(active()));
 

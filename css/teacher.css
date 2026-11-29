@@ -286,3 +286,30 @@
 .fr-card strong{display:block;color:#dffbff}
 .fr-card small{display:block;color:#a7c0c4}
 .fr-todo{margin-top:16px;color:#a7c0c4}
+
+/* ===== Suivi des compétences ===== */
+#tv-analytics h3{margin:0 0 10px}
+.lg-flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.lg-flag{text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:10px 12px;color:inherit;cursor:pointer;font:inherit}
+.lg-flag:hover{border-color:#22d3ee}
+.lg-flag strong{display:block;font-size:1.05rem}.lg-flag small{opacity:.7}
+.lg-flag ul{margin:6px 0 0;padding-left:18px;font-size:.92rem;line-height:1.35}
+.lg-flag li.k-spin,.lg-flag li.k-low{color:#fca5a5}.lg-flag li.k-over{color:#fcd34d}.lg-flag li.k-under{color:#93c5fd}.lg-flag li.k-due{color:#a5f3fc}
+.lg-matrix-wrap{margin-top:12px}.lg-matrix-wrap summary{cursor:pointer;font-weight:700}
+.lg-matrix{overflow-x:auto;margin-top:8px}.lg-matrix td,.lg-matrix th{text-align:center}.lg-matrix td:first-child{text-align:left}
+.link-btn{background:none;border:0;color:#67e8f9;cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.lg-dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:.85rem;color:#0f172a}
+.t-aided{background:#fbbf24}.t-auto{background:#60a5fa}.t-solid{background:#4ade80}.t-real{background:#c084fc}.t-none{background:#475569;color:#e2e8f0}
+.lg-head h3 small{font-weight:400;opacity:.75;font-size:.9rem}
+.lg-kpis{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lg-kpis span{background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:4px 12px;font-size:.92rem}
+.lg-table td{vertical-align:top;font-size:.92rem;line-height:1.4}
+.lg-stage{display:inline-block;border-radius:8px;padding:2px 8px;color:#0f172a;font-weight:800;font-size:.85rem}
+.lg-due{color:#fcd34d;font-weight:700}
+.lg-miss{margin:0;padding-left:16px}
+.lg-kind{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:800;font-size:.8rem;margin-right:4px;background:#334155;color:#e2e8f0}
+.lg-kind.k-simplify{background:#7f1d1d;color:#fecaca}.lg-kind.k-fade{background:#78350f;color:#fde68a}.lg-kind.k-repeat,.lg-kind.k-recall{background:#1e3a8a;color:#bfdbfe}.lg-kind.k-transfer,.lg-kind.k-real{background:#14532d;color:#bbf7d0}
+.lg-actions{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.lg-actions .cyber-btn{font-size:.82rem;padding:6px 10px;white-space:normal}
+.lg-legend summary{cursor:pointer;font-weight:700}
+.lg-stages{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}.lg-stages li{border-radius:8px;padding:3px 10px;color:#0f172a}

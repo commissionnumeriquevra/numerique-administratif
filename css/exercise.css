@@ -134,3 +134,25 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 .bilan-item.todo{background:#fffbeb;border-color:#fde68a}
 .bilan-item.next{background:#eff6ff;border-color:#bfdbfe}
 .bilan-item button.small{font-size:.92rem;padding:6px 12px}
+
+/* ---------- aide proposée après un blocage (patinage) ---------- */
+.spin-help{background:#eff6ff;border:2px solid #93c5fd;border-left:8px solid #2563eb;border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:1.05rem;line-height:1.45;animation:spinIn .3s ease}
+.spin-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@keyframes spinIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#missionContent .consigne.flash{box-shadow:0 0 0 6px rgba(245,158,11,.45);transition:box-shadow .3s}
+/* ---------- question de confiance en fin de mission ---------- */
+.conf-ask{background:#fff;border:2px dashed #c4b5fd;border-radius:14px;padding:12px 16px;margin:12px 0;line-height:1.45}
+.conf-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+/* ---------- mes compétences ---------- */
+.skill-list{display:grid;gap:6px}
+.skill-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(150px,auto);gap:10px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 12px}
+.skill-ic{font-size:1.3rem}
+.skill-name{font-weight:700}
+.skill-steps{display:flex;gap:4px}
+.skill-steps i{width:16px;height:16px;border-radius:50%;background:#e5e7eb;display:block}
+.skill-row .skill-steps i.on{background:#f59e0b}
+.skill-row.s4 .skill-steps i.on,.skill-row.s5 .skill-steps i.on{background:#2563eb}
+.skill-row.s6 .skill-steps i.on,.skill-row.s7 .skill-steps i.on,.skill-row.s8 .skill-steps i.on{background:#16a34a}
+.skill-stage{font-size:.92rem;color:#334155;font-weight:600}
+.bilan-item.recall{background:#ecfeff;border-color:#a5f3fc}
+@media (max-width:760px){.skill-row{grid-template-columns:28px 1fr}.skill-steps,.skill-stage{grid-column:2}}

@@ -68,6 +68,12 @@
       box: opts.box || box(),
       local: {},
       _acts: {}, _dbls: {}, _changes: {}, _inputs: {}, _cleanups: [],
+      // Observables de l'essai (jamais le temps ni la vitesse) : aide demandée, corrections, blocages.
+      _obs: { help: 0, corr: 0, spin: 0, run: 0, lastFix: "", lastAt: 0, spinAt: 0 },
+      attemptMeta() {
+        const o = ctx._obs;
+        return { lvl: ctx.level, aided: ctx.level === "beginner" || o.help > 0, help: o.help, corr: o.corr, spin: o.spin };
+      },
 
       act(name, fn) { ctx._acts[name] = fn; },
       dbl(name, fn) { ctx._dbls[name] = fn; },
@@ -126,7 +132,7 @@
       async saveGrade(points, max, items) {
         const score = max ? Math.round((20 * points) / max) : 20;
         const missed = (items || []).filter(i => !i.ok).slice(0, 8).map(i => ({ label: String(i.label || "").replace(/<[^>]+>/g, "").slice(0, 140), why: String(i.why || "").replace(/<[^>]+>/g, "").slice(0, 200) }));
-        ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed });
+        ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed, meta: ctx.attemptMeta() });
         ctx._graded = true;
         await S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
         if (!demo) AN.Analytics.recordQuizAttempt(`grade_${ctx.m.id}`, score, 20, score >= 14, Date.now());
@@ -140,6 +146,9 @@
           ${ctx.progress(total, total)}
           <div class="alert good" data-speak>${text || "Vous avez terminé cette mission."}</div>
           ${demo ? "" : scoreSummary(ctx.m.score)}
+          ${!demo && ctx.m.score?.history?.length && ctx.m.score.history[ctx.m.score.history.length - 1].conf == null && ctx.m.score.history[ctx.m.score.history.length - 1].at > Date.now() - 600000 ? `<div class="conf-ask" data-speak><strong>Une dernière petite question, pour vous :</strong> pourriez-vous refaire cela seul(e), chez vous ?
+            <div class="conf-btns"><button type="button" class="secondary" data-act="conf" data-v="0">🌱 Pas encore</button><button type="button" class="secondary" data-act="conf" data-v="1">📄 Avec un mémo</button><button type="button" class="secondary" data-act="conf" data-v="2">💪 Oui, seul(e)</button></div>
+            <small class="muted">Il n'y a pas de mauvaise réponse : cela aide le formateur à vous accompagner.</small></div>` : ""}
           <section class="quiz" id="missionQuiz" aria-live="polite"></section>
           <div class="final-actions">
             ${demo ? "" : `<button type="button" class="secondary" data-act="retry">↺ Recommencer pour améliorer mon score</button>`}
@@ -148,6 +157,13 @@
           </div>`);
         ctx.act("memo", () => S.printMemo([ctx.m]));
         ctx.act("retry", () => restart());
+        ctx.act("conf", t => {
+          const v = +t.dataset.v, sc = ctx.m.score; if (!sc?.history?.length) return;
+          sc.history[sc.history.length - 1].conf = v;
+          S.updateMission(ctx.m.id, { score: sc }).catch(() => {});
+          const box = ctx.box.querySelector(".conf-ask");
+          if (box) box.innerHTML = `<strong>Merci !</strong> ${["Pas de souci : on la refera ensemble, à votre rythme.", "Bonne idée : imprimez votre fiche-mémo ci-dessous.", "Super ! Un petit rappel dans quelques jours confirmera que c'est bien retenu."][v]}`;
+        });
         ctx.act("back", () => S.backToDashboard());
         const qs = questions || (ctx.m.type === "custom" ? ctx.m.custom?.questions : null);
         if (theme || (qs && qs.length)) {
@@ -160,7 +176,7 @@
                 // Mission notée : le quiz de fin est rangé à part. Sinon, le quiz est le score de la mission.
                 ctx.m.score = (ctx._graded || ctx.m.score?.graded)
                   ? { ...ctx.m.score, quiz: { s: score, t: total } }
-                  : mergeScore(ctx.m.score, score, total, { graded: false, missed: [] });
+                  : mergeScore(ctx.m.score, score, total, { graded: false, missed: [], meta: ctx.attemptMeta() });
                 S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
                 if (!demo) AN.Analytics.recordQuizAttempt(`quiz_${ctx.m.id}`, score, total, score >= (total * 0.7), Date.now());
               }
@@ -176,11 +192,11 @@
 
   /* ---------- scores : meilleur score, essais, historique ---------- */
   const pct = (s, t) => (t ? s / t : 0);
-  function mergeScore(prev, score, total, { graded, missed }) {
+  function mergeScore(prev, score, total, { graded, missed, meta }) {
     const p = prev || {};
     const bestPrev = p.best || (p.total ? { s: p.score, t: p.total } : null);
     const best = !bestPrev || pct(score, total) >= pct(bestPrev.s, bestPrev.t) ? { s: score, t: total } : bestPrev;
-    const history = [...(p.history || (p.total ? [{ s: p.score, t: p.total, at: p.at || 0 }] : [])), { s: score, t: total, at: Date.now() }].slice(-10);
+    const history = [...(p.history || (p.total ? [{ s: p.score, t: p.total, at: p.at || 0 }] : [])), { s: score, t: total, at: Date.now(), ...(meta || {}) }].slice(-10);
     // score/total = le MEILLEUR score (c'est ce que voit le formateur) ; last = le dernier essai.
     const keepMissed = best.s === score && best.t === total ? (missed || []) : (p.missed || []);
     return { ...p, score: best.s, total: best.t, last: { s: score, t: total }, graded: !!graded || !!p.graded, best, attempts: history.length, history, missed: keepMissed, lastMissed: missed || [], at: Date.now() };
@@ -197,6 +213,45 @@
   AN.scoreTone = (s, t) => { const r = pct(s, t); return r >= 0.7 ? "good" : r >= 0.5 ? "mid" : "low"; };
   AN.mergeScore = mergeScore;
 
+  /* ---------- patinage improductif (dossier : P20, indicateur 4) ----------
+     3 messages de correction de suite, sans réussite entre-temps : on propose de l'aide, en douceur.
+     On compte les messages affichés par l'exercice (rappels bienveillants, alertes) : aucune mesure de temps. */
+  const FIX = ".alert.bad, .sc-kind, .sms-verdict.bad", OK = ".alert.good";
+  function watchStruggle(ctx) {
+    if (typeof MutationObserver === "undefined") return;
+    const o = ctx._obs;
+    const obs = new MutationObserver(list => {
+      for (const r of list) for (const n of r.addedNodes) {
+        if (n.nodeType !== 1 || n.closest?.(".spin-help, .conf-ask, .score-summary")) continue;
+        const fix = n.matches(FIX) ? n : n.querySelector?.(FIX);
+        const ok = n.matches(OK) ? n : n.querySelector?.(OK);
+        if (ok && !fix) { o.run = 0; continue; }
+        if (!fix) continue;
+        const txt = fix.textContent.trim().slice(0, 80), now = Date.now();
+        if (txt === o.lastFix && now - o.lastAt < 400) continue; // même message ré-affiché par un simple rafraîchissement
+        o.lastFix = txt; o.lastAt = now; o.corr++; o.run++;
+        if (o.run >= 3 && now - o.spinAt > 120000) { o.spin++; o.spinAt = now; o.run = 0; offerHelp(ctx); }
+      }
+    });
+    obs.observe(ctx.box, { childList: true, subtree: true });
+    ctx.onCleanup(() => obs.disconnect());
+  }
+  function offerHelp(ctx) {
+    ctx.box.querySelector(".spin-help")?.remove();
+    const d = document.createElement("div");
+    d.className = "spin-help"; d.setAttribute("role", "status");
+    d.innerHTML = `<strong>🤝 Cette étape demande souvent un second regard.</strong> C'est normal, et ce n'est pas grave.
+      <div class="spin-btns"><button type="button" class="primary" data-spin="call">✋ Appeler le formateur</button><button type="button" class="secondary" data-spin="tip">💡 Relire la consigne</button><button type="button" class="ghost-btn" data-spin="close">Je continue seul(e)</button></div>`;
+    const head = ctx.box.querySelector(".mx-head");
+    head ? head.after(d) : ctx.box.prepend(d);
+    d.addEventListener("click", e => {
+      const b = e.target.closest("[data-spin]"); if (!b) return;
+      if (b.dataset.spin === "call") { if (!AN.student.state.seat?.help?.requested) AN.student.toggleHelp?.(); }
+      if (b.dataset.spin === "tip") { const c = ctx.box.querySelector(".consigne"); c?.scrollIntoView({ behavior: "smooth", block: "center" }); c?.classList.add("flash"); setTimeout(() => c?.classList.remove("flash"), 1600); }
+      d.remove();
+    });
+  }
+
   function open(mission) {
     close();
     const el = box();
@@ -209,6 +264,7 @@
     const ctx = makeCtx({ ...mission }, def);
     current = { ctx, def };
     el.__an = current;
+    watchStruggle(ctx);
     AN.student.reportActivity(ctx.m, ctx.m.step || 0, def.steps || 3);
     if (mission.status === "done") ctx.finalScreen({ text: "Vous avez déjà réussi cette mission. Vous pouvez la recommencer pour améliorer votre score, ou imprimer votre fiche-mémo.", theme: def.theme });
     else def.render(ctx);
@@ -232,9 +288,10 @@
   }
 
   /** Relance la mission depuis le début (bouton « Recommencer »). */
-  function restart() {
+  function restart({ level } = {}) {
     if (!current) return;
-    const m = { ...current.ctx.m, step: 0, status: "in_progress" };
+    // « Refaire sans les astuces » : niveau plus exigeant pour cet essai seulement (rien n'est modifié côté formateur).
+    const m = { ...current.ctx.m, step: 0, status: "in_progress", ...(level ? { level } : {}) };
     AN.student.updateMission(m.id, m.completedAt ? { step: 0 } : { step: 0, status: "in_progress" }).catch(() => {});
     open(m);
   }
