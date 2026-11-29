@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧭%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css?v=20261113a">
   <link rel="stylesheet" href="css/missions.css?v=20261113a">
-  <link rel="stylesheet" href="css/teacher.css?v=20261129h">
+  <link rel="stylesheet" href="css/teacher.css?v=20261129i">
   <link rel="stylesheet" href="css/mail.css?v=20261113a">
   <link rel="stylesheet" href="css/browser.css?v=20261113a">
   <link rel="stylesheet" href="css/comptes.css?v=20261113a">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/clic-master.css?v=20261113a">
   <link rel="stylesheet" href="css/lesson.css?v=20261129a">
   <link rel="stylesheet" href="css/live.css?v=20261113a">
-  <link rel="stylesheet" href="css/exercise.css?v=20261129h">
+  <link rel="stylesheet" href="css/exercise.css?v=20261129i">
   <link rel="stylesheet" href="css/tablet.css?v=20261129a">
 </head>
 <body>
@@ -247,6 +247,8 @@
               </div>
               <div class="group-card-actions">
                 <select id="analyticsParticipant" class="cyber-select" aria-label="Participant"></select>
+<label class="lg-ret" title="Rythme des rappels proposés aux participants du groupe actif. Soutenu = rappels plus fréquents, mémoire visée 95 % ; léger = moins de rappels, mémoire visée 85 %.">Rythme des rappels du groupe actif
+                  <select id="lgRetention" class="cyber-select"><option value="0.85">Léger (moins de rappels)</option><option value="0.9">Normal</option><option value="0.95">Soutenu (plus de rappels)</option></select></label>
                 <button id="exportAnalyticsBtn" class="cyber-btn secondary" type="button">⇩ Exporter</button>
               </div>
             </div>
@@ -377,10 +379,11 @@
   <script src="js/quiz-banks-new.js?v=20261113a"></script>
   <script src="js/quiz.js?v=20261113a"></script>
   <script src="js/a11y.js?v=20261113a"></script>
-  <script src="js/cycle.js?v=20261129b"></script>
-  <script src="js/review.js?v=20261129a"></script>
-  <script src="js/learning.js?v=20261129h"></script>
-  <script src="js/missions/runtime.js?v=20261129h"></script>
+  <script src="js/cycle.js?v=20261129c"></script>
+  <script src="js/knowledge.js?v=20261129a"></script>
+  <script src="js/review.js?v=20261129b"></script>
+  <script src="js/learning.js?v=20261129j"></script>
+  <script src="js/missions/runtime.js?v=20261129i"></script>
   <script src="js/missions/basics.js?v=20261129d"></script>
   <script src="js/missions/documents.js?v=20261129d"></script>
   <script src="js/missions/demarches.js?v=20261129d"></script>
@@ -419,8 +422,8 @@
   <script src="js/games/peripheriques-games.js?v=20261113a"></script>
   <script src="js/games/franceconnect-games.js?v=20261113a"></script>
   <script src="js/games/souris-clavier-games.js?v=20261113a"></script>
-  <script src="js/student.js?v=20261129h"></script>
-  <script src="js/teacher.js?v=20261129h"></script>
+  <script src="js/student.js?v=20261129j"></script>
+  <script src="js/teacher.js?v=20261129j"></script>
   <script src="js/app.js?v=20261113a"></script>
 </body>
 </html>

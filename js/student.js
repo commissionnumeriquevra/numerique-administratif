@@ -203,7 +203,7 @@
     if (!ms.length) { el.innerHTML = ""; el.closest("section")?.classList.add("hidden"); return; }
     el.closest("section")?.classList.remove("hidden");
     const L = AN.learning;
-    const prof = L.profile(ms, state.seat?.validated || {}, Date.now(), state.seat?.quizHistory);
+    const prof = L.profileFor(ms, state.seat, state.workshop);
     const started = prof.filter(p => p.stage >= 3 || p.att.length);
     if (!started.length) {
       el.innerHTML = `<div class="bilan-lead">🌱 Terminez votre première mission : vous verrez ici ce que vous savez faire, et vos prochains pas.</div>`;
@@ -212,7 +212,7 @@
     const parts = [];
     const solid = started.filter(p => p.stage >= 6).length, alone = started.filter(p => p.stage >= 4).length;
     parts.push(`<div class="bilan-lead">Vous avez commencé <b>${started.length} compétence${started.length > 1 ? "s" : ""}</b>.
-      ${alone ? `Vous en réussissez <b>${alone}</b> seul(e)${solid ? `, dont <b>${solid}</b> bien retenue${solid > 1 ? "s" : ""} dans le temps` : ""}. ` : "Pour l'instant, vous les réussissez avec de l'aide : c'est le début normal. "}
+      ${alone ? `Vous en réussissez <b>${alone}</b> seul(e)${solid ? `, dont <b>${solid}</b> bien retenue${solid > 1 ? "s" : ""} dans le temps` : ""}. ` : !started.some(p => p.succN) ? "Pas encore de réussite : c'est normal au début, chaque essai vous apprend quelque chose. " : "Pour l'instant, vous les réussissez avec de l'aide : c'est le début normal. "}
       Chaque mission refaite, même quelques jours plus tard, aide à retenir.</div>`);
 
     // 1. rappels du jour (récupération espacée)
@@ -228,21 +228,26 @@
         <span class="skill-stage">${esc(L.STAGES[p.stage].me)}</span></div>`).join("")}</div>`);
 
     // 3. LA prochaine étape conseillée (une seule, la plus utile)
-    const order = { simplify: 0, fade: 1, repeat: 2, recall: 3, transfer: 4, real: 5 };
+    const order = { prereq: 0, simplify: 1, fade: 2, repeat: 3, recall: 4, transfer: 5, real: 6 };
     const acts = started.map(p => ({ p, d: L.decide(p) })).filter(x => x.d).sort((a, b) => order[a.d.kind] - order[b.d.kind]);
     const top = acts[0];
     if (top) {
       const d = top.d;
-      const btn = d.kind === "simplify" && d.missionId ? `<button type="button" class="secondary small" data-retry-mission="${d.missionId}">↺ La refaire</button>`
-        : d.kind === "fade" && d.missionId ? `<button type="button" class="primary small" data-retry-mission="${d.missionId}" data-retry-level="intermediate">↺ La refaire sans indice</button>`
-        : d.kind === "repeat" && d.missionId ? `<button type="button" class="secondary small" data-retry-mission="${d.missionId}" data-retry-level="intermediate">↺ La refaire seul(e)</button>`
+      // bouton : la mission choisie par la règle, au niveau d'aide conseillé (estompage progressif)
+      const BTN = { prereq: "↺ Revoir cette base", simplify: "↺ La refaire", fade: "↺ La refaire sans indice", repeat: "↺ La refaire seul(e)", recall: "↺ La refaire de mémoire" };
+      const btn = BTN[d.kind] && d.missionId ? `<button type="button" class="${d.kind === "fade" ? "primary" : "secondary"} small" data-retry-mission="${d.missionId}" data-retry-level="${d.level || ""}">${BTN[d.kind]}</button>`
         : d.kind === "transfer" && d.type ? (ms.some(m => m.type === d.type) ? "" : `<small class="muted">Demandez cette mission au formateur.</small>`) : "";
       parts.push(`<div class="bilan-item next">➡️ <span><b>Votre prochaine étape :</b> ${esc(d.me)} ${btn}</span></div>`);
     }
     // 4. points précis à revoir (feedback informatif : la raison, pas seulement « faux »)
-    const miss = started.filter(p => p.stage <= 3 && p.missed.length).sort((a, b) => a.stage - b.stage).slice(0, 2);
-    miss.forEach(p => parts.push(`<div class="bilan-item todo">🎯 <span><b>${esc(p.sk.label)} : ce qui reste à travailler</b>
-      <ul>${p.missed.slice(0, 3).map(i => `<li>${esc(i.label)}${i.why ? ` — <i>${esc(i.why)}</i>` : ""}</li>`).join("")}</ul></span></div>`));
+    const miss = started.filter(p => p.stage <= 3 && (p.missed.length || p.recurring.length)).sort((a, b) => b.recurring.length - a.recurring.length || a.stage - b.stage).slice(0, 2);
+    miss.forEach(p => {
+      // d'abord les erreurs qui REVIENNENT (plusieurs essais), avec la raison : c'est le retour le plus utile
+      const recur = p.recurring.slice(0, 2), recurL = new Set(recur.map(i => i.label));
+      const rest = p.missed.filter(i => !recurL.has(i.label)).slice(0, 3 - recur.length);
+      parts.push(`<div class="bilan-item todo">🎯 <span><b>${esc(p.sk.label)} : ce qui reste à travailler</b>
+      <ul>${recur.map(i => `<li><b>Revient souvent :</b> ${esc(i.label)}${i.why ? ` — <i>${esc(i.why)}</i>` : ""}</li>`).join("")}${rest.map(i => `<li>${esc(i.label)}${i.why ? ` — <i>${esc(i.why)}</i>` : ""}</li>`).join("")}</ul></span></div>`);
+    });
     // 5. progrès (comparaison avec soi-même uniquement)
     const ups = ms.map(m => { const h = m.score?.history || []; return h.length >= 2 && h[h.length - 1].s / h[h.length - 1].t > h[0].s / h[0].t ? m : null; }).filter(Boolean).slice(0, 2);
     if (ups.length) parts.push(`<div class="bilan-item up">📈 <span><b>Vous progressez :</b> ${ups.map(m => { const h = m.score.history; return `« ${esc(missionLabel(m))} » de ${on20(h[0].s, h[0].t)} à ${on20(h[h.length - 1].s, h[h.length - 1].t)}/20`; }).join(" · ")}</span></div>`);
@@ -255,7 +260,7 @@
     const el = $("#studentReview"); if (!el) return;
     const card = el.closest("section");
     if (RV) return drawReview();
-    const prof = AN.learning.profile(state.missions, state.seat?.validated || {}, Date.now(), state.seat?.quizHistory);
+    const prof = AN.learning.profileFor(state.missions, state.seat, state.workshop);
     const p = AN.review.todaySkill(prof);
     if (!p) { card?.classList.add("hidden"); el.innerHTML = ""; return; }
     card?.classList.remove("hidden");
@@ -422,7 +427,7 @@
     $("#studentLogoutBtn").addEventListener("click", leave);
     $("#studentMissions").addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) return retryMission(r.dataset.retryMission, r.dataset.retryLevel); const b = e.target.closest("[data-open-mission]"); if (b) openMission(b.dataset.openMission); });
     $("#studentReview")?.addEventListener("click", reviewClick);
-    $("#cycleBtn")?.addEventListener("click", () => AN.cycle.show({ name: state.seat?.displayName || "", group: state.workshop?.name || "", missions: state.missions, seat: state.seat }));
+    $("#cycleBtn")?.addEventListener("click", () => AN.cycle.show({ name: state.seat?.displayName || "", group: state.workshop?.name || "", missions: state.missions, seat: state.seat, workshop: state.workshop }));
     $("#studentBilan")?.addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) retryMission(r.dataset.retryMission, r.dataset.retryLevel); });
     $("#openMessagesBtn").addEventListener("click", () => openMessages(false));
     $("#backStudentDash").addEventListener("click", backToDashboard);

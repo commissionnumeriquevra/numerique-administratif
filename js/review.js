@@ -53,10 +53,16 @@
     for (const q of all) { if ((seen[q.src] || 0) >= 2) continue; seen[q.src] = (seen[q.src] || 0) + 1; res.push(q); if (res.length >= n) break; }
     return res;
   }
-  /** Compétence à réviser aujourd'hui : la plus en retard parmi celles « à revoir ». */
+  /** Compétence à réviser aujourd'hui : parmi celles dont le rappel est dû, celle dont la mémoire estimée
+      (loi de puissance, FSRS) est la plus basse — on va chercher ce qui s'efface en premier.
+      Sinon, une compétence « à risque » d'ici une semaine (prévenir l'oubli avant le prochain atelier). */
   function todaySkill(profile) {
-    const cands = profile.filter(p => p.due && SOURCES[p.sk.id] && pool(p.sk.id).length >= N).sort((a, b) => a.next - b.next);
-    return cands[0] || null;
+    const ok = p => SOURCES[p.sk.id] && pool(p.sk.id).length >= N;
+    const r = p => (p.mem ? p.mem.rNow : 1);
+    const due = profile.filter(p => p.due && ok(p)).sort((a, b) => r(a) - r(b) || a.next - b.next);
+    if (due[0]) return due[0];
+    const risk = profile.filter(p => p.atRisk && ok(p)).sort((a, b) => a.mem.r7 - b.mem.r7);
+    return risk[0] || null;
   }
   const reviewsOf = (seat, skillId) => {
     const r = seat?.quizHistory?.["rev_" + skillId];

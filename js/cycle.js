@@ -8,15 +8,17 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const on20 = (s, t) => (t ? Math.round((20 * s) / t) : 0);
 
-  function html({ name, group, missions, seat, forTeacher = false }) {
+  function html({ name, group, missions, seat, workshop = {}, forTeacher = false }) {
     const L = AN.learning;
-    const prof = L.profile(missions, seat?.validated || {}, Date.now(), seat?.quizHistory);
+    const prof = L.profileFor(missions, seat, workshop);
     const started = prof.filter(p => p.att.length || p.stage >= 3);
     const master = started.filter(p => p.stage >= 6);
     const alone = started.filter(p => p.stage === 4 || p.stage === 5);
     const aided = started.filter(p => p.stage === 3);
     const todo = started.filter(p => p.stage === 0);
-    const notYet = L.SKILLS.filter(sk => !started.some(p => p.sk.id === sk.id));
+    // à découvrir : d'abord les compétences dont les bases sont en place (graphe des prérequis)
+    const readyIds = new Set(L.readyNext(missions, seat, workshop).map(sk => sk.id));
+    const notYet = L.SKILLS.filter(sk => !started.some(p => p.sk.id === sk.id)).sort((a, b) => readyIds.has(b.id) - readyIds.has(a.id));
     const you = forTeacher ? "" : "Je ";
     const sec = (icon, title, lead, items) => items.length ? `<section class="cy-sec"><h2>${icon} ${title}</h2>${lead ? `<p class="cy-lead">${lead}</p>` : ""}<ul class="cy-list">${items.join("")}</ul></section>` : "";
     const li = (p, extra = "") => `<li><span class="cy-ic">${p.sk.icon}</span><span><b>${esc(p.sk.label)}</b><br><small>${esc(forTeacher ? L.STAGES[p.stage].short : L.STAGES[p.stage].me)}</small>${extra}</span></li>`;
@@ -42,7 +44,7 @@
       ${sec("🎯", forTeacher ? "À retravailler" : "Ce qu'il me reste à travailler", "Pas encore réussi : c'est normal, on y retourne tranquillement.", todo.map(p => li(p, p.missed.length ? `<ul class="cy-miss">${missedOf(p)}</ul>` : "")))}
       ${advice.length ? `<section class="cy-sec cy-next"><h2>➡️ ${forTeacher ? "Pistes pour la suite" : "Mes prochains pas"}</h2><ol class="cy-steps">${advice.map(x => `<li><b>${x.p.sk.icon} ${esc(x.p.sk.label)}</b><br>${esc(forTeacher ? x.d.pro : x.d.me)}${!forTeacher && x.p.missed.length && x.d.kind !== "repeat" && x.d.kind !== "recall" ? `<ul class="cy-miss">${missedOf(x.p)}</ul>` : ""}</li>`).join("")}</ol></section>` : ""}
       ${ups.length ? sec("📈", forTeacher ? "Progrès" : "Mes progrès", "", ups.map(m => { const h = m.score.history; return `<li><span class="cy-ic">📈</span><span><b>${esc(label(m))}</b><br><small>de ${on20(h[0].s, h[0].t)} à ${on20(h[h.length - 1].s, h[h.length - 1].t)}/20</small></span></li>`; })) : ""}
-      ${notYet.length ? `<section class="cy-sec"><h2>🧭 ${forTeacher ? "Compétences pas encore abordées" : "À découvrir ensuite"}</h2><p class="cy-tags">${notYet.slice(0, 8).map(sk => `<span>${sk.icon} ${esc(sk.label)}</span>`).join("")}</p></section>` : ""}
+      ${notYet.length ? `<section class="cy-sec"><h2>🧭 ${forTeacher ? "Compétences pas encore abordées" : "À découvrir ensuite"}</h2>${readyIds.size ? `<p class="cy-lead">${forTeacher ? "En vert : les bases sont en place (prérequis travaillés)." : "En vert : vous avez déjà les bases pour vous lancer."}</p>` : ""}<p class="cy-tags">${notYet.slice(0, 8).map(sk => `<span class="${readyIds.has(sk.id) ? "ready" : ""}">${readyIds.has(sk.id) ? "✅ " : ""}${sk.icon} ${esc(sk.label)}</span>`).join("")}</p></section>` : ""}
       ${forTeacher ? "" : `<section class="cy-sec cy-tips"><h2>🏠 Pour continuer à la maison</h2><ul>
         <li><b>Un peu, mais souvent</b> : 10 minutes deux ou trois fois par semaine valent mieux qu'une longue séance.</li>
         <li><b>De mémoire d'abord</b> : refaites une mission sans indice, puis demandez un indice 💡 seulement si vous bloquez.</li>

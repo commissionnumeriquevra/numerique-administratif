@@ -645,12 +645,19 @@
       <b>Autonomie réelle</b> : vous seul pouvez la valider, après l'avoir observée sur une vraie démarche.</p>
       <p><b>Règles de suggestion</b> (dossier, section 9) : blocage ou réussite faible → <i>simplifier</i> ; réussi seulement avec aide → <i>retirer l'aide</i> (niveau Intermédiaire) ; 1 réussite sans aide → <i>répéter</i> ; plusieurs réussites → <i>vérifier à 7 jours</i> ; retenu → <i>autre situation</i> (transfert proche). Rappels espacés : 3 j, puis 7, 14, 30 j selon la solidité.</p>
       <p><b>États</b> (6 derniers essais notés) : <b>🔴 En difficulté</b> = réussite moyenne sous 10/20, ou 2 blocages répétés ou plus · <b>🌟 Très à l'aise</b> = au moins 17/20 en moyenne, au moins 60 % réussis sans aide, sans blocage, et au moins 1 compétence retenue (ou 3 réussies seul) · <b>🟢 Progresse bien</b> = au moins 14/20, au moins 30 % sans aide, sans blocage ni révision ratée · <b>🟠 À accompagner</b> = les autres cas · <b>⚪</b> = moins de 2 essais notés. Le temps passé n'entre jamais dans le calcul.</p>
+      <h4>Les estimations (2e dossier : modèles d'apprentissage adaptatif)</h4>
+      <p><b>« A appris le geste »</b> — maîtrise estimée par <i>Bayesian Knowledge Tracing</i> (modèle validé depuis 1995), version à crédit partiel : une réussite seule compte 1, avec indice 0,6, avec le formateur 0,2, un échec 0. Deux réussites seules d'affilée → ≈ 97 % ; une seule → ≈ 71 % : c'est ainsi qu'on distingue une réussite ponctuelle d'un apprentissage. Paramètres fixes (ceux de l'exemple du dossier) : nos effectifs sont trop petits pour les estimer sans risque. Souris et clavier : un faux clic pèse moins (étourderie 0,20 au lieu de 0,10).</p>
+      <p><b>« S'en souvient aujourd'hui »</b> — mémoire estimée par une courbe d'oubli en loi de puissance (bien établie) avec l'algorithme <i>FSRS</i> (poids par défaut). FSRS a été mis au point sur des cartes de révision, pas sur des gestes informatiques : c'est une <b>piste prometteuse</b>, pas une certitude. Seul le 1er essai d'une journée compte comme rappel (refaire dans la foulée aide à corriger, pas à retenir). Les révisions express comptent aussi.</p>
+      <p><b>Prérequis</b> — une carte dessinée à partir des référentiels (avis d'expert) : ${Object.entries(AN.knowledge.PREREQ).filter(([, v]) => v.length).map(([k, v]) => `${L.skill(k).icon} ← ${v.map(x => L.skill(x).icon).join(" ")}`).join(" · ")}. Elle sert seulement quand quelqu'un bloque : si une base est fragile, l'application propose de la revoir d'abord. Le dossier rappelle qu'un parcours dans un ordre imposé ne permet pas de prouver ces liens par les données : fiez-vous à votre observation.</p>
+      <p><b>Erreurs récurrentes</b> — le même point manqué sur au moins 2 essais (comptées depuis le 29/11/2026). <b>Patinage</b> — 4 essais ou plus sans réussite : on arrête la boucle. <b>Évitement de l'aide</b> — 2 échecs de suite sans ouvrir d'indice. Ces seuils sont des choix d'ingénierie, pas des normes.</p>
+      <p><b>Vous gardez la main</b> : « ✋ Écarter 7 jours » retire une suggestion (pour le participant aussi) ; le <b>rythme des rappels</b> du groupe se règle en haut ; l'autonomie réelle reste votre décision. Rien n'est jamais classé : les tableaux sont dans l'ordre alphabétique.</p>
       <p class="muted">Les mesures portent sur les simulations de l'application. Elles ne remplacent pas votre observation, et un seul essai ne dit pas tout.</p>`;
+    const rs = $("#lgRetention"); if (rs) { const w = active(); rs.disabled = !w; rs.value = String(w?.retention || 0.9); }
 
     // Vue groupe : préparer le prochain atelier, état de chacun, tableau détaillé
     const rows = people.map(pp => {
       const ms = missionsOf(pp.id);
-      const ov = L.overview(ms, pp.seat);
+      const ov = L.overview(ms, pp.seat, Date.now(), pp.w);
       return { pp, ms, ov, prof: ov.prof, sig: lgSignals(ov.prof) };
     });
     $("#lgGroup").innerHTML = rows.length ? lgNextWorkshop(rows) + lgStatusBoard(rows) + lgGroupTable(rows)
@@ -660,12 +667,12 @@
     const p = people.find(x => x.id === sel.value);
     if (!p) { $("#analyticsContent").classList.add("hidden"); $("#analyticsNotAvailable").classList.remove("hidden"); $("#analyticsNotAvailable").textContent = "Choisissez un participant pour voir son suivi détaillé."; return; }
     const missions = missionsOf(p.id);
-    const prof = L.profile(missions, p.seat.validated || {}, Date.now(), p.seat.quizHistory);
+    const prof = L.profileFor(missions, p.seat, p.w);
     $("#analyticsNotAvailable").classList.add("hidden");
     const box = $("#analyticsContent"); box.classList.remove("hidden");
     if (!prof.some(x => x.att.length)) { box.innerHTML = `<p class="muted">${esc(p.name)} n'a encore terminé aucune mission notée. Le suivi apparaîtra après la première.</p>`; return; }
 
-    const ov = L.overview(missions, p.seat);
+    const ov = L.overview(missions, p.seat, Date.now(), p.w);
     const attempts = prof.flatMap(x => x.att);
     const helpN = attempts.filter(a => a.help > 0).length, spinN = attempts.filter(a => a.spin > 0).length;
     const autoTraj = attempts.slice(-6).map(a => a.aided ? "avec aide" : "seul(e)").join(" → ");
@@ -686,21 +693,23 @@
         ${attempts.length >= 2 ? `<p class="muted">Trajectoire de l'aide (derniers essais) : ${esc(autoTraj)}</p>` : ""}
         ${confs.length ? `<p class="muted">Confiance déclarée en fin de mission : ${confs.slice(-4).map(a => ["« pas encore »", "« avec un mémo »", "« oui, seul(e) »"][a.conf]).join(", ")}</p>` : ""}
       </div>
-      <table class="cyber-table lg-table"><thead><tr><th>Compétence</th><th>Stade</th><th>Essais</th><th>Ce qui coince</th><th>Suggestion</th><th></th></tr></thead><tbody>
+      <table class="cyber-table lg-table"><thead><tr><th>Compétence</th><th>Stade</th><th title="Estimations calculées par l'application à partir des essais : jamais une certitude">Estimations</th><th>Ce qui coince</th><th>Suggestion</th><th></th></tr></thead><tbody>
       ${prof.sort((a, b) => b.stage - a.stage).map(x => {
         const d = L.decide(x);
-        const sug = d ? `<span class="lg-kind k-${d.kind}">${{ simplify: "Simplifier", fade: "Retirer l'aide", repeat: "Répéter", recall: "Vérifier à 7 j", transfer: "Autre situation", real: "Démarche réelle" }[d.kind]}</span> ${esc(d.pro)}` : `<span class="muted">—</span>`;
-        const assignType = d?.kind === "transfer" ? d.type : d?.kind === "fade" ? d.type : null;
+        const sug = x.skipped ? `<span class="muted">Suggestion écartée par vous jusqu'au ${dateFR(p.seat.lgSkip[x.sk.id])}.</span>`
+          : d ? `<span class="lg-kind k-${d.kind}">${esc(L.KIND[d.kind] || d.kind)}</span> ${esc(d.pro)}${lgWhy(x, d, p)}` : `<span class="muted">—</span>`;
+        const assignType = d?.assignType || (d?.kind === "transfer" ? d.type : d?.kind === "fade" ? d.type : null);
         const assignLvl = d?.kind === "fade" ? "intermediate" : (p.seat.level || "beginner");
         const already = assignType && missions.some(m => m.type === assignType && (d.kind !== "fade" || m.level !== "beginner"));
         return `<tr>
           <td>${x.sk.icon} <b>${esc(x.sk.label)}</b>${x.sk.ref ? `<br><small class="muted">CRCN ${esc(x.sk.ref)}</small>` : ""}</td>
-          <td><span class="lg-stage t-${LG_TONE[x.stage]}">${esc(L.STAGES[x.stage].short)}</span>${x.next && x.stage < 8 ? `<br><small class="${x.due ? "lg-due" : "muted"}">Rappel ${x.due ? "à faire" : "le " + new Date(x.next).toLocaleDateString("fr-FR")}</small>` : ""}</td>
-          <td>${x.att.length ? `${x.succN} réussi(s) dont ${x.autoN} sans aide` : "—"}</td>
-          <td>${x.missed.length ? `<ul class="lg-miss">${x.missed.slice(0, 3).map(i => `<li>${esc(i.label)}${i.n > 1 ? ` <small>(×${i.n})</small>` : ""}</li>`).join("")}</ul>` : `<span class="muted">—</span>`}</td>
+          <td><span class="lg-stage t-${LG_TONE[x.stage]}">${esc(L.STAGES[x.stage].short)}</span>${x.next && x.stage < 8 ? `<br><small class="${x.due ? "lg-due" : "muted"}">Rappel ${x.due ? "à faire" : "le " + new Date(x.next).toLocaleDateString("fr-FR")}</small>` : ""}${x.atRisk ? `<br><small class="lg-risk">⚠ risque d'oubli d'ici 7 j</small>` : ""}</td>
+          <td>${lgEstim(x)}</td>
+          <td>${x.recurring.length || x.missed.length ? `<ul class="lg-miss">${x.recurring.slice(0, 2).map(i => `<li><b>revient ×${i.n}</b> ${esc(i.label)}</li>`).join("")}${x.missed.filter(i => !x.recurring.some(r => r.label === i.label)).slice(0, 3 - Math.min(2, x.recurring.length)).map(i => `<li>${esc(i.label)}</li>`).join("")}</ul>` : `<span class="muted">—</span>`}</td>
           <td>${sug}</td>
           <td class="lg-actions">
             ${assignType && !already ? `<button type="button" class="cyber-btn secondary" data-lg-assign="${p.id}" data-type="${assignType}" data-level="${assignLvl}">＋ Attribuer ${esc(AN.catalog.missions[assignType]?.short || assignType)}${d.kind === "fade" ? " (Intermédiaire)" : ""}</button>` : ""}
+            ${d || x.skipped ? `<button type="button" class="cyber-btn ghost" data-lg-skip="${p.id}" data-skill="${x.sk.id}" title="${x.skipped ? "Rétablir la suggestion" : "Ne plus proposer cette suggestion pendant 7 jours (ni au participant, ni dans les conseils maison)"}">${x.skipped ? "↺ Rétablir la suggestion" : "✋ Écarter 7 jours"}</button>` : ""}
             <button type="button" class="cyber-btn ${x.stage === 8 ? "primary" : "secondary"}" data-lg-real="${p.id}" data-skill="${x.sk.id}">${x.stage === 8 ? "✓ Autonomie réelle validée" : "Valider l'autonomie réelle"}</button>
           </td></tr>`;
       }).join("")}</tbody></table>
@@ -709,6 +718,32 @@
   const pct20 = x => (x == null ? "—" : `${Math.round(x * 20)}/20`);
   const pctN = x => (x == null ? "—" : `${Math.round(x * 100)} %`);
   const dateFR = t => (t ? new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—");
+  /* estimations (jamais des certitudes) : maîtrise BKT, mémoire FSRS, nombre d'essais */
+  function lgEstim(x) {
+    const K = AN.knowledge;
+    if (x.stage === 8) return `<small>Validée par vous</small>`;
+    if (x.pL == null) return `<span class="muted">—</span>`;
+    const bar = v => `<span class="lg-bar"><i style="width:${Math.round(v * 100)}%"></i></span>`;
+    return `<div class="lg-est"><small>A appris le geste</small>${bar(x.pL)}<small>≈ ${Math.round(x.pL * 100)} % · ${K.certainty(x.att.length)}</small>
+      ${x.mem ? `<small>S'en souvient aujourd'hui</small>${bar(x.mem.rNow)}<small>≈ ${Math.round(x.mem.rNow * 100)} % · dans 7 j ≈ ${Math.round(x.mem.r7 * 100)} %</small>` : ""}</div>`;
+  }
+  /* « Pourquoi cette suggestion ? » : les faits observés, la règle appliquée, son niveau de preuve */
+  function lgWhy(x, d, p) {
+    const K = AN.knowledge;
+    const proof = { prereq: "Avis d'expert (graphe de prérequis que vous pouvez contester) : à confirmer en séance.", simplify: "Règle solide : simplifier quand la réussite est faible ou en cas de blocage (dossier 1, section 9).", fade: "Méthode solide : estompage progressif des aides (Renkl ; Kalyuga).", repeat: "Méthode solide : une réussite ponctuelle ne prouve pas l'acquis ; répéter de façon espacée.", recall: "Méthode solide : récupération espacée (Dunlosky ; Cepeda). La date exacte (FSRS) est une estimation.", transfer: "Piste raisonnable : transfert proche vers une situation voisine (Barnett & Ceci).", real: "Décision du médiateur : l'application ne valide jamais l'autonomie réelle." }[d.kind] || "";
+    const prereq = x.prereqs?.length ? `Prérequis (avis d'expert) : ${x.prereqs.map(q => `${q.sk.icon} ${esc(q.sk.label)} — ${q.stage === 8 ? "validé" : q.pL == null ? "pas encore pratiqué" : `≈ ${Math.round(q.pL * 100)} %`}`).join(" · ")}` : "";
+    const trace = x.km?.trace?.length ? `Évolution de la maîtrise estimée, essai après essai : ${x.km.trace.map(v => Math.round(v * 100) + " %").join(" → ")}` : "";
+    return `<details class="lg-why"><summary>Pourquoi ?</summary><ul>
+      ${(d.why || []).filter(Boolean).map(w => `<li>${esc(w)}</li>`).join("")}
+      ${trace ? `<li>${trace}</li>` : ""}
+      ${x.mem ? `<li>Prochain rappel calculé : ${new Date(x.next).toLocaleDateString("fr-FR")} (intervalle ${x.mem.ivl} j, rythme du groupe : ${RET_LABEL(p?.w?.retention)})</li>` : ""}
+      ${x.hp?.avoid ? "<li>Échecs récents sans ouvrir d'indice (évitement de l'aide).</li>" : ""}
+      ${x.hp?.lean ? "<li>Les dernières réussites s'appuient sur l'astuce.</li>" : ""}
+      ${prereq ? `<li>${prereq}</li>` : ""}
+      <li class="muted">${esc(proof)}</li>
+      <li class="muted">Ce sont des estimations : vous pouvez écarter la suggestion, en choisir une autre ou valider vous-même.</li></ul></details>`;
+  }
+  const RET_LABEL = r => ({ 0.85: "léger", 0.9: "normal", 0.95: "soutenu" }[r || 0.9] || "normal");
   function lgNextWorkshop(rows) {
     const L = AN.learning;
     const hard = rows.filter(r => r.ov.status === "hard");
@@ -724,16 +759,26 @@
       if (x.due) due.push({ r, x });
     }));
     const hardHTML = hard.length ? `<ul class="lg-list">${hard.map(r => {
-      const x = r.prof.find(y => L.decide(y)?.kind === "simplify");
+      const x = r.prof.find(y => ["prereq", "simplify"].includes(L.decide(y)?.kind));
       return `<li><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button> — ${esc(r.ov.why[0] || "")}${x ? ` · revoir <b>${esc(x.sk.label)}</b> à ses côtés` : ""}</li>`;
     }).join("")}</ul>` : `<p class="muted">Personne en difficulté repérée.</p>`;
     const readyHTML = ready.length ? `<ul class="lg-list">${ready.map((y, i) => `<li><label><input type="checkbox" data-lg-pick="${i}" checked>
         <b>${esc(y.r.pp.name)}</b> : ${esc(AN.catalog.label(y.d.type))} ${y.d.kind === "fade" ? "<small>(niveau Intermédiaire : sans l'astuce)</small>" : "<small>(autre situation)</small>"}</label></li>`).join("")}</ul>
         <button type="button" class="cyber-btn primary" data-lg-bulk>＋ Attribuer la sélection</button>` : `<p class="muted">Aucune nouvelle mission à proposer pour l'instant.</p>`;
     lgNextWorkshop.ready = ready;
+    // erreurs qui reviennent chez PLUSIEURS participants : à réexpliquer à tout le groupe (sans nommer personne)
+    const gErr = {};
+    rows.forEach(r => { const seen = new Set(); r.prof.forEach(x => (x.recurring || []).forEach(e => { if (seen.has(e.label)) return; seen.add(e.label); (gErr[e.label] ||= { ...e, people: 0, sk: x.sk }).people++; })); });
+    const groupErr = Object.values(gErr).filter(e => e.people >= 2).sort((a, b) => b.people - a.people).slice(0, 4);
+    // compétences qui risquent de s'effacer d'ici une semaine (mémoire estimée < 80 %)
+    const risk = {};
+    rows.forEach(r => r.prof.filter(x => x.atRisk && !x.skipped).forEach(x => { (risk[x.sk.id] ||= { sk: x.sk, n: 0 }).n++; }));
+    const riskL = Object.values(risk).sort((a, b) => b.n - a.n).slice(0, 4);
     return `<section class="lg-next"><h3>🗓 Préparer le prochain atelier</h3><div class="lg-next-grid">
       <div class="lg-col c-hard"><h4>🔴 À reprendre à côté de vous</h4>${hardHTML}</div>
       <div class="lg-col c-ready"><h4>➡️ Prêts pour l'étape suivante</h4>${readyHTML}</div>
+      <div class="lg-col c-group"><h4>👥 À réexpliquer à tout le groupe</h4>${groupErr.length ? `<ul class="lg-list">${groupErr.map(e => `<li>${e.sk.icon} <b>${esc(e.label)}</b> <small>— revient chez ${e.people} participants</small>${e.why ? `<br><small class="muted">${esc(e.why)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="muted">Pas d'erreur commune à plusieurs personnes pour l'instant.</p>`}
+        ${riskL.length ? `<h4 style="margin-top:10px">⏳ Risque d'oubli d'ici une semaine</h4><ul class="lg-list">${riskL.map(k => `<li>${k.sk.icon} ${esc(k.sk.label)} <small>— ${k.n} participant(s)</small></li>`).join("")}</ul><p class="muted"><small>Estimation (courbe d'oubli) : un petit rappel en début d'atelier suffit.</small></p>` : ""}</div>
       <div class="lg-col c-home"><h4>🏠 Pour s'entraîner à la maison</h4>
         <p>Envoyer à chaque participant, dans sa messagerie, ses conseils personnels : quelle mission refaire, sans indice ou de mémoire, et sa révision express.</p>
         <button type="button" class="cyber-btn secondary" data-lg-homeadvice>✉️ Envoyer à chacun ses conseils pour la maison</button></div>
@@ -749,12 +794,12 @@
       const rs = rows.filter(r => r.ov.status === k);
       return `<div class="lg-bcol st-${k}"><h4>${L.STATUS[k].icon} ${esc(L.STATUS[k].label)} <span>${rs.length}</span></h4>
         ${rs.map(r => `<button type="button" class="lg-chip" data-lg-open="${r.pp.id}"><b>${esc(r.pp.name)}</b><small>${esc(r.ov.why.slice(0, 2).join(" · "))}</small></button>`).join("") || `<p class="muted">—</p>`}</div>`;
-    }).join("")}</div><p class="muted">Classement calculé sur les 6 derniers essais notés et les compétences (règles dans « Comment lire ce suivi ? »). Ce n'est qu'un repère : votre regard décide.</p></section>`;
+    }).join("")}</div><p class="muted">Repère calculé sur les 6 derniers essais notés et les compétences (règles dans « Comment lire ce suivi ? »). Ce n'est qu'un repère : votre regard décide.</p></section>`;
   }
   function lgGroupTable(rows) {
     const L = AN.learning;
-    const rank = { hard: 0, support: 1, new: 2, good: 3, great: 4 };
-    const sorted = rows.slice().sort((a, b) => rank[a.ov.status] - rank[b.ov.status] || a.pp.name.localeCompare(b.pp.name));
+    // ordre alphabétique : on ne classe jamais les participants selon leurs résultats
+    const sorted = rows.slice().sort((a, b) => a.pp.name.localeCompare(b.pp.name, "fr"));
     return `<section class="lg-gtable"><h3>Tableau détaillé du groupe</h3><div class="lg-matrix"><table class="cyber-table"><thead><tr>
       <th>Participant</th><th>État</th><th title="Missions terminées / attribuées">Missions</th><th title="Moyenne au premier essai, 6 derniers essais">Réussite récente</th>
       <th title="Part des derniers essais réussis sans indice ni appel">Sans aide</th><th title="Indices demandés par essai (derniers essais)">Indices / essai</th>
@@ -788,8 +833,8 @@
   }
   function homeAdvice(r) {
     const L = AN.learning, lines = [];
-    const order = { simplify: 0, fade: 1, repeat: 2, recall: 3, transfer: 4, real: 5 };
-    r.prof.map(x => ({ x, d: L.decide(x) })).filter(y => y.d && ["simplify", "fade", "repeat", "recall"].includes(y.d.kind))
+    const order = { prereq: 0, simplify: 1, fade: 2, repeat: 3, recall: 4, transfer: 5, real: 6 };
+    r.prof.map(x => ({ x, d: L.decide(x) })).filter(y => y.d && ["prereq", "simplify", "fade", "repeat", "recall"].includes(y.d.kind))
       .filter(y => { const m = r.ms.find(mm => mm.id === y.d.missionId); return m && !(m.locked && !m.completedAt); })
       .sort((a, b) => order[a.d.kind] - order[b.d.kind]).slice(0, 3).forEach(y => lines.push(`• ${y.x.sk.icon} ${y.x.sk.label} : ${y.d.me}`));
     if (r.prof.some(x => x.due)) lines.push("• Une révision express de 3 minutes vous attend en haut de « Mon espace ».");
@@ -797,10 +842,19 @@
     return `Bonjour ${r.pp.name},\n\nPour vous entraîner à la maison d'ici le prochain atelier :\n${lines.join("\n")}\n\nUn peu, mais souvent : 10 minutes deux ou trois fois dans la semaine valent mieux qu'une longue séance. Si une étape bloque, demandez un indice 💡, ou notez votre question pour l'atelier.`;
   }
   async function lgAction(e) {
+    const sk = e.target.closest("[data-lg-skip]");
+    if (sk) {
+      const p = lgParticipants().find(x => x.id === sk.dataset.lgSkip); if (!p) return;
+      const cur = { ...(p.seat.lgSkip || {}) }, id = sk.dataset.skill;
+      if (cur[id] && cur[id] > Date.now()) delete cur[id]; else cur[id] = Date.now() + 7 * 86400000;
+      try { await T.store.updateSeat(p.wid, p.id, { lgSkip: cur }); toast(cur[id] ? "Suggestion écartée pendant 7 jours : ni le participant ni les conseils maison ne la verront." : "Suggestion rétablie.", "good"); }
+      catch (er) { toast(er.message, "bad"); }
+      return;
+    }
     const cy = e.target.closest("[data-lg-cycle]");
-    if (cy) { const p = lgParticipants().find(x => x.id === cy.dataset.lgCycle); if (p) AN.cycle.show({ name: p.name, group: p.group, missions: missionsOf(p.id), seat: p.seat, forTeacher: true }); return; }
+    if (cy) { const p = lgParticipants().find(x => x.id === cy.dataset.lgCycle); if (p) AN.cycle.show({ name: p.name, group: p.group, missions: missionsOf(p.id), seat: p.seat, workshop: p.w, forTeacher: true }); return; }
     if (e.target.closest("[data-lg-homeadvice]")) {
-      const rows = lgParticipants().map(pp => { const ms = missionsOf(pp.id); return { pp, ms, prof: AN.learning.profile(ms, pp.seat.validated || {}, Date.now(), pp.seat.quizHistory) }; })
+      const rows = lgParticipants().map(pp => { const ms = missionsOf(pp.id); return { pp, ms, prof: AN.learning.profileFor(ms, pp.seat, pp.w) }; })
         .map(r => ({ r, text: homeAdvice(r) })).filter(x => x.text);
       if (!rows.length) return toast("Pas encore de conseil à envoyer : il faut au moins une mission notée.", "info");
       if (!(await AN.util.confirmBox({ title: `Envoyer les conseils maison à ${rows.length} participant(s) ?`, text: `Exemple pour ${rows[0].r.pp.name} : ${rows[0].text.replace(/\n+/g, " ").slice(0, 260)}…`, ok: "Envoyer" }))) return;
@@ -846,10 +900,10 @@
   }
   function exportAnalyticsCsv() {
     const L = AN.learning;
-    const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Essais à la maison", "Rappel prévu", "Ce qui coince", "Suggestion"]];
-    lgParticipants().forEach(p => L.profile(missionsOf(p.id), p.seat.validated || {}, Date.now(), p.seat.quizHistory).filter(x => x.att.length).forEach(x => {
+    const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Essais à la maison", "Maîtrise estimée (estimation)", "Mémoire aujourd'hui (estimation)", "Erreur récurrente", "Rappel prévu", "Ce qui coince", "Suggestion"]];
+    lgParticipants().forEach(p => L.profileFor(missionsOf(p.id), p.seat, p.w).filter(x => x.att.length).forEach(x => {
       const d = L.decide(x);
-      rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.att.filter(a => a.where === "maison").length, x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
+      rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.att.filter(a => a.where === "maison").length, x.pL == null ? "" : Math.round(x.pL * 100) + " %", x.mem ? Math.round(x.mem.rNow * 100) + " %" : "", (x.recurring || []).map(e => `${e.label} (×${e.n})`).join(" | "), x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
     }));
     if (rows.length === 1) return toast("Pas encore de mission notée à exporter.", "bad");
     const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
@@ -899,6 +953,11 @@
     $("#analyticsParticipant").addEventListener("change", renderAnalytics);
     $("#exportAnalyticsBtn").addEventListener("click", exportAnalyticsCsv);
     $("#tv-analytics").addEventListener("click", lgAction);
+    $("#lgRetention")?.addEventListener("change", async e => {
+      const w = active(); if (!w) return;
+      try { await T.store.updateWorkshop(w.id, { retention: +e.target.value }); toast(`Rythme des rappels du groupe « ${w.name} » : ${RET_LABEL(+e.target.value)}.`, "good"); }
+      catch (er) { toast(er.message, "bad"); }
+    });
     $("#livePrint").addEventListener("click", () => active() && printCodes(active()));
     $("#liveProject").addEventListener("click", () => active() && project(active()));
 

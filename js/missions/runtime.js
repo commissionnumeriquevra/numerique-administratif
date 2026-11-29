@@ -138,8 +138,13 @@
           On garde aussi le meilleur score, le nombre d'essais, l'historique et les points manqués. */
       async saveGrade(points, max, items) {
         const score = max ? Math.round((20 * points) / max) : 20;
-        const missed = (items || []).filter(i => !i.ok).slice(0, 8).map(i => ({ label: String(i.label || "").replace(/<[^>]+>/g, "").slice(0, 140), why: String(i.why || "").replace(/<[^>]+>/g, "").slice(0, 200) }));
-        ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed, meta: ctx.attemptMeta() });
+        const missed = (items || []).filter(i => !i.ok).slice(0, 8).map(i => ({ key: String(i.key || i.label || "").slice(0, 40), label: String(i.label || "").replace(/<[^>]+>/g, "").slice(0, 140), why: String(i.why || "").replace(/<[^>]+>/g, "").slice(0, 200) }));
+        // erreurs récurrentes : chaque essai garde les CLÉS des critères manqués ; les libellés sont rangés une fois (score.ml)
+        const meta = { ...ctx.attemptMeta(), miss: missed.map(i => i.key) };
+        ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed, meta });
+        const ml = { ...(ctx.m.score.ml || {}) };
+        missed.forEach(i => { ml[i.key] = { label: i.label, why: i.why }; });
+        ctx.m.score.ml = ml;
         ctx._graded = true;
         await S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
         return score;

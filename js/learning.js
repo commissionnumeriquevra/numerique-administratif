@@ -86,7 +86,8 @@
   }
 
   /* ---------- état d'une compétence pour un participant ---------- */
-  function skillState(sk, missions, validations = {}, now = Date.now(), quizHistory = null) {
+  function skillState(sk, missions, validations = {}, now = Date.now(), quizHistory = null, opts = {}) {
+    const K = AN.knowledge;
     const ms = missions.filter(m => skillOfType(m.type) === sk.id);
     const att = ms.flatMap(attemptsOf).sort((a, b) => a.at - b.at);
     const succ = att.filter(a => a.ok);
@@ -115,22 +116,26 @@
     });
     const missed = Object.values(missedCount).sort((a, b) => b.n - a.n).slice(0, 4);
 
-    // rappel espacé : intervalle qui s'allonge avec la solidité (premier rappel rapproché : J+3)
-    let next = null;
-    const stageGap = stage >= 7 ? 30 : stage === 6 ? 14 : stage === 5 ? 7 : 3;
-    if (lastSucc && stage < 8) {
-      const weak = last && (!last.ok || last.aided);
-      next = (last?.at || lastSucc.at) + (weak ? 3 : stageGap) * DAY;
-    }
-    // révisions express : elles replanifient le rappel (réussie → intervalle du stade ; ratée → 3 jours)
+    // MAÎTRISE ESTIMÉE (BKT à crédit partiel) : « a-t-elle appris le geste ? »
+    const km = K ? K.bkt(att, sk.id) : { p: null, n: 0, trace: [] };
+    // MÉMOIRE (FSRS, loi de puissance) : « s'en souvient-elle aujourd'hui ? »
+    // Rappels comptés à partir de la 1re réussite (échouer avant d'avoir appris n'est pas oublier) ;
+    // les missions ET les révisions express sont des rappels.
     const rv = quizHistory?.["rev_" + sk.id]?.hist || [];
     const lastRev = rv[rv.length - 1] || null;
-    let reviewWeak = false;
-    if (lastRev && lastSucc && stage < 8 && lastRev.at > (last?.at || 0)) {
-      const ok = lastRev.t ? lastRev.s / lastRev.t >= 0.75 : false;
-      reviewWeak = !ok;
-      next = lastRev.at + (ok ? stageGap : 3) * DAY;
+    let next = null, mem = null;
+    if (lastSucc && stage < 8 && K) {
+      const from = succ[0].at;
+      const events = [
+        ...att.filter(a => a.at >= from).map(a => ({ at: a.at, g: K.grade(a) })),
+        ...rv.filter(r => r.at >= from && r.t).map(r => ({ at: r.at, g: r.s / r.t >= 0.75 ? 3 : 1 }))
+      ].sort((a, b) => a.at - b.at);
+      // gestes fins (souris, clavier) : rappels plus rapprochés au début (Cepeda et al. : sur les habiletés
+      // motrices, des intervalles trop longs réduisent le bénéfice de l'espacement)
+      mem = K.memory(events, now, opts.retention || 0.9, K.MOTOR.has(sk.id) && stage < 6 ? 14 : 60);
+      next = mem?.next || null;
     }
+    const reviewWeak = !!(lastRev && lastSucc && lastRev.at > (last?.at || 0) && lastRev.t && lastRev.s / lastRev.t < 0.75);
     // calibration confiance / réussite (dernier essai renseigné)
     const confA = [...att].reverse().find(a => a.conf != null);
     let calib = null;
@@ -140,80 +145,152 @@
     }
     const doneTypes = new Set(ms.map(m => m.type));
     const siblings = sk.missions.filter(t => !doneTypes.has(t) && AN.catalog?.missions?.[t] && (!AN.missions?.has || AN.missions.has(t)));
-    return { sk, ms, att, stage, last, lastSucc, autoN: auto.length, succN: succ.length, spin, help, missed, next, due: !!(next && next <= now), calib, siblings, reviews: rv, lastRev, reviewWeak };
+    const recurring = K ? K.recurring(ms) : [];
+    const hp = K ? K.helpPattern(att) : {};
+    const skipped = !!(opts.skip?.[sk.id] && opts.skip[sk.id] > now);
+    return { sk, ms, att, stage, last, lastSucc, autoN: auto.length, succN: succ.length, spin, help, missed, next, due: !!(next && next <= now), calib, siblings, reviews: rv, lastRev, reviewWeak,
+      pL: km.p, km, mem, atRisk: !!(mem && !(next <= now) && mem.r7 < 0.8), recurring, hp, skipped, now };
   }
 
-  function profile(missions, validations = {}, now = Date.now(), quizHistory = null) {
-    return SKILLS.map(sk => skillState(sk, missions, validations, now, quizHistory)).filter(s => s.stage != null);
+  function profile(missions, validations = {}, now = Date.now(), quizHistory = null, opts = {}) {
+    const all = SKILLS.map(sk => skillState(sk, missions, validations, now, quizHistory, opts));
+    const K = AN.knowledge, by = {};
+    all.forEach(s => { by[s.sk.id] = s; });
+    all.forEach(s => {
+      // prérequis fragile = DÉJÀ pratiqué et maîtrise estimée sous 0,6 (sans réussite seule ni validation).
+      // Un prérequis jamais pratiqué n'est pas « fragile » : l'absence de données ne prouve rien.
+      s.prereqs = (K?.PREREQ[s.sk.id] || []).map(id => by[id]);
+      s.weakPrereqs = s.prereqs.filter(q => q.stage !== 8 && q.pL != null && q.pL < K.LEARNING && !(q.stage >= 4));
+      // compétence « prête » (frange externe) : jamais travaillée, tous ses prérequis en cours d'acquisition ou acquis
+      s.ready = !s.att.length && s.prereqs.every(q => q.stage === 8 || (q.pL != null && q.pL >= K.LEARNING) || q.stage >= 4);
+    });
+    profile.all = all;
+    return all.filter(s => s.stage != null);
+  }
+  /** Raccourci : profil d'un participant avec les réglages du groupe (rythme des rappels) et du médiateur (suggestions écartées). */
+  function profileFor(missions, seat = {}, workshop = {}, now = Date.now()) {
+    return profile(missions, seat?.validated || {}, now, seat?.quizHistory, { retention: workshop?.retention || 0.9, skip: seat?.lgSkip || {} });
+  }
+  /** Compétences prêtes à découvrir (tous les prérequis en place), pour « À découvrir ensuite ». */
+  function readyNext(missions, seat = {}, workshop = {}) {
+    profileFor(missions, seat, workshop);
+    return (profile.all || []).filter(s => s.ready).map(s => s.sk);
   }
 
   /* ---------- règles de décision (section 9 : répéter / simplifier / complexifier) ----------
      Renvoie une action pour une compétence, avec deux formulations : participant et médiateur. */
   function decide(st) {
-    const best = st.ms.slice().sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0))[0];
-    const lastM = st.ms.find(m => m.id === st.last?.missionId) || best;
-    if (!st.last) return null;
-    const L = st.last;
-    // SIMPLIFIER : patinage ou réussite très faible
-    if (L.spin > 0 || L.pct < 0.5) return {
-      kind: "simplify", missionId: lastM?.id, type: lastM?.type,
-      me: `Refaites « ${shortName(lastM)} », tranquillement. N'hésitez pas à demander un indice 💡, ou à appeler le formateur : c'est fait pour ça.`,
-      pro: `Simplifier : ${L.spin ? "blocage répété (3 corrections de suite) sur le dernier essai" : `réussite faible (${Math.round(L.pct * 20)}/20)`}. Revoir la démonstration de la leçon, refaire au niveau Débutant à ses côtés.`
-    };
-    // RÉVISION RATÉE : la règle n'est plus bien en tête → refaire la mission
-    if (st.reviewWeak) return {
-      kind: "simplify", missionId: lastM?.id, type: lastM?.type,
-      me: `La révision a montré que « ${shortName(lastM)} » est un peu loin. Refaites la mission : ça revient vite.`,
-      pro: `Révision express ratée (${st.lastRev.s}/${st.lastRev.t}) : la compétence s'efface. Refaire la mission, éventuellement à ses côtés.`
-    };
-    // PRESQUE : entre 10 et 13/20, sous le seuil de maîtrise
-    if (st.stage === 0) return {
-      kind: "simplify", missionId: lastM?.id, type: lastM?.type,
-      me: `Vous y êtes presque sur « ${shortName(lastM)} » (${Math.round(L.pct * 20)}/20). Refaites-la en regardant bien les points manqués : c'est souvent un détail.`,
-      pro: `Presque : ${Math.round(L.pct * 20)}/20, sous le seuil de maîtrise (14/20). Refaire en revoyant les points manqués.`
-    };
-    // RETIRER L'AIDE (fading) : réussi, mais seulement avec aide
-    if (st.stage === 3) return {
-      kind: "fade", missionId: lastM?.id, type: lastM?.type,
-      me: `Vous avez réussi « ${shortName(lastM)} » avec de l'aide. Prochaine étape : la refaire en essayant sans indice.`,
-      pro: `Retirer l'aide : réussite seulement avec indices ou appel au formateur. Proposer de la refaire sans indice, ou au niveau Intermédiaire (astuce de l'exercice non proposée).`
-    };
-    // RÉPÉTER : une seule réussite sans aide
-    if (st.stage === 4) return {
-      kind: "repeat", missionId: lastM?.id, type: lastM?.type,
-      me: `Bravo, réussi seul(e) ! Pour que ça reste, refaites-la une fois dans quelques jours.`,
-      pro: `Répéter : 1 réussite sans aide. Une 2e réussite sans aide, puis un rappel à 7 jours, confirmeront l'acquis.`
-    };
+    if (!st.last || st.skipped) return null; // pas d'essai, ou suggestion écartée par le médiateur
+    const K = AN.knowledge;
+    const open = st.ms.filter(m => !(m.locked && !m.completedAt)); // jamais une mission encore verrouillée
+    const lastM = open.find(m => m.id === st.last?.missionId) || open[0] || null;
+    const L = st.last, pL = st.pL, rec = st.recurring?.[0] || null, hp = st.hp || {};
+    const est = pL != null ? `maîtrise estimée ≈ ${Math.round(pL * 100)} % (${K.certainty(st.att.length)})` : "";
+    const focus = rec ? ` Le point qui revient le plus : « ${rec.label} ».` : "";
+    const focusPro = rec ? ` Erreur récurrente (${rec.n} essais) : « ${rec.label} ».` : "";
+    // mission la plus utile à refaire : celle où l'erreur récurrente / le plus bas score apparaît
+    const worst = () => open.slice().sort((a, b) => pctOf(a) - pctOf(b))[0] || lastM;
+    // pour un rappel : la mission réussie le moins récemment (on va chercher ce qui s'efface)
+    const oldest = () => open.filter(m => m.completedAt).sort((a, b) => lastAt(a) - lastAt(b))[0] || lastM;
+    const lvlDown = m => "beginner";
+    const lvlUp = m => (m?.level === "beginner" || !m?.level ? "intermediate" : m.level);
+    const mk = (kind, m, me, pro, extra = {}) => ({ kind, missionId: m?.id, type: m?.type, level: extra.level || m?.level || "beginner", me, pro, why: extra.why || [], ...extra });
+
+    // PATINAGE : la même compétence ratée encore et encore → arrêter la boucle (Beck & Gong)
+    if (hp.spinning) {
+      const q = st.weakPrereqs?.[0];
+      return mk(q ? "prereq" : "simplify", q ? firstOpen(q) : worst(),
+        q ? `On fait une pause sur « ${st.sk.me} » : on va d'abord revoir « ${q.sk.me} », ce sera plus facile ensuite.`
+          : `On fait une pause sur cette mission : on la reprendra ensemble, pas à pas, avec le formateur.`,
+        `Patinage : ${st.att.length} essais sans réussite. Arrêter la boucle d'échecs : démonstration guidée à côté de la personne${q ? `, puis revoir le prérequis « ${q.sk.label} »` : ""}.${focusPro}`,
+        { level: "beginner", why: [`${st.att.length} essais, aucun réussi`, ...(q ? [`prérequis peu solide : ${q.sk.label}`] : [])], prereq: q?.sk.id });
+    }
+    // PRÉREQUIS : en difficulté ET un prérequis fragile → remonter d'un cran (graphe d'expert, à confirmer par le médiateur)
+    const struggling = L.spin > 0 || L.pct < 0.5 || (st.stage === 0 && st.att.length >= 2);
+    if (struggling && st.weakPrereqs?.length) {
+      const q = st.weakPrereqs[0], qm = firstOpen(q);
+      return mk("prereq", qm,
+        qm ? `Avant de refaire « ${shortName(lastM)} », revoyons « ${shortName(qm)} » : c'est une base qui aide beaucoup.`
+           : `Votre formateur vous proposera d'abord un exercice sur « ${q.sk.me} » : c'est une base qui aide beaucoup.`,
+        `Prérequis à consolider : « ${q.sk.label} » (${q.pL == null ? "jamais pratiqué" : `maîtrise estimée ≈ ${Math.round(q.pL * 100)} %`}) avant de reprendre « ${st.sk.label} ».${qm ? "" : " Attribuer une mission de cette compétence."}${focusPro}`,
+        { level: "beginner", why: [L.pct < 0.5 ? `dernier essai ${Math.round(L.pct * 20)}/20` : "pas encore réussi", `prérequis fragile : ${q.sk.label}`], prereq: q.sk.id, assignType: qm ? null : q.sk.missions.find(t => AN.catalog?.missions?.[t]) });
+    }
+    // SIMPLIFIER : blocage ou réussite très faible
+    if (L.spin > 0 || L.pct < 0.5) {
+      const m = worst();
+      return mk("simplify", m,
+        `Refaites « ${shortName(m)} », tranquillement.${focus} ${hp.avoid ? "Dès que vous hésitez, cliquez sur 💡 Indice : c'est fait pour ça." : "N'hésitez pas à demander un indice 💡, ou à appeler le formateur : c'est fait pour ça."}`,
+        `Simplifier : ${L.spin ? "blocage répété (3 corrections de suite) sur le dernier essai" : `réussite faible (${Math.round(L.pct * 20)}/20)`}. Revoir la démonstration, refaire au niveau Débutant à ses côtés.${hp.avoid ? " N'utilise pas les indices malgré les échecs (évitement de l'aide) : les lui montrer." : ""}${focusPro}`,
+        { level: lvlDown(m), why: [L.spin ? "blocage répété" : `dernier essai ${Math.round(L.pct * 20)}/20`, ...(hp.avoid ? ["échecs sans indice"] : []), ...(rec ? [`erreur récurrente ×${rec.n}`] : [])] });
+    }
+    // RÉVISION RATÉE : la règle s'efface → refaire la mission (récupération)
+    if (st.reviewWeak) {
+      const m = oldest();
+      return mk("simplify", m,
+        `La révision a montré que « ${shortName(m)} » est un peu loin. Refaites la mission : ça revient vite.`,
+        `Révision express ratée (${st.lastRev.s}/${st.lastRev.t}) : la compétence s'efface. Refaire la mission, éventuellement à ses côtés.`,
+        { why: [`révision ${st.lastRev.s}/${st.lastRev.t}`] });
+    }
+    // PRESQUE : entre 10 et 13/20
+    if (st.stage === 0) {
+      const m = worst();
+      return mk("simplify", m,
+        `Vous y êtes presque sur « ${shortName(m)} » (${Math.round(L.pct * 20)}/20). Refaites-la en regardant bien les points manqués : c'est souvent un détail.${focus}`,
+        `Presque : ${Math.round(L.pct * 20)}/20, sous le seuil de maîtrise (14/20). Refaire en revoyant les points manqués.${focusPro}`,
+        { why: [`${Math.round(L.pct * 20)}/20`, ...(rec ? [`erreur récurrente ×${rec.n}`] : [])] });
+    }
+    // RETIRER L'AIDE (estompage) : réussi, mais seulement avec aide
+    if (st.stage === 3) {
+      const m = lastM;
+      return mk("fade", m,
+        `Vous avez réussi « ${shortName(m)} » avec de l'aide. Prochaine étape : la refaire en essayant sans indice.${hp.lean ? " Essayez d'abord seul(e), et n'ouvrez que le premier indice si vous bloquez." : ""}`,
+        `Retirer l'aide : réussite seulement avec indices ou appel au formateur (${est}).${hp.lean ? " Les 2 dernières réussites se sont appuyées sur l'astuce : estompage progressif." : ""} Proposer de la refaire sans indice, ou au niveau Intermédiaire (astuce non proposée).`,
+        { level: m?.level || "beginner", why: ["réussi avec aide seulement", est, ...(hp.lean ? ["s'appuie sur l'astuce"] : [])].filter(Boolean) });
+    }
+    // RÉPÉTER : une seule réussite sans aide (réussite ponctuelle)
+    if (st.stage === 4) {
+      const m = lastM;
+      return mk("repeat", m,
+        `Bravo, réussi seul(e) ! Pour que ça reste, refaites-la une fois${st.next ? ` vers le ${dateFR(st.next)}` : " dans quelques jours"}.`,
+        `Répéter : 1 réussite sans aide, c'est encore une réussite ponctuelle (${est}). Une 2e réussite sans aide, puis un rappel à 7 jours, confirmeront l'acquis.`,
+        { level: lvlUp(m), why: ["1 seule réussite sans aide", est].filter(Boolean) });
+    }
     // VÉRIFIER DANS LE TEMPS : réussi plusieurs fois, pas encore à distance
-    if (st.stage === 5) return {
-      kind: "recall", missionId: lastM?.id, type: lastM?.type,
-      me: `Vous l'avez réussi plusieurs fois. Dans une semaine, un petit rappel de mémoire montrera que c'est bien retenu.`,
-      pro: `Vérifier la rétention : rappel sans aide à J+7 (critère central du dossier, Soderstrom et Bjork).`
-    };
-    // COMPLEXIFIER / TRANSFÉRER : retenu dans le temps → autre situation
+    if (st.stage === 5) {
+      const m = oldest();
+      const when = st.due ? "C'est le bon moment" : st.next ? `Vers le ${dateFR(st.next)}, ce sera le bon moment` : "Dans une semaine, ce sera le bon moment";
+      return mk("recall", m,
+        `Vous l'avez réussi plusieurs fois. ${when} pour la refaire de mémoire, sans indice : c'est ce qui la fait durer.`,
+        `Vérifier la rétention : rappel sans aide à au moins 7 jours.${st.mem ? ` Mémoire estimée aujourd'hui ≈ ${Math.round(st.mem.rNow * 100)} %, dans 7 j ≈ ${Math.round(st.mem.r7 * 100)} %.` : ""}`,
+        { why: ["réussi plusieurs fois", ...(st.mem ? [`mémoire dans 7 j ≈ ${Math.round(st.mem.r7 * 100)} %`] : [])] });
+    }
+    // AUTRE SITUATION (transfert proche) : retenu dans le temps
     if (st.stage === 6) {
       const t = st.siblings[0];
-      return {
-        kind: "transfer", type: t || null,
+      return { kind: "transfer", type: t || null, level: "intermediate",
         me: t ? `C'est bien retenu ! Pour aller plus loin, essayez une situation différente : « ${AN.catalog.missions[t].short} ».` : `C'est bien retenu ! Vous pouvez essayer sur un vrai site, avec le formateur.`,
-        pro: t ? `Complexifier : retenu à 7 jours. Proposer une situation différente (transfert proche) : ${AN.catalog.label(t)}.` : `Complexifier : retenu à 7 jours. Accompagner une démarche réelle.`
-      };
+        pro: t ? `Complexifier : retenu à 7 jours. Proposer une situation différente (transfert proche) : ${AN.catalog.label(t)}.` : `Complexifier : retenu à 7 jours. Accompagner une démarche réelle.`,
+        why: ["réussi seul(e), et encore après 7 jours"] };
     }
-    if (st.stage === 7) return {
-      kind: "real", type: null,
+    if (st.stage === 7) return { kind: "real", type: null,
       me: `Vous savez le refaire dans plusieurs situations. Prochaine étape : le faire pour de vrai, avec le formateur.`,
-      pro: `Proposer une démarche réelle accompagnée, puis valider l'« autonomie réelle » si elle est observée.`
-    };
+      pro: `Proposer une démarche réelle accompagnée, puis valider l'« autonomie réelle » si elle est observée.`,
+      why: ["réussi seul(e) dans 2 situations différentes"] };
     return null;
   }
+  const pctOf = m => { const h = m.score?.history || []; const x = h[h.length - 1]; return x?.t ? x.s / x.t : m.score?.total ? m.score.score / m.score.total : 1; };
+  const lastAt = m => { const h = m.score?.history || []; return h.length ? h[h.length - 1].at : (m.completedAt || 0); };
+  const dateFR = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  // première mission « ouverte » d'une compétence prérequise (déjà attribuée au participant)
+  const firstOpen = q => (q?.ms || []).filter(m => !(m.locked && !m.completedAt)).sort((a, b) => pctOf(a) - pctOf(b))[0] || null;
   const shortName = m => (m ? (m.type === "custom" ? (m.custom?.title || "Mission") : (AN.catalog.missions[m.type]?.short || AN.catalog.label(m.type))) : "cette mission");
 
   /* ---------- vue d'ensemble d'un participant (formateur) ----------
-     Classement transparent, sur les 6 derniers essais notés et les compétences :
+     Repère transparent (pas un classement), sur les 6 derniers essais notés et les compétences :
      difficulté · à accompagner · progresse bien · très à l'aise · pas assez de données.
      Jamais le temps passé ni la vitesse. */
-  function overview(missions, seat = {}, now = Date.now()) {
-    const prof = profile(missions, seat.validated || {}, now, seat.quizHistory);
+  function overview(missions, seat = {}, now = Date.now(), workshop = {}) {
+    const prof = profileFor(missions, seat, workshop, now);
     const att = prof.flatMap(p => p.att.map(a => ({ ...a, sk: p.sk }))).sort((a, b) => a.at - b.at);
     const recent = att.slice(-6);
     const rate = xs => (xs.length ? xs.reduce((n, a) => n + a.pct, 0) / xs.length : null);
@@ -243,7 +320,7 @@
     let status;
     if (m.attempts < 2) { status = "new"; why.push(m.attempts ? "1 seul essai noté pour l'instant" : "aucune mission notée pour l'instant"); }
     else {
-      const simplify = prof.filter(p => decide(p)?.kind === "simplify").length;
+      const simplify = prof.filter(p => ["prereq", "simplify"].includes(decide(p)?.kind)).length;
       if (m.recentRate < 0.5) why.push(`réussite moyenne ${Math.round(m.recentRate * 20)}/20 sur les derniers essais`);
       if (m.spins) why.push(`${m.spins} blocage(s) répété(s) sur les derniers essais`);
       if (simplify >= 2) why.push(`${simplify} compétences à simplifier`);
@@ -269,6 +346,8 @@
     if (m.trend != null && Math.abs(m.trend) >= 2) why.push(m.trend > 0 ? `en progrès (+${m.trend}/20)` : `en baisse (${m.trend}/20)`);
     return { prof, att, m, status, why };
   }
+  // étiquettes des suggestions (formateur)
+  const KIND = { prereq: "Revoir un prérequis", simplify: "Simplifier", fade: "Retirer l'aide", repeat: "Répéter", recall: "Rappel de mémoire", transfer: "Autre situation", real: "Démarche réelle" };
   const STATUS = {
     hard: { label: "En difficulté", icon: "🔴", hint: "À reprendre à côté de vous" },
     support: { label: "À accompagner", icon: "🟠", hint: "Réussit avec aide : retirer l'aide pas à pas" },
@@ -277,5 +356,5 @@
     new: { label: "Pas encore assez de données", icon: "⚪", hint: "Attendre 2 missions notées" }
   };
 
-  AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, decide, overview, STATUS, DAY };
+  AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, profileFor, readyNext, decide, overview, STATUS, DAY, KIND };
 })(window.AN);
