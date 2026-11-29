@@ -173,12 +173,12 @@
   /** Aide pour une adresse mal tapée. */
   function urlHint(target, typed) {
     const t = String(typed || "").trim().toLowerCase().replace(/^https?:\/\//, "");
-    if (/\s/.test(t)) return "Il y a un <b>espace</b> : une adresse de site n'en contient jamais.";
-    if (/[àâäéèêëîïôöùûüç]/.test(t)) return "Il y a un <b>accent</b> : les adresses s'écrivent sans accent (mediatheque, pas médiathèque).";
-    if ((t.match(/\./g) || []).length < 2 && target.startsWith("www.")) return "Vérifiez les <b>points</b> : www<b>.</b>mediatheque-valbourg<b>.</b>fr";
-    if (target.includes("-") && !t.includes("-")) return "Il manque le <b>tiret</b> - entre les mots (touche <kbd>6</kbd>).";
-    if (!t.endsWith(target.split(".").pop())) return `Vérifiez la fin de l'adresse : <b>.${target.split(".").pop()}</b>`;
-    return "Comparez lettre par lettre avec le modèle : une seule lettre différente et le site est introuvable.";
+    if (/\s/.test(t)) return "Il y a un <b>espace</b> dans ce que vous avez tapé : une adresse de site n'en contient jamais. Cliquez dans la barre d'adresse et retirez-le.";
+    if (/[àâäéèêëîïôöùûüç]/.test(t)) return "Il y a un <b>accent</b> : les adresses s'écrivent toujours sans accent (mediatheque, pas médiathèque). Retapez le mot sans accent.";
+    if ((t.match(/\./g) || []).length < 2 && target.startsWith("www.")) return `Il manque un <b>point</b> : une adresse en contient plusieurs. Recopiez le modèle avec ses points : ${target.split(".").join("<b>.</b>")}`;
+    if (target.includes("-") && !t.includes("-")) return `Il manque le <b>tiret</b> entre les mots : ${target.replace(/^www\./, "").split(".")[0].replace("-", "<b>-</b>")}. Il se tape avec la touche <kbd>6</kbd>.`;
+    if (!t.endsWith(target.split(".").pop())) return `La fin de l'adresse n'est pas la bonne : elle doit se terminer par <b>.${target.split(".").pop()}</b>. Corrigez-la dans la barre d'adresse.`;
+    return `L'adresse tapée diffère du modèle <b>${target}</b> : une seule lettre suffit à rendre le site introuvable. Comparez lettre par lettre, puis retapez-la.`;
   }
 
   /* =========================================================
@@ -199,18 +199,18 @@
         mount(ctx, f.host, { onEvent: (type, d, c) => {
           if (type === "addressEdit") { tasks[0].done = true; draw(); }
           if (type === "navigate" && d.from === "address" && !d.found) {
-            G.ko("type_addr", "Taper l'adresse exacte du site", "Une seule lettre fausse, et le site est introuvable.");
+            G.ko("type_addr", "Taper l'adresse exacte du site", "L'adresse tapée ne correspondait pas au modèle : une seule lettre différente, et le site est introuvable. Recopiez-la lettre par lettre, sans espace ni accent.");
             c.flash(`🦖 Site introuvable. ${urlHint(MED, d.url)}`, "warn", 9000);
           }
           if (type === "search" && d.from === "engine" && !G.has("type_addr")) {
-            c.flash("Vous avez écrit dans la case de recherche du <b>site</b> Cherchetout. La <b>barre d'adresse</b>, c'est la longue barre <b>tout en haut</b> du navigateur, à côté des flèches.", "info", 9000);
+            c.flash("Vous avez écrit dans la case de recherche du <b>site</b> Cherchetout. La consigne demande la <b>barre d'adresse</b> : la longue barre <b>tout en haut</b>, à côté des flèches. Cliquez dedans.", "info", 9000);
           }
           if (type === "search" && d.from === "address" && !G.has("type_addr")) {
             c.flash("🔎 Vous avez tapé des <b>mots</b> : le navigateur a lancé une <b>recherche</b>. Ça marche aussi ! Mais ici, entraînons-nous à taper <b>l'adresse exacte</b>. Cliquez à nouveau dans la barre d'adresse.", "info", 9000);
           }
           if (type === "navigate" && onHost(d.url, MED)) {
             if (d.from === "address") G.ok("type_addr", "Taper l'adresse exacte du site");
-            else G.ko("type_addr", "Taper l'adresse exacte du site", "On peut passer par une recherche, mais connaître la barre d'adresse permet d'aller directement sur le bon site.");
+            else G.ko("type_addr", "Taper l'adresse exacte du site", "Vous êtes arrivé(e) sur le site sans taper son adresse. Ça marche, mais la barre d'adresse mène directement au bon site : la prochaine fois, tapez-la tout en haut, puis Entrée.");
             tasks[0].done = tasks[1].done = true; draw();
             c.flash("✅ Vous êtes sur le site de la médiathèque !", "good", 2500);
             later(ctx, () => ctx.go(1), 1200);
@@ -250,7 +250,7 @@
           if (type === "navigate" && is(d.url, MED + "/liens")) { tasks[0].done = true; f.panel.innerHTML = tasksHTML(tasks); }
           if (type === "navigate" && onHost(d.url, MAIRIE) && !asked) {
             asked = true; tasks[0].done = tasks[1].done = true;
-            (d.from === "link" ? G.ok : G.ko)("link", "Suivre un lien vers un autre site", "Ici, il fallait cliquer sur le lien de la page « Liens utiles ».");
+            (d.from === "link" ? G.ok : G.ko)("link", "Suivre un lien vers un autre site", "Vous êtes arrivé(e) sur la mairie sans cliquer sur un lien. La consigne demandait de suivre un lien : ouvrez « Liens utiles », puis cliquez sur « Le site de la mairie de Valbourg ».");
             f.panel.innerHTML = tasksHTML(tasks) + `<div class="mk-q-slot"></div>`;
             quiz(f.panel.querySelector(".mk-q-slot"), { G, key: "where", questions: [
               { q: "Regardez la barre d'adresse : sur quel site êtes-vous maintenant ?", choices: ["mediatheque-valbourg.fr", "mairie-valbourg.fr", "cherchetout.fr"], ok: 1, why: "La barre d'adresse affiche en gras le vrai nom du site : <b>mairie-valbourg.fr</b>. Elle dit toujours où l'on est." }
@@ -291,10 +291,10 @@
           if (type === "back" && T("agenda").done) { T("back").done = true; G.ok("back", "Revenir en arrière avec ←"); draw(); }
           if (type === "forward" && T("back").done) { T("forward").done = true; G.ok("forward", "Aller en avant avec →"); draw(); }
           if (type === "reload") {
-            if (!is(d.url, MED + "/agenda")) { c.flash("Allez d'abord sur la page <b>Agenda</b>, puis actualisez.", "info", 4000); return; }
+            if (!is(d.url, MED + "/agenda")) { c.flash("Vous avez actualisé une autre page. C'est l'<b>agenda</b> qui vient d'être mis à jour : cliquez sur <b>Agenda</b> dans le menu, puis sur <b>⟳</b>.", "info", 5000); return; }
             T("reload").done = true; T("agenda").done = true; G.ok("reload", "Actualiser une page avec ⟳");
-            if (!T("back").done) G.ko("back", "Revenir en arrière avec ←", "La flèche ← ramène à la page précédente.");
-            if (!T("forward").done) G.ko("forward", "Aller en avant avec →", "La flèche → refait le chemin dans l'autre sens.");
+            if (!T("back").done) G.ko("back", "Revenir en arrière avec ←", "La flèche ← n'a pas été utilisée. Elle ramène à la page d'avant, sur tous les sites : c'est le geste à retenir pour revenir en arrière.");
+            if (!T("forward").done) G.ko("forward", "Aller en avant avec →", "La flèche → n'a pas été utilisée. Après un retour avec ←, elle refait le chemin en avant : pratique pour retrouver la page que l'on vient de quitter.");
             T("back").done = T("forward").done = true;
             if (asked) return; asked = true;
             draw(`<div class="mk-q-slot"></div>`);
@@ -322,7 +322,7 @@
         mount(ctx, f.host, { start: MED, onEvent: (type, d, c) => {
           if (type === "tabNew" && !T("new").done) { T("new").done = true; G.ok("tab_new", "Ouvrir un nouvel onglet"); draw(); }
           if (type === "navigate" && onHost(d.url, MAIRIE)) {
-            if (c.st.active === 0 && !T("new").done) { c.flash("Vous avez ouvert la mairie <b>dans le même onglet</b> : la médiathèque a disparu. Cliquez sur <b>←</b> pour revenir, puis ouvrez un <b>nouvel onglet ＋</b>.", "warn", 8000); G.ko("tab_new", "Ouvrir un nouvel onglet", "Sans nouvel onglet, le nouveau site remplace l'ancien."); return; }
+            if (c.st.active === 0 && !T("new").done) { c.flash("Vous avez ouvert la mairie <b>dans le même onglet</b> : la médiathèque a disparu. Cliquez sur <b>←</b> pour revenir, puis ouvrez un <b>nouvel onglet ＋</b>.", "warn", 8000); G.ko("tab_new", "Ouvrir un nouvel onglet", "La mairie s'est ouverte à la place de la médiathèque. Sans nouvel onglet, le nouveau site remplace l'ancien : cliquez d'abord sur ＋, puis tapez l'adresse."); return; }
             T("mairie").done = true; draw();
           }
           if (type === "navigate" && d.from === "address" && !d.found) c.flash(`🦖 Site introuvable. ${urlHint(MAIRIE, d.url)}`, "warn", 8000);
@@ -330,12 +330,12 @@
           if (type === "tabClose") {
             if (onHost(d.url, MAIRIE) && T("mairie").done) {
               T("close").done = true; G.ok("tab_close", "Fermer un onglet");
-              if (!T("switch").done) G.ko("tab_switch", "Passer d'un onglet à l'autre", "On clique simplement sur l'onglet pour l'afficher.");
+              if (!T("switch").done) G.ko("tab_switch", "Passer d'un onglet à l'autre", "Vous n'êtes pas revenu(e) sur l'onglet de la médiathèque avant de fermer la mairie. Pour changer de site, cliquez simplement sur son onglet, en haut.");
               T("switch").done = true; draw();
               c.flash("✅ Bravo ! La médiathèque est restée ouverte.", "good", 2500);
               later(ctx, () => ctx.go(2), 1400);
             } else if (onHost(d.url, MED)) {
-              G.ko("tab_close", "Fermer un onglet", "Chaque onglet a sa propre croix : on regarde bien le nom de l'onglet avant de fermer.");
+              G.ko("tab_close", "Fermer un onglet", "Vous avez fermé l'onglet de la médiathèque au lieu de celui de la mairie. Chaque onglet a sa propre croix ✕ : lisez le nom de l'onglet avant de cliquer.");
               if (d.last) c.press("reopen");
               c.newTab(MED, "reopen");
               c.flash("Oups, c'était l'onglet de la <b>médiathèque</b> ! Pas grave : je l'ai rouvert. Regardez bien le <b>nom sur l'onglet</b> avant de cliquer sur sa croix.", "warn", 8000);
@@ -408,10 +408,10 @@
             const q = words(d.q), ok = need.every(w => q.includes(w));
             tasks[0].done = true; draw();
             if (ok) { G.ok(key + "_q", "Choisir de bons mots-clés"); if (q.split(/\s+/).length > 6) c.flash("✅ Ça marche ! Astuce : pas besoin de phrase, <b>3 ou 4 mots</b> suffisent.", "info", 5000); }
-            else { G.ko(key + "_q", "Choisir de bons mots-clés", `Il fallait les mots importants, par exemple : « ${say} Valbourg ».`); c.flash(`Hmm, pensez aux mots importants : <b>${say}</b>… et la ville !`, "warn", 6000); }
+            else { G.ko(key + "_q", "Choisir de bons mots-clés", `Il manquait un mot important dans votre recherche. Le moteur trouve avec « quoi + où » : tapez par exemple « ${say} Valbourg ».`); c.flash(`Il manque un mot important dans votre recherche. Essayez : <b>${say} Valbourg</b>, puis appuyez sur <kbd>Entrée</kbd>.`, "warn", 7000); }
           }
           if (type === "navigate" && ad && onHost(d.url, host(ad))) {
-            G.ko(key + "_res", "Ouvrir le bon résultat", "Le premier résultat était une annonce « Sponsorisé » : une publicité, pas la réponse à la question.");
+            G.ko(key + "_res", "Ouvrir le bon résultat", "Vous avez ouvert une annonce « Sponsorisé » : une publicité, pas la réponse à la question. Revenez avec ← et choisissez un résultat sans ce mot, comme celui de la mairie.");
             c.flash("💶 C'est une <b>publicité</b> (regardez : « Sponsorisé » au-dessus du résultat). Revenez en arrière avec <b>←</b> et choisissez un autre résultat.", "warn", 9000);
           }
           if (type === "navigate" && is(d.url, target) && !asked) {
@@ -430,7 +430,7 @@
         next: () => ctx.go(2) });
       if (step === 2) return searchStep({ key: "dech", title: "Les horaires de la déchetterie", consigne: "Vous voulez apporter un vieux meuble samedi. Cherchez les <b>horaires de la déchetterie</b> de Valbourg.",
         need: ["dech"], say: "déchetterie", target: MAIRIE + "/dechetterie",
-        qs: [{ q: "Le <b>samedi</b>, quels sont les horaires de la déchetterie ?", choices: ["De 14 h à 18 h seulement", "De 9 h à 12 h et de 14 h à 18 h", "Elle est fermée"], ok: 1, why: "Samedi : 9 h – 12 h et 14 h – 18 h." }],
+        qs: [{ q: "Le <b>samedi</b>, quels sont les horaires de la déchetterie ?", choices: ["De 14 h à 18 h seulement", "De 9 h à 12 h et de 14 h à 18 h", "Elle est fermée"], ok: 1, why: "Le tableau de la déchetterie indique, le samedi : 9 h – 12 h et 14 h – 18 h. Lisez bien la ligne du jour qui vous intéresse." }],
         next: () => finish(ctx, G, { key: "nav_search", label: "Je sais faire une recherche sur Internet", intro: "Vous savez choisir vos mots-clés, lancer une recherche et ouvrir le résultat qui répond à votre question." }) });
       ctx.finalScreen({ theme: null });
     }
@@ -439,7 +439,7 @@
   /* =========================================================
      NIVEAU 4 — Choisir le bon résultat (annonces, intermédiaires payants)
      ========================================================= */
-  const AD_WHY = "Les résultats marqués « Sponsorisé » sont des publicités : des entreprises paient pour être en haut. Pour une démarche administrative, ce sont souvent des intermédiaires payants.";
+  const AD_WHY = "Vous avez ouvert une annonce « Sponsorisé » : un intermédiaire payant, pas le site officiel. Pour une démarche, choisissez un résultat sans ce mot, en lisant le vrai nom du site.";
   R("nav_results", {
     steps: 3,
     render(ctx) {
@@ -455,10 +455,10 @@
           const u = d.url;
           if (onHost(u, "www.passeport-express-valbourg.com") || onHost(u, "www.mes-papiers-facile-valbourg.fr")) {
             G.ko("official", "Ouvrir le site officiel", AD_WHY);
-            c.flash(`💶 Ce site fait <b>payer</b> une démarche gratuite ! C'était une annonce <b>« Sponsorisé »</b>. Revenez avec <b>←</b>.`, "bad", 9000);
+            c.flash(`💶 Ce site fait <b>payer</b> une démarche gratuite ! C'était une annonce <b>« Sponsorisé »</b>. Revenez avec <b>←</b> et cherchez un site en <b>.gouv.fr</b>.`, "bad", 9000);
           } else if (onHost(u, "www.forum-entraide-valbourg.net")) {
-            G.ko("official", "Ouvrir le site officiel", "Un forum, ce sont des avis de particuliers : utile parfois, mais pas pour faire une démarche.");
-            c.flash("💬 Un <b>forum</b> : des avis de particuliers, pas le site officiel. Revenez avec <b>←</b>.", "warn", 8000);
+            G.ko("official", "Ouvrir le site officiel", "Vous avez ouvert un forum : des avis de particuliers, pas le site officiel. Pour une démarche, choisissez le site de l'État, en .gouv.fr (ici ants.gouv.fr).");
+            c.flash("💬 Un <b>forum</b> : des avis de particuliers, pas le site officiel. Revenez avec <b>←</b> et cherchez un site en <b>.gouv.fr</b>.", "warn", 8000);
           } else if (onHost(u, "www.service-public.fr")) {
             c.flash("✅ <b>service-public.fr</b> est un site officiel de l'administration. Il vous explique tout… et vous envoie sur <b>ants.gouv.fr</b> : cliquez sur le bouton !", "good", 9000);
           } else if (onHost(u, "passeport.ants.gouv.fr")) {
@@ -496,7 +496,7 @@
           if (type === "search") { tasks[0].done = true; draw(); }
           if (type === "navigate" && onHost(d.url, "www.rdv-mairie-rapide-valbourg.com")) {
             G.ko("rdv_site", "Choisir le site officiel de la mairie", AD_WHY);
-            c.flash("💶 29 € pour un rendez-vous gratuit ! C'était une annonce « Sponsorisé ». Revenez avec <b>←</b>.", "bad", 9000);
+            c.flash("💶 29 € pour un rendez-vous gratuit ! C'était une annonce « Sponsorisé ». Revenez avec <b>←</b> et ouvrez le site <b>mairie-valbourg.fr</b>.", "bad", 9000);
           }
           if (type === "navigate" && onHost(d.url, MAIRIE)) {
             if (!tasks[1].done) G.ok("rdv_site", "Choisir le site officiel de la mairie");
@@ -519,18 +519,18 @@
      NIVEAU 5 — Vrai ou faux site ?
      ========================================================= */
   const CLUES = {
-    adresse: { label: "L'adresse : impots-gouv-remboursement.com", why: "Le vrai site des impôts est <b>impots.gouv.fr</b>. Ici, le vrai nom (en gras) est impots-gouv-remboursement<b>.com</b>." },
-    nonsecure: { label: "« Non sécurisé » devant l'adresse", why: "Le navigateur prévient : ce que vous tapez n'est pas protégé. Aucun site officiel n'affiche ça." },
-    logo: { label: "« République Françoise » : un faux logo", why: "Une faute dans le nom même de la République : un site officiel ne ferait jamais ça." },
-    faute: { label: "Des fautes d'orthographe", why: "« Vous ête éligible a… » : les faux sites sont souvent mal écrits." },
-    urgence: { label: "Un compte à rebours pour vous presser", why: "« Expire dans 14:59 » : l'urgence sert à vous empêcher de réfléchir." },
-    carte: { label: "On demande la carte bancaire et le code au dos", why: "Pour un remboursement, on ne vous demande jamais votre carte bancaire." }
+    adresse: { label: "L'adresse : impots-gouv-remboursement.com", why: "Le vrai site des impôts est <b>impots.gouv.fr</b>. Ici, le vrai nom (en gras) est impots-gouv-remboursement<b>.com</b>. Lisez toujours ce nom en gras avant de faire confiance." },
+    nonsecure: { label: "« Non sécurisé » devant l'adresse", why: "Le navigateur prévient : ce que vous tapez n'est pas protégé. Aucun site officiel n'affiche ça : sur une telle page, on ne tape rien." },
+    logo: { label: "« République Françoise » : un faux logo", why: "« Françoise » au lieu de « Française » : une faute dans le nom même de la République. Un site officiel ne ferait jamais ça : lisez le logo de près." },
+    faute: { label: "Des fautes d'orthographe", why: "« Vous ête éligible a… » : les faux sites sont souvent mal écrits. Des fautes sur un site « officiel » ? On se méfie et on ne remplit rien." },
+    urgence: { label: "Un compte à rebours pour vous presser", why: "« Expire dans 14:59 » : l'urgence sert à vous empêcher de réfléchir. Devant un compte à rebours, on ralentit et on ferme la page." },
+    carte: { label: "On demande la carte bancaire et le code au dos", why: "Pour un remboursement, on ne vous demande jamais votre carte bancaire. Si une page la réclame, on ne tape rien et on ferme l'onglet." }
   };
   const VOTES = [
     { url: "www.ameli.fr", real: true, why: "Le vrai nom est <b>ameli.fr</b> : c'est bien le site de l'Assurance Maladie. Et il ne demande rien d'urgent." },
-    { url: "www.ameli-remboursement.info", real: false, why: "Il y a un cadenas 🔒… mais le vrai nom est <b>ameli-remboursement.info</b>, pas ameli.fr. Et le site demande la carte bancaire : c'est un faux site." },
+    { url: "www.ameli-remboursement.info", real: false, why: "Il y a un cadenas 🔒… mais le vrai nom est <b>ameli-remboursement.info</b>, pas ameli.fr. Et le site demande la carte bancaire : c'est un faux site. On ferme l'onglet sans rien taper." },
     { url: MED, real: true, why: "<b>mediatheque-valbourg.fr</b> : le site de la médiathèque, que vous connaissez. Rien n'est demandé." },
-    { url: "www.colis-suivi-valbourg.top", real: false, why: "« Non sécurisé », une adresse en <b>.top</b>, des frais et un code SMS : c'est une arnaque au colis." }
+    { url: "www.colis-suivi-valbourg.top", real: false, why: "« Non sécurisé », une adresse en <b>.top</b>, des frais et un code SMS : c'est une arnaque au colis. On ferme sans rien payer." }
   ];
   R("nav_fakesite", {
     steps: 3,
@@ -634,12 +634,12 @@
             helpTimer = setTimeout(() => { if (!T("esc").done) c.flash("💡 La touche <kbd>Échap</kbd> (parfois écrite <kbd>Esc</kbd>) est <b>tout en haut à gauche</b> du clavier.", "info", 9000); }, 20000);
           }
           if (type === "action" && ["call", "scan", "ok"].includes(d.name)) {
-            G.ko("no_click", "Ne pas cliquer dans la fausse alerte", "Les boutons de la fausse alerte peuvent ouvrir d'autres pages ou lancer un téléchargement. On ne touche à rien : Échap, puis on ferme l'onglet.");
-            c.flash({ call: "📞 <b>N'appelez jamais</b> ce numéro : au bout du fil, un escroc veut prendre le contrôle de votre ordinateur, ou vous faire payer un faux dépannage.", scan: "🙅 Ce bouton ne fait aucune analyse : il peut vous faire télécharger un vrai programme dangereux. On ne clique pas.", ok: "🙅 Même « OK » : on ne clique sur rien dans la page. Appuyez plutôt sur <kbd>Échap</kbd>." }[d.name], "bad", 9000);
+            G.ko("no_click", "Ne pas cliquer dans la fausse alerte", "Vous avez cliqué sur un bouton de la fausse alerte. Ces boutons peuvent lancer un téléchargement ou un appel piège : on ne touche à rien, on appuie sur Échap, puis on ferme l'onglet.");
+            c.flash({ call: "📞 <b>N'appelez jamais</b> ce numéro : au bout du fil, un escroc veut prendre le contrôle de votre ordinateur, ou vous faire payer un faux dépannage. Appuyez plutôt sur <kbd>Échap</kbd>.", scan: "🙅 Ce bouton ne fait aucune analyse : il peut vous faire télécharger un vrai programme dangereux. On n'y touche pas : appuyez sur <kbd>Échap</kbd>.", ok: "🙅 Même « OK » : on ne clique sur rien dans la page. Appuyez plutôt sur <kbd>Échap</kbd>." }[d.name], "bad", 9000);
           }
           if (type === "escape" && T("esc")) { T("esc").done = true; G.ok("esc", "Quitter le plein écran avec Échap"); draw(); c.flash("✅ La barre du navigateur est revenue. Fermez maintenant l'onglet de l'alerte avec sa <b>✕</b>.", "good", 6000); }
           if (type === "tabClose" && onHost(d.url, host(FAKE_ALERT))) {
-            if (!T("esc").done) { T("esc").done = true; G.ko("esc", "Quitter le plein écran avec Échap", "Échap fait sortir du plein écran : la barre du navigateur et la croix de l'onglet réapparaissent."); }
+            if (!T("esc").done) { T("esc").done = true; G.ko("esc", "Quitter le plein écran avec Échap", "La touche Échap n'a pas été utilisée. Quand une page occupe tout l'écran, Échap fait réapparaître la barre du navigateur et la croix de l'onglet : c'est le premier geste."); }
             T("close").done = true; G.ok("no_click", "Ne pas cliquer dans la fausse alerte"); G.ok("close", "Fermer l'onglet de la fausse alerte"); draw();
             c.flash("✅ La fausse alerte a disparu ! Votre ordinateur n'a jamais rien eu.", "good", 3000);
             later(ctx, () => ctx.go(1), 1600);
@@ -667,13 +667,13 @@
         draw();
         mount(ctx, f.host, { start: "www.meteo-valbourg.fr", onEvent: (type, d, c) => {
           if (type === "action" && d.name === "gift") {
-            G.ko("popup", "Fermer une fenêtre « Vous avez gagné »", "Personne ne gagne un smartphone en visitant un site : c'est un piège pour récupérer vos coordonnées ou votre carte.");
+            G.ko("popup", "Fermer une fenêtre « Vous avez gagné »", "Vous avez cliqué sur « Récupérer mon cadeau ». Personne ne gagne un smartphone en visitant un site : c'est un piège. On ferme la fenêtre avec sa croix ✕.");
             c.flash("🎁 Personne ne gagne un smartphone en visitant un site ! C'est un piège pour récupérer vos coordonnées. Fermez la fenêtre avec la <b>✕</b>.", "bad", 8000);
           }
           if (type === "popupClose") { T("popup").done = true; G.ok("popup", "Fermer une fenêtre « Vous avez gagné »"); draw(); maybeAsk(); }
           if (type === "cookie") {
             T("cookie").done = true;
-            if (d.choice === "accept") { G.ko("cookie", "Refuser les cookies publicitaires", "Accepter n'est pas dangereux, mais on a le droit de refuser : le site fonctionne pareil, avec moins de publicités ciblées."); c.flash("C'est accepté : ce n'est pas dangereux. Mais vous aviez le droit de <b>tout refuser</b>, et le site marche pareil !", "info", 7000); }
+            if (d.choice === "accept") { G.ko("cookie", "Refuser les cookies publicitaires", "Vous avez cliqué sur « Tout accepter ». Ce n'est pas dangereux, mais « Tout refuser » marche aussi bien, avec moins de publicités ciblées : choisissez-le la prochaine fois."); c.flash("C'est accepté : ce n'est pas dangereux. Mais vous aviez le droit de <b>tout refuser</b>, et le site marche pareil !", "info", 7000); }
             else { G.ok("cookie", "Refuser les cookies publicitaires"); c.flash("✅ Refusé : le site marche pareil, avec moins de publicités qui vous suivent.", "good", 4000); }
             draw(); maybeAsk();
           }
@@ -719,9 +719,9 @@
     "Revenez ici en cliquant sur l'onglet <b>« Atelier numérique »</b>."
   ];
   const NAV_CHECKS = [
-    { id: "name", html: "J'ai regardé le <b>vrai nom</b> du site dans la barre d'adresse", label: "Vérifier le vrai nom du site", short: "vrai nom du site vérifié", why: "Le vrai nom est en gras dans la barre d'adresse, juste avant le premier « / »." },
-    { id: "ads", html: "J'ai évité les résultats <b>« Sponsorisé »</b>", label: "Éviter les annonces « Sponsorisé »", short: "annonces évitées", why: "Les premiers résultats sont souvent des publicités." },
-    { id: "nothing", html: "Je n'ai <b>rien rempli</b> de personnel, ni rien payé", label: "Ne rien remplir de personnel", short: "rien rempli", why: "Pour chercher une information, on n'a jamais besoin de donner ses coordonnées." }
+    { id: "name", html: "J'ai regardé le <b>vrai nom</b> du site dans la barre d'adresse", label: "Vérifier le vrai nom du site", short: "vrai nom du site vérifié", why: "Case non cochée. Le vrai nom du site se lit dans la barre d'adresse, juste avant le premier « / » : lisez-le avant de faire confiance à une page." },
+    { id: "ads", html: "J'ai évité les résultats <b>« Sponsorisé »</b>", label: "Éviter les annonces « Sponsorisé »", short: "annonces évitées", why: "Case non cochée. Les premiers résultats sont souvent des publicités « Sponsorisé » : la prochaine fois, descendez jusqu'aux résultats sans ce mot." },
+    { id: "nothing", html: "Je n'ai <b>rien rempli</b> de personnel, ni rien payé", label: "Ne rien remplir de personnel", short: "rien rempli", why: "Case non cochée. Pour chercher une information, on n'a jamais besoin de donner ses coordonnées : si un site en demande, fermez l'onglet et levez la main ✋." }
   ];
   function realMission(type, cfg) {
     const { chapter, level, missions, key = type, label, steps = NAV_STEPS, checks = NAV_CHECKS, siteField: defSite,
@@ -770,17 +770,17 @@
             const answer = $f('[data-f="answer"]').value.trim(), siteRaw = $f('[data-f="site"]').value.trim();
             const site = siteField.address ? siteRaw.replace(/^https?:\/\//i, "").split(/[/?#\s]/)[0].toLowerCase() : siteRaw;
             const fb = $f(".mk-fb");
-            if (!answer) { fb.innerHTML = `<div class="alert bad">Écrivez d'abord ce que vous avez trouvé 🙂</div>`; return; }
-            if (!site) { fb.innerHTML = `<div class="alert bad">${siteField.address ? "Notez aussi l'adresse du site : vous la lisez dans la barre d'adresse, tout en haut du navigateur." : "Remplissez aussi la deuxième case 🙂"}</div>`; return; }
+            if (!answer) { fb.innerHTML = `<div class="alert bad">La case « ✍️ Ce que j'ai trouvé » est vide : le formateur en a besoin pour valider. Écrivez-y votre réponse, puis envoyez 🙂</div>`; return; }
+            if (!site) { fb.innerHTML = `<div class="alert bad">${siteField.address ? "La case de l'adresse est vide : elle montre au formateur où vous avez trouvé la réponse. Recopiez-la depuis la barre d'adresse, tout en haut du navigateur." : `La case « ${siteField.label} » est vide : le formateur en a besoin pour valider. Remplissez-la, puis envoyez 🙂`}</div>`; return; }
             const ticked = Object.fromEntries(checks.map(c => [c.id, $f(`[data-c="${c.id}"]`).checked]));
             $f("[data-send]").disabled = true;
             G.ok("answer", "Trouver une réponse sur Internet");
-            if (siteField.address) (B().looksLikeAddress(site) ? G.ok : G.ko)("addr", "Noter l'adresse du site", "Une adresse ressemble à www.nom-du-site.fr : on la recopie depuis la barre d'adresse.");
-            if (r.official) { const off = r.official.some(o => site.endsWith(o.replace(/^\./, "")) || site.includes(o)); (off ? G.ok : G.ko)("official", "Utiliser le site officiel", `Pour cette mission, le site officiel était ${r.official[0]}.`); }
+            if (siteField.address) (B().looksLikeAddress(site) ? G.ok : G.ko)("addr", "Noter l'adresse du site", "Ce qui a été noté ne ressemble pas à une adresse de site. Une adresse s'écrit comme www.nom-du-site.fr : recopiez-la depuis la barre d'adresse, tout en haut.");
+            if (r.official) { const off = r.official.some(o => site.endsWith(o.replace(/^\./, "")) || site.includes(o)); (off ? G.ok : G.ko)("official", "Utiliser le site officiel", `L'adresse notée n'est pas celle du site officiel. Pour cette mission, il fallait ${r.official[0]} : vérifiez le vrai nom du site avant de lire la réponse.`); }
             checks.forEach(c => (ticked[c.id] ? G.ok : G.ko)("chk_" + c.id, c.label, c.why));
             const text = `🎯 Mission : ${r.title}\n✍️ Ma réponse : ${answer}\n${siteField.address ? "🌐 Trouvé sur" : siteField.label.replace(/<[^>]+>/g, "")} : ${siteRaw}\n${checks.map(c => `${ticked[c.id] ? "✅" : "⬜"} ${c.short}`).join(" · ")}`;
             try { await ctx.api.sendToTeacher?.(`${cfg.icon || "🧭"} Mission réelle : ${r.title}`, text.slice(0, 1900)); }
-            catch (e) { fb.innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+            catch (e) { fb.innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Vos réponses sont gardées : recliquez sur « 📤 Envoyer ma réponse au formateur ». Si ça recommence, levez la main ✋.</div>`; $f("[data-send]").disabled = false; return; }
             finish(ctx, G, { key, label, intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Votre réponse est partie chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Mission : <b>${esc(r.title)}</b> — votre réponse : « ${esc(answer)} »${siteField.address ? ` (sur ${esc(site)})` : ""}.` });
           });
           return;

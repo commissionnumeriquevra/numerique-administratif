@@ -146,7 +146,7 @@
     /* ----- ouvrir ----- */
     function open(node) {
       if (!node) return;
-      if (S.trashView) { flash("Un élément de la Corbeille ne s'ouvre pas : il faut d'abord le <b>restaurer</b>.", "warn"); return; }
+      if (S.trashView) { flash("Un élément de la Corbeille ne s'ouvre pas : il est mis de côté. Cliquez dessus, puis sur <b>↩️ Restaurer</b>, et ouvrez-le à sa place.", "warn"); return; }
       if (node.kind === "folder") { go(node); return; }
       if (opts.picker) { pick(node); return; }
       const t = typeOf(node);
@@ -160,7 +160,7 @@
     /* ----- renommer ----- */
     function startRename(node) {
       if (!feat.rename || !node || S.trashView) return;
-      if (node.special) { flash("Ce dossier fait partie de Windows : on ne le renomme pas.", "warn"); return; }
+      if (node.special) { flash("Ce dossier fait partie de Windows : on ne le renomme pas. Renommez plutôt un fichier ou un dossier qu'il contient.", "warn"); return; }
       S.renaming = node.id; S.renameErr = ""; S.menu = null; render();
       const inp = el.querySelector(".fx-rename");
       if (inp) { inp.focus(); const v = inp.value, dot = node.kind === "file" && S.showExt ? v.lastIndexOf(".") : -1; inp.setSelectionRange(0, dot > 0 ? dot : v.length); }
@@ -170,13 +170,13 @@
       let v = String(raw || "").trim();
       const old = node.name;
       if (!v) { S.renaming = null; render(); return; }
-      if (BAD.test(v)) { S.renameErr = "Un nom de fichier ne peut pas contenir ces caractères : \\ / : * ? \" < > |"; render(); emit("renameRefused", { file: node, value: v, reason: "chars" }); refocus(v); return; }
+      if (BAD.test(v)) { S.renameErr = "Ce nom contient un caractère interdit par Windows : \\ / : * ? \" < > |. Effacez-le (pour une date, mettez un tiret « - »), puis Entrée."; render(); emit("renameRefused", { file: node, value: v, reason: "chars" }); refocus(v); return; }
       if (node.kind === "file" && !S.showExt && TYPES[extOf(old)]) v = v + "." + extOf(old); // extension cachée : Windows la garde
       if (node.kind === "file" && S.showExt && extOf(v) !== extOf(old) && !force) {
         S.dialog = { kind: "ext", node, value: v }; render(); emit("renameRefused", { file: node, value: v, reason: "ext-warning" }); return;
       }
       const par = parentOf(root, node);
-      if (par && par.children.some(x => x !== node && x.name.toLowerCase() === v.toLowerCase())) { S.renameErr = `Il y a déjà un élément nommé « ${v} » dans ce dossier.`; render(); emit("renameRefused", { file: node, value: v, reason: "duplicate" }); refocus(raw); return; }
+      if (par && par.children.some(x => x !== node && x.name.toLowerCase() === v.toLowerCase())) { S.renameErr = `Il y a déjà « ${v} » dans ce dossier : deux éléments ne peuvent pas avoir le même nom. Ajoutez un mot ou une date, puis Entrée.`; render(); emit("renameRefused", { file: node, value: v, reason: "duplicate" }); refocus(raw); return; }
       node.name = v; S.renaming = null; S.renameErr = ""; S.sel = node.id; render();
       if (v !== old) emit("rename", { file: node, from: old, to: v });
     }
@@ -197,12 +197,12 @@
       if (!node || !dest || dest.kind !== "folder") return false;
       const from = parentOf(root, node);
       if (from === dest) return false;
-      if (node.kind === "folder" && isInside(root, dest, node)) { flash("Impossible de mettre un dossier dans lui-même 🙂", "warn"); return false; }
-      if (dest.children.some(c => c.name.toLowerCase() === node.name.toLowerCase())) { flash(`Il y a déjà « ${esc(node.name)} » dans ${esc(dest.name)}.`, "warn"); return false; }
+      if (node.kind === "folder" && isInside(root, dest, node)) { flash("Impossible de mettre un dossier dans lui-même 🙂 Choisissez un autre dossier d'arrivée.", "warn"); return false; }
+      if (dest.children.some(c => c.name.toLowerCase() === node.name.toLowerCase())) { flash(`Il y a déjà « ${esc(node.name)} » dans ${esc(dest.name)} : il ne peut pas y être deux fois. Renommez l'un des deux, ou choisissez un autre dossier.`, "warn"); return false; }
       from.children = from.children.filter(c => c !== node); dest.children.push(node);
       S.sel = null; render(); emit("move", { file: node, from, to: dest }); return true;
     }
-    function cut(node) { if (!feat.cut || !node || S.trashView) return; if (node.special) { flash("Ce dossier fait partie de Windows : on ne le déplace pas.", "warn"); return; } S.clip = node.id; S.clipMode = "cut"; S.menu = null; render(); flash(`✂️ « ${esc(shown(node))} » est coupé. Ouvrez le dossier d'arrivée, puis cliquez sur <b>Coller</b>.`, "info", 5000); }
+    function cut(node) { if (!feat.cut || !node || S.trashView) return; if (node.special) { flash("Ce dossier fait partie de Windows : on ne le déplace pas. Ouvrez-le, et déplacez plutôt les fichiers qu'il contient.", "warn"); return; } S.clip = node.id; S.clipMode = "cut"; S.menu = null; render(); flash(`✂️ « ${esc(shown(node))} » est coupé. Ouvrez le dossier d'arrivée, puis cliquez sur <b>Coller</b>.`, "info", 5000); }
     function paste(dest = S.cur) {
       const n = S.clip && findIn(root, x => x.id === S.clip); if (!n) return;
       if (S.clipMode === "copy") { copyTo(n, dest); return; }
@@ -211,13 +211,13 @@
     /* ----- copier (la clé USB : le fichier reste aussi à sa place) ----- */
     const driveOf = node => pathOf(root, node).find(x => x.drive) || null;
     function cloneNode(n) { const c = { ...n, id: nid(), children: n.children ? n.children.map(cloneNode) : undefined }; return c; }
-    function copyNode(node) { if (!feat.copy || !node || S.trashView) return; if (node.special) { flash("Ce dossier fait partie de Windows : on ne le copie pas ici.", "warn"); return; } S.clip = node.id; S.clipMode = "copy"; S.menu = null; render(); flash(`📄 « ${esc(shown(node))} » est copié. Ouvrez le dossier d'arrivée (ou la clé USB), puis cliquez sur <b>Coller</b>.`, "info", 5000); }
+    function copyNode(node) { if (!feat.copy || !node || S.trashView) return; if (node.special) { flash("Ce dossier fait partie de Windows : on ne le copie pas ici. Ouvrez-le, et copiez plutôt les fichiers qu'il contient.", "warn"); return; } S.clip = node.id; S.clipMode = "copy"; S.menu = null; render(); flash(`📄 « ${esc(shown(node))} » est copié. Ouvrez le dossier d'arrivée (ou la clé USB), puis cliquez sur <b>Coller</b>.`, "info", 5000); }
     function copyTo(n, dest) {
       if (!dest || dest.kind !== "folder") return false;
-      if (n.kind === "folder" && isInside(root, dest, n)) { flash("Impossible de copier un dossier dans lui-même 🙂", "warn"); return false; }
+      if (n.kind === "folder" && isInside(root, dest, n)) { flash("Impossible de copier un dossier dans lui-même 🙂 Choisissez un autre dossier d'arrivée, par exemple la clé USB.", "warn"); return false; }
       const c = cloneNode(n);
       if (dest.children.some(x => x.name.toLowerCase() === c.name.toLowerCase())) {
-        if (parentOf(root, n) !== dest) { flash(`Il y a déjà « ${esc(n.name)} » dans ${esc(dest.name)}.`, "warn"); return false; }
+        if (parentOf(root, n) !== dest) { flash(`Il y a déjà « ${esc(n.name)} » dans ${esc(dest.name)} : il y est peut-être déjà. Ouvrez ce dossier pour vérifier, ou renommez le fichier avant de copier.`, "warn"); return false; }
         const e = extOf(c.name); c.name = baseOf(c.name) + " - Copie" + (e ? "." + e : "");
       }
       dest.children.push(c); S.sel = c.id; render();
@@ -226,7 +226,7 @@
     }
     function eject(drive) {
       if (!drive?.drive) return;
-      if (S.copying) { flash("Attendez la fin de la copie avant d'éjecter.", "warn"); return; }
+      if (S.copying) { flash("La copie n'est pas finie : éjecter maintenant pourrait l'abîmer. Attendez le message de fin, puis cliquez sur ⏏️ Éjecter.", "warn"); return; }
       emit("eject", { drive });
     }
 
@@ -234,7 +234,7 @@
     function del(node) {
       if (!feat.del || !node) return;
       if (S.trashView) { S.dialog = { kind: "delForever", node }; render(); return; }
-      if (node.special) { flash("Ce dossier fait partie de Windows : on ne le supprime pas.", "warn"); return; }
+      if (node.special) { flash("Ce dossier fait partie de Windows : on ne le supprime pas. Sélectionnez plutôt le fichier à supprimer.", "warn"); return; }
       const from = parentOf(root, node); from.children = from.children.filter(c => c !== node);
       root.trash.push({ node, from }); S.sel = null; S.menu = null; render();
       flash(`🗑️ « ${esc(shown(node))} » est dans la <b>Corbeille</b>. Pas de panique : on peut le récupérer.`, "info", 4500);
@@ -254,7 +254,7 @@
       if (!node) return;
       if (node.kind === "folder") { go(node); return; }
       const acc = opts.picker.accept;
-      if (acc && !acc.includes(extOf(node.name))) { S.pickErr = `Ce type de fichier n'est pas accepté ici (${acc.map(a => "." + a).join(", ")}).`; render(); emit("pick", { file: node, refused: "type" }); return; }
+      if (acc && !acc.includes(extOf(node.name))) { S.pickErr = `Ce type de fichier n'est pas accepté ici : il faut un fichier ${acc.map(a => "." + a).join(", ")}. Regardez la fin des noms et choisissez-en un autre.`; render(); emit("pick", { file: node, refused: "type" }); return; }
       emit("pick", { file: node });
     }
 
@@ -495,7 +495,7 @@
       const t = e.target.closest("[data-drop]"); el.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over"));
       if (!t || !dragId) return; e.preventDefault();
       const n = findIn(root, x => x.id === dragId), dest = findIn(root, x => x.id === t.dataset.drop); dragId = null;
-      if (n && dest && n !== dest) { if (n.special) { flash("Ce dossier fait partie de Windows : on ne le déplace pas.", "warn"); return; } if (driveOf(n) !== driveOf(dest)) copyTo(n, dest); else move(n, dest); }
+      if (n && dest && n !== dest) { if (n.special) { flash("Ce dossier fait partie de Windows : on ne le déplace pas. Ouvrez-le, et glissez plutôt les fichiers qu'il contient.", "warn"); return; } if (driveOf(n) !== driveOf(dest)) copyTo(n, dest); else move(n, dest); }
     }
     function onDragEnd() { dragId = null; el.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over")); }
 

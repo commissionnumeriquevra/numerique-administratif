@@ -191,7 +191,7 @@
     $id("kbCheckbox").addEventListener("change", refresh);
     $id("kbEnterButton").addEventListener("click", e => {
       if (e.detail === 0) { K.enter = true; refresh(); validate(); }
-      else $id("keyboardPracticeFeedback").innerHTML = `<div class="keyboard-error">Essayez d'activer ce bouton avec la touche <strong>Entrée</strong>, pas avec la souris.</div>`;
+      else $id("keyboardPracticeFeedback").innerHTML = `<div class="keyboard-error">Le bouton a été cliqué à la souris. L'exercice demande le clavier : allez sur le bouton avec <strong>Tab</strong>, puis appuyez sur <strong>Entrée ↵</strong>.</div>`;
     });
 
     function validate() {
@@ -204,9 +204,9 @@
       if (ctx.level !== "beginner" && !K.shiftTab) missing.push("Maj + Tab");
       if (!(K.arrow && $id("kbSelect").value)) missing.push("Flèches");
       if (!(K.space && $id("kbCheckbox").checked)) missing.push("Espace");
-      if (missing.length) { fb.innerHTML = `<div class="keyboard-error"><strong>Il reste quelques gestes à faire :</strong> ${missing.join(", ")}.</div>`; return; }
+      if (missing.length) { fb.innerHTML = `<div class="keyboard-error"><strong>Il reste quelques gestes à faire :</strong> ${missing.join(", ")}. Refaites ces étapes dans la liste, puis revenez sur le bouton avec Tab et Entrée.</div>`; return; }
       const minTabs = ctx.byLevel({ beginner: 3, intermediate: 5, expert: 7 });
-      if (K.tabCount < minTabs) { fb.innerHTML = `<div class="keyboard-error">Vous avez utilisé Tab ${K.tabCount} fois. Pour ce niveau, essayez d'atteindre au moins ${minTabs} déplacements.</div>`; return; }
+      if (K.tabCount < minTabs) { fb.innerHTML = `<div class="keyboard-error">Vous avez utilisé Tab ${K.tabCount} fois : ce niveau en demande au moins ${minTabs}. Passez d'une case à l'autre avec Tab, puis revalidez avec Entrée.</div>`; return; }
       const mouseNote = ctx.level === "expert" && K.mouse > 2 ? `<br><small>Défi expert : vous avez repris la souris ${K.mouse} fois. Vous pourrez refaire la mission en restant au clavier.</small>` : "";
       fb.innerHTML = `<div class="keyboard-success"><strong>Parcours clavier réussi !</strong><br>${K.tabCount} déplacements avec Tab détectés.${mouseNote}</div><button class="primary" type="button" data-act="finish">Terminer la mission →</button>`;
       fb.querySelector("button").focus();
@@ -267,9 +267,9 @@
         [["tabFirstName", "prénom"], ["tabLastName", "nom"], ["tabEmail", "adresse e-mail"], ["tabBirthDate", "date de naissance"], ["tabSituation", "situation"], ["tabPostal", "code postal"], ["tabCity", "ville"]]
           .forEach(([id, name]) => { if (!v(id).value.trim()) missing.push(name); });
         if (!v("tabConfirm").checked) missing.push("case de confirmation");
-        if (missing.length) { fb.innerHTML = `<div class="alert warn"><strong>Il manque encore :</strong> ${missing.join(", ")}.</div>`; return; }
-        if (v("tabEmail").value.trim() !== "exercice@exemple.fr") { fb.innerHTML = `<div class="alert warn">Pour cet exercice, utilisez l'adresse fictive <strong>exercice@exemple.fr</strong>.</div>`; return; }
-        if (!/^\d{5}$/.test(v("tabPostal").value.trim())) { fb.innerHTML = `<div class="alert warn">Le code postal doit contenir 5 chiffres.</div>`; return; }
+        if (missing.length) { fb.innerHTML = `<div class="alert warn"><strong>Il manque encore :</strong> ${missing.join(", ")}. Ces informations sont obligatoires : complétez-les, puis validez à nouveau.</div>`; return; }
+        if (v("tabEmail").value.trim() !== "exercice@exemple.fr") { fb.innerHTML = `<div class="alert warn">L'adresse e-mail n'est pas celle de l'exercice : ici, on n'utilise pas sa vraie adresse. Tapez <strong>exercice@exemple.fr</strong>.</div>`; return; }
+        if (!/^\d{5}$/.test(v("tabPostal").value.trim())) { fb.innerHTML = `<div class="alert warn">Le code postal n'a pas 5 chiffres : un code postal français en a toujours 5. Corrigez-le, par exemple <strong>26000</strong>.</div>`; return; }
         const required = ctx.byLevel({ beginner: 5, intermediate: 7, expert: 9 });
         if (count < required) { fb.innerHTML = `<div class="alert warn"><strong>Le formulaire est rempli, mais vous avez peu utilisé la touche Tab.</strong><br>Tabulations détectées : ${count}. Pour ce niveau, essayez d'en faire au moins ${required}.<br>Revenez au premier champ et avancez avec Tab.</div>`; return; }
         fb.innerHTML = `<div class="tab-success"><strong>Bravo !</strong><br>Le formulaire est rempli. Déplacements avec Tab : ${count}.</div><button class="primary" type="button" data-act="finish">Terminer l'exercice →</button>`;

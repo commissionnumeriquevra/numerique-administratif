@@ -137,20 +137,20 @@
         if (t === "tray" && d.open && ctx.isBeginner()) x.hint(null, "list");
         if (t === "list") { if (T.done("menu")) G.ok("menu", "Ouvrir le menu Wi-Fi"); if (ctx.isBeginner()) x.hint(HOME); }
         if (t === "askKey" || (t === "connect" && !d.net.secure)) {
-          if (d.net.id !== HOME && !wrongNet) { wrongNet = true; G.ko("net", "Choisir le réseau de sa box", `Le nom exact est sur l'étiquette : ${HOME}. Les autres réseaux sont ceux des voisins (ou un Wi-Fi ouvert, sans mot de passe).`); x.msg(`Ce n'est pas le réseau de Marie : regardez bien l'étiquette, le nom exact est <b>${HOME}</b>. Cliquez sur « Annuler ».`, "warn", 7000); }
+          if (d.net.id !== HOME && !wrongNet) { wrongNet = true; G.ko("net", "Choisir le réseau de sa box", `Vous avez d'abord choisi un autre réseau que celui de la box. Le nom exact est sur l'étiquette : ${HOME} ; les autres sont ceux des voisins. Comparez le nom avant de cliquer.`); x.msg(`Ce réseau n'est pas celui de Marie : l'étiquette indique <b>${HOME}</b>. Cliquez sur « Annuler », puis choisissez <b>${HOME}</b> dans la liste.`, "warn", 7000); }
           else if (d.net.id === HOME && T.done("net")) G.ok("net", "Choisir le réseau de sa box");
           if (!T.is("menu")) T.done("menu");
         }
-        if (t === "connect" && d.net.id !== HOME) { x.msg("Connecté… mais au mauvais réseau ! Ouvrez le menu Wi-Fi, cliquez sur ce réseau, puis « Se déconnecter ».", "warn", 7000); }
+        if (t === "connect" && d.net.id !== HOME) { x.msg(`Vous êtes connecté(e) à un réseau qui n'est pas celui de la box. Dans le menu Wi-Fi, cliquez sur ce réseau, puis « Se déconnecter », et choisissez <b>${HOME}</b>.`, "warn", 8000); }
         if (t === "wrongKey") {
           keyTries++;
-          if (keyTries === 1) G.ko("key", "Taper la clé sans erreur du premier coup", "Majuscules, minuscules et chiffres comptent : on recopie lettre par lettre, et on vérifie avec l'œil 👁.");
-          T.note(`<div class="alert">${d.caseOnly ? "🔠 Presque ! Attention aux <b>majuscules</b> : « K » et « k », ce n'est pas pareil." : "🔎 Comparez lettre par lettre avec l'étiquette. Astuce : cliquez sur l'<b>œil 👁</b> pour voir ce que vous tapez."}</div>`);
+          if (keyTries === 1) G.ko("key", "Taper la clé sans erreur du premier coup", "La première clé tapée ne correspondait pas à l'étiquette. Majuscules, minuscules et chiffres comptent : recopiez lettre par lettre, et vérifiez avec l'œil 👁.");
+          T.note(`<div class="alert">${d.caseOnly ? "🔠 Presque ! Seules les <b>majuscules</b> diffèrent : pour une clé, « K » et « k », ce n'est pas pareil. Retapez-la exactement comme sur l'étiquette." : "🔎 La clé tapée ne correspond pas à l'étiquette. Comparez lettre par lettre ; astuce : cliquez sur l'<b>œil 👁</b> pour voir ce que vous tapez."}</div>`);
         }
         if (t === "connect" && d.net.id === HOME) {
           if (T.done("key") && keyTries === 0) G.ok("key", "Taper la clé sans erreur du premier coup");
-          (d.auto ? G.ok : G.ko)("auto", "Cocher « Se connecter automatiquement » chez soi", "Chez soi, on coche cette case : l'ordinateur se reconnectera tout seul les jours suivants.");
-          if (!d.auto) T.note(`<div class="alert">💡 Chez soi, on coche « <b>Se connecter automatiquement</b> » : plus besoin de recommencer demain.</div>`);
+          (d.auto ? G.ok : G.ko)("auto", "Cocher « Se connecter automatiquement » chez soi", "La case « Se connecter automatiquement » n'était pas cochée. Chez soi, on la coche : l'ordinateur se reconnectera tout seul les jours suivants.");
+          if (!d.auto) T.note(`<div class="alert">💡 Vous n'avez pas coché « <b>Se connecter automatiquement</b> ». Chez soi, on la coche : plus besoin de recommencer demain.</div>`);
           if (ctx.isBeginner()) x.hint(null, "refresh");
         }
         if (t === "refresh" && d.online && T.is("key") && T.done("check")) {
@@ -165,7 +165,7 @@
             ], onDone: () => finish(ctx, G, { key: "wifi_box", label: "Je sais connecter un ordinateur à ma box", intro: "Vous savez lire l'étiquette de la box, choisir le bon réseau et taper la clé de sécurité." }) });
           }
         }
-        if (t === "refresh" && !d.online && T.is("key")) x.msg("Toujours pas d'Internet : vérifiez que vous êtes connecté(e) au réseau <b>" + HOME + "</b>.", "warn");
+        if (t === "refresh" && !d.online && T.is("key")) x.msg(`Toujours pas d'Internet : l'ordinateur n'est plus connecté à la box. Ouvrez le menu Wi-Fi et connectez-vous au réseau <b>${HOME}</b>.`, "warn", 6000);
       } }));
       if (ctx.isBeginner()) bx.render();
     }
@@ -192,9 +192,9 @@
       const home = N().net(HOME, { key, bars: 4, hidden: () => !!L.out });
       const ph = st.keep(N().phone(st.b, { big: ctx.demo, nets: [home, N().net("Livebox-7A3E", { key: "zzz", bars: 2 }), N().net("Wifi_Gratuit_Valbourg", { secure: false, bars: 1, internet: false })], connected: null, wifiOn: true, data: true,
         usage: { used: 3.2, total: 5, apps: [["▶️ Vidéos", 2.1], ["🌐 Internet", 0.6], ["🗺️ Plans", 0.3], ["💬 Messages", 0.2]] }, onEvent: (t, d) => {
-          if (t === "wrongKey" && !G.has("join")) G.ko("join", "Se connecter au Wi-Fi du premier coup", "Le mot de passe se recopie exactement, majuscules comprises. L'œil 👁 aide à vérifier.");
+          if (t === "wrongKey" && !G.has("join")) G.ko("join", "Se connecter au Wi-Fi du premier coup", "Le premier mot de passe tapé ne correspondait pas à l'étiquette. Il se recopie exactement, majuscules comprises : l'œil 👁 permet de vérifier.");
           if (t === "connect" && d.net.id === HOME && T.done("join")) { G.ok("join", "Se connecter au Wi-Fi du premier coup"); ph.msg("✅ Connecté ! L'éventail Wi-Fi apparaît en haut : le forfait n'est plus utilisé.", "good"); }
-          if (t === "connect" && d.net.id !== HOME) ph.msg("Ce n'est pas la box de Marie… Choisissez « " + HOME + " ».", "warn");
+          if (t === "connect" && d.net.id !== HOME) ph.msg(`Ce réseau n'est pas la box de Marie : l'étiquette indique « ${HOME} ». Cliquez sur ce nom dans la liste Wi-Fi pour vous y connecter.`, "warn", 6000);
           if (t === "screen" && d.screen === "usage" && T.is("join") && T.done("usage")) {
             quiz(T.slot(), { G, key: "q3u", questions: [
               { q: "D'après l'écran, combien de Go Marie a-t-elle utilisés ce mois-ci ?", choices: ["3,2 Go sur 5 Go", "5 Go sur 3,2 Go", "Rien du tout"], ok: 0, why: "3,2 Go utilisés sur les 5 Go du forfait. Il reste 1,8 Go jusqu'au 1er du mois." },
@@ -242,18 +242,18 @@
         page: `<h3>📘 Service-public.fr</h3><p>La page s'affiche : Internet fonctionne ✅</p>`, onEvent: (t, d, x) => {
           if (t === "connect") {
             if (d.net.fake) {
-              if (!fakeTried) { fakeTried = true; G.ko("net", "Choisir le réseau officiel (celui de l'affiche)", "« Mediatheque-Valbourg-Gratuit-HD » imite le vrai nom : n'importe qui peut créer un réseau Wi-Fi avec un nom attirant."); }
-              T.note(`<div class="alert bad">🎣 Attention : ce n'est pas le nom de l'affiche ! N'importe qui peut créer un Wi-Fi au nom attirant (« Gratuit », « HD »…). Ouvrez le menu Wi-Fi et <b>déconnectez-vous</b>.</div>`);
+              if (!fakeTried) { fakeTried = true; G.ko("net", "Choisir le réseau officiel (celui de l'affiche)", "Vous vous êtes connecté(e) à « Mediatheque-Valbourg-Gratuit-HD », qui imite le vrai nom. N'importe qui peut créer un Wi-Fi au nom attirant : on choisit le nom exact de l'affiche, « Mediatheque-Valbourg »."); }
+              T.note(`<div class="alert bad">🎣 Attention : ce n'est pas le nom de l'affiche ! N'importe qui peut créer un Wi-Fi au nom attirant (« Gratuit », « HD »…). Ouvrez le menu Wi-Fi, <b>déconnectez-vous</b>, puis choisissez <b>Mediatheque-Valbourg</b>.</div>`);
             } else if (d.net.id === off.id) {
               if (T.done("net")) G.ok("net", "Choisir le réseau officiel (celui de l'affiche)");
-              (d.auto ? G.ko : G.ok)("auto", "Ne pas cocher « Se connecter automatiquement » dans un lieu public", "Dans un lieu public, on ne coche pas cette case : l'ordinateur pourrait se connecter tout seul à un réseau du même nom, ailleurs.");
-              if (d.auto) x.msg("💡 Dans un lieu public, mieux vaut <b>ne pas</b> cocher « Se connecter automatiquement ».", "info", 6000);
-            } else x.msg("Ce réseau n'est pas celui de la médiathèque.", "warn");
+              (d.auto ? G.ko : G.ok)("auto", "Ne pas cocher « Se connecter automatiquement » dans un lieu public", "Vous avez coché « Se connecter automatiquement » dans un lieu public. L'ordinateur pourrait se connecter seul, ailleurs, à un faux réseau du même nom : la prochaine fois, laissez-la décochée.");
+              if (d.auto) x.msg("💡 Vous avez coché « Se connecter automatiquement ». Dans un lieu public, mieux vaut <b>ne pas</b> la cocher : l'ordinateur pourrait se reconnecter seul à un faux réseau du même nom.", "info", 7000);
+            } else x.msg("Ce réseau n'est pas celui de la médiathèque : l'affiche indique <b>Mediatheque-Valbourg</b>. Déconnectez-vous dans le menu Wi-Fi, puis choisissez ce nom.", "warn", 7000);
           }
           if (t === "portalAccepted") {
             if (d.net.fake) {
               const gave = (d.fields.pw || "").length > 0;
-              G.ko("portal", "Ne jamais donner son mot de passe pour un Wi-Fi", "Un Wi-Fi public ne demande jamais le mot de passe de votre messagerie. C'est un piège pour le voler.");
+              G.ko("portal", "Ne jamais donner son mot de passe pour un Wi-Fi", "Vous avez validé la page du faux Wi-Fi, qui demandait le mot de passe de votre messagerie. Un vrai Wi-Fi public ne le demande jamais : on ferme et on choisit le réseau de l'affiche.");
               x.state.connected = null; x.state.portalOk = {}; x.render();
               T.note(`<div class="alert bad">🛑 ${gave ? "Vous avez tapé un mot de passe : dans la vraie vie, il faudrait le <b>changer tout de suite</b>." : "Ce faux Wi-Fi demandait le mot de passe de votre messagerie !"} Un vrai Wi-Fi public demande au plus d'accepter les conditions. On vous a déconnecté(e) : choisissez le réseau de l'affiche.</div>`);
             } else {
@@ -298,7 +298,7 @@
       const T = tasker(st.a.querySelector(".wk-tasks"), [{ k: "fix", label: "Trouvez la cause de la panne et réparez-la." }, { k: "check", label: "Vérifiez avec <b>⟳</b> dans le navigateur." }]);
       let uselessRestart = false;
       const bx = st.keep(N().box(st.a.querySelector(".wk-boxslot"), { ssid: HOME, key, state: P.boxOk ? "ok" : "fail", canRestart: true, wait: ctx.demo ? 5 : 6, big: ctx.demo, onEvent: (t) => {
-        if (t === "restart" && P.boxOk && !uselessRestart) { uselessRestart = true; G.ko("diag_" + P.id, "Regarder l'icône avant de redémarrer la box", "Les voyants étaient tous verts : la box allait bien. Le problème venait de l'ordinateur."); T.note(`<div class="alert">🤔 Les voyants de la box étaient <b>verts</b> : elle allait bien. Regardez plutôt l'icône en bas à droite de l'ordinateur.</div>`); }
+        if (t === "restart" && P.boxOk && !uselessRestart) { uselessRestart = true; G.ko("diag_" + P.id, "Regarder l'icône avant de redémarrer la box", "Vous avez redémarré la box alors que ses voyants étaient tous verts : elle allait bien. On regarde d'abord l'icône en bas à droite de l'ordinateur."); T.note(`<div class="alert">🤔 Les voyants de la box étaient <b>verts</b> : elle allait bien. Regardez plutôt l'icône en bas à droite de l'ordinateur.</div>`); }
         if (t === "restart" && !P.boxOk) T.note(`<div class="alert">⏳ Attendez que la box redémarre (les voyants clignotent)… puis cliquez sur ⟳ dans le navigateur.</div>`);
         if (t === "restarted") { pc.render(); if (P.fix(pc.status()) && T.done("fix") && !G.has("diag_" + P.id)) G.ok("diag_" + P.id, `Panne ${step + 1} : trouver la cause`); }
       } }));
@@ -319,7 +319,7 @@
             { q: "Les voyants de la box restent rouges, même après un redémarrage. Que faire ?", choices: ["Appeler le service client de l'opérateur (numéro sur la facture ou le site officiel)", "Appeler le numéro qui s'affiche dans une fenêtre sur l'écran"], ok: 0, why: "On appelle le vrai numéro de l'opérateur (facture, contrat). Jamais un numéro affiché par une fenêtre surprise : c'est une arnaque." }
           ], onDone: () => finish(ctx, G, { key: "wifi_panne", label: "Je sais dépanner « pas d'Internet »", intro: "Vous savez lire l'icône réseau, désactiver le mode avion, rallumer le Wi-Fi, choisir le bon réseau et redémarrer la box." }) });
         }
-        if (t === "refresh" && !d.online) x.msg(`Toujours rien. Regardez l'<b>icône en bas à droite</b>${P.boxOk ? "" : " et les <b>voyants de la box</b>"}.`, "info");
+        if (t === "refresh" && !d.online) x.msg(`Toujours pas d'Internet : la panne n'est pas encore réparée. Regardez l'<b>icône en bas à droite</b>${P.boxOk ? "" : " et les <b>voyants de la box</b>"} pour trouver la cause.`, "info", 6000);
       } }));
       if (ctx.isBeginner()) pc.hint("tray");
     }
@@ -341,7 +341,7 @@
         { label: "SMS « forfait épuisé, rechargez 1,99 € » : arnaque", q: `${sms("+33 7 56 12 98 40", "<p>Votre forfait mobile est épuisé. Rechargez 1,99 € pour éviter la coupure : <u>recharge-forfait-fr.info</u></p>")}`, choices: A, ok: 0, why: "Numéro inconnu, petit montant, lien bizarre, urgence : arnaque. Votre opérateur ne vous envoie pas de lien de paiement comme ça." },
         { label: "SMS d'information de l'opérateur, sans lien : normal", q: `${sms("Mon opérateur", "<p>Vous avez consommé 80 % de votre forfait internet. Consultez le détail dans votre espace client.</p>")}`, choices: A, ok: 1, why: "Une simple information, sans lien ni demande : c'est normal. Pour vérifier, on passe soi-même par l'application ou l'espace client." },
         { label: "Faux technicien qui veut prendre la main : arnaque", q: `<div class="wk-sms"><b>📞 Appel</b><p>« Bonjour, technicien de votre opérateur. Votre box est piratée ! Installez l'application que je vais vous dicter pour que je prenne la main sur votre ordinateur. »</p></div>`, choices: A, ok: 0, why: "Arnaque classique : un vrai technicien ne prend jamais la main sur votre ordinateur suite à un appel imprévu. On raccroche." },
-        { label: "Wi-Fi qui demande une carte bancaire : arnaque", q: `<div class="wk-sms"><b>📶 Wi-Fi « Free_WiFi_Aeroport »</b><p>Pour vérifier votre âge, saisissez votre numéro de carte bancaire. Aucun débit ne sera effectué.</p></div>`, choices: A, ok: 0, why: "Un Wi-Fi gratuit ne demande jamais de carte bancaire." },
+        { label: "Wi-Fi qui demande une carte bancaire : arnaque", q: `<div class="wk-sms"><b>📶 Wi-Fi « Free_WiFi_Aeroport »</b><p>Pour vérifier votre âge, saisissez votre numéro de carte bancaire. Aucun débit ne sera effectué.</p></div>`, choices: A, ok: 0, why: "Un Wi-Fi gratuit ne demande jamais de carte bancaire : c'est une arnaque. On ne tape rien et on se déconnecte." },
         { label: "Partager la clé Wi-Fi avec un proche : possible", q: `<div class="wk-sms"><b>📞 Votre petite-fille, en visite</b><p>« Mamie, c'est quoi le code du Wi-Fi ? »</p></div>`, choices: ["🚩 Je refuse toujours", "✅ Je peux le donner à quelqu'un de confiance (il est sur l'étiquette)"], ok: 1, why: "La clé Wi-Fi peut se partager avec ses proches, chez soi. Ce qu'on ne donne jamais : ses mots de passe de comptes, ses codes bancaires." },
         { label: "SMS « box suspendue sous 24 h » : arnaque", q: `${sms("SERVICE-BOX", "<p>Votre box sera suspendue sous 24 h suite à un impayé. Régularisez : <u>box-regularisation.com</u></p>")}`, choices: A, ok: 0, why: "Pression (24 h), impayé inventé, lien inconnu : arnaque. En cas de doute, on appelle le numéro inscrit sur sa facture." }
       ], onDone: () => {
@@ -380,14 +380,14 @@
       const hsNet = N().net(hsName, { key: hsKey, bars: 4, kind: "hotspot", hidden: () => !ph?.state.hotspot, dead: () => !ph?.online() });
       const pc = N().pc(f.host.querySelector(".wk-pc"), { big: ctx.demo, nets: [N().net(HOME, { key: "Kp7mVx2eRt9q", bars: 4, internet: false }), N().net("Livebox-7A3E", { key: "zzz", bars: 2 })], connected: HOME, known: [HOME],
         url: "www.caf.fr", page: `<h3>👪 Formulaire envoyé (simulation)</h3><p>La page s'affiche grâce au partage de connexion ✅</p>`, onEvent: (t, d, x) => {
-          if (t === "wrongKey") { if (!G.has("pc")) G.ko("pc", "Taper le mot de passe du partage", "Il est affiché dans Réglages › Partage de connexion, sur le téléphone."); T.note(`<div class="alert">Le mot de passe est écrit sur le téléphone, dans <b>Partage de connexion</b>.</div>`); }
+          if (t === "wrongKey") { if (!G.has("pc")) G.ko("pc", "Taper le mot de passe du partage", "Le mot de passe tapé ne correspondait pas à celui du partage. Il est affiché sur le téléphone, dans Réglages › Partage de connexion : recopiez-le exactement."); T.note(`<div class="alert">Ce n'est pas le bon mot de passe. Celui du partage est écrit sur le téléphone, dans <b>Réglages › Partage de connexion</b> : recopiez-le exactement.</div>`); }
           if (t === "connect" && d.net.id === hsName && T.done("pc")) { if (!G.has("pc")) G.ok("pc", "Taper le mot de passe du partage"); if (ctx.isBeginner()) x.hint(null, "refresh"); }
           if (t === "refresh" && d.online && x.current?.id === hsName && T.done("check")) { G.ok("check", "Vérifier que ça marche"); x.hint(null); T.note(`<div class="alert good">✅ L'ordinateur passe par le téléphone ! Pensez à couper le partage une fois fini.</div>`); }
-          if (t === "refresh" && !d.online) x.msg(x.current?.id === HOME ? "L'ordinateur est toujours connecté à la box, qui est en panne. Choisissez le réseau du <b>téléphone</b> dans le menu Wi-Fi." : "Pas d'Internet. Le partage est-il bien activé sur le téléphone ?", "info", 6000);
+          if (t === "refresh" && !d.online) x.msg(x.current?.id === HOME ? "L'ordinateur est toujours connecté à la box, qui est en panne. Choisissez le réseau du <b>téléphone</b> dans le menu Wi-Fi." : `Toujours pas d'Internet. Vérifiez sur le téléphone que les <b>données mobiles</b> et le <b>partage de connexion</b> sont activés, puis connectez l'ordinateur au réseau « ${hsName} ».`, "info", 7000);
         } });
       ph = N().phone(f.host.querySelector(".wk-ph"), { big: false, nets: [N().net(HOME, { key: "Kp7mVx2eRt9q", bars: 4, internet: false })], connected: null, wifiOn: false, data: false, hsName, hsKey, onEvent: (t, d) => {
         if (t === "data" && d.on && T.done("data")) G.ok("data", "Activer les données mobiles");
-        if (t === "hotspotRefused") T.note(`<div class="alert">Il faut d'abord activer les <b>données mobiles</b> : ce sont elles que le téléphone va partager.</div>`);
+        if (t === "hotspotRefused") T.note(`<div class="alert">Le partage n'a pas pu démarrer : les <b>données mobiles</b> sont coupées, et ce sont elles que le téléphone partage. Activez-les dans Réglages, puis réessayez.</div>`);
         if (t === "hotspot") {
           if (d.on && T.done("hs")) { G.ok("hs", "Activer le partage de connexion"); if (ctx.isBeginner()) pc.hint("tray"); }
           if (!d.on) { if (pc.current?.id === hsName) { pc.state.connected = null; } pc.render(); if (T.is("check") && T.done("off")) { G.ok("off", "Couper le partage à la fin"); end(); } }
@@ -449,19 +449,19 @@
           const val = n => f.panel.querySelector(`[name="${n}"]:checked`)?.value || "";
           const dev = val("dev"), use = val("use"), ssid = $f('[data-f="ssid"]').value.trim(), note = $f('[data-f="note"]').value.trim();
           const icons = [...f.panel.querySelectorAll("[data-ico]:checked")].map(i => i.value);
-          if (!dev || !use || !icons.length) { $f(".mk-fb").innerHTML = `<div class="alert bad">Répondez aux questions sur l'appareil, les icônes et la consommation 🙂</div>`; return; }
+          if (!dev || !use || !icons.length) { $f(".mk-fb").innerHTML = `<div class="alert bad">Il manque une réponse sur l'appareil, les icônes ou la consommation : le formateur en a besoin pour valider. Cochez au moins une case dans chacune de ces trois parties 🙂</div>`; return; }
           const c = k => $f(`[data-c="${k}"]`).checked;
           $f("[data-send]").disabled = true;
           G.ok("icons", "Lire les icônes de son appareil");
-          (use !== "Je n'ai pas trouvé" ? G.ok : G.ko)("use", "Trouver sa consommation de données", "Réglages › Données cellulaires (iPhone) ou Connexions › Utilisation des données (Android). On cherche ensemble !");
-          (ssid ? G.ok : G.ko)("ssid", "Trouver le nom du Wi-Fi de la médiathèque", "Le nom est affiché à l'accueil ; sinon, on le demande.");
-          (c("air") ? G.ok : G.ko)("air", "Trouver le mode avion", "Réglages, tout en haut ; ou en glissant le doigt depuis le haut de l'écran.");
-          (c("list") ? G.ok : G.ko)("list", "Afficher la liste des réseaux Wi-Fi", "Réglages › Wi-Fi.");
-          (c("nothing") ? G.ok : G.ko)("nothing", "Ne donner aucun mot de passe ni code", "Pour cette mission, on n'avait rien à donner.");
+          (use !== "Je n'ai pas trouvé" ? G.ok : G.ko)("use", "Trouver sa consommation de données", "Vous n'avez pas trouvé votre consommation. Elle est dans Réglages › Données cellulaires (iPhone) ou Connexions › Utilisation des données (Android) : on cherche ensemble !");
+          (ssid ? G.ok : G.ko)("ssid", "Trouver le nom du Wi-Fi de la médiathèque", "La case du nom du Wi-Fi est restée vide. Ce nom est affiché à l'accueil de la médiathèque ; sinon, demandez-le à l'accueil.");
+          (c("air") ? G.ok : G.ko)("air", "Trouver le mode avion", "Case « mode avion » non cochée. On le trouve dans Réglages, tout en haut, ou en glissant le doigt depuis le haut de l'écran.");
+          (c("list") ? G.ok : G.ko)("list", "Afficher la liste des réseaux Wi-Fi", "Case « liste des réseaux » non cochée. La liste s'affiche dans Réglages › Wi-Fi : elle montre les réseaux autour de vous.");
+          (c("nothing") ? G.ok : G.ko)("nothing", "Ne donner aucun mot de passe ni code", "Case « aucun mot de passe » non cochée. Pour cette mission, il n'y avait rien à donner : si vous avez tapé un mot de passe ou un code, prévenez le formateur ✋.");
           if (icons.includes("Le mode avion ✈")) $f(".mk-fb").innerHTML = `<div class="alert">✈ Le mode avion est activé sur votre appareil ? Pensez à le désactiver si vous voulez Internet !</div>`;
           const text = `📶 Mission réelle Wi-Fi\n📱 Appareil : ${dev}\n🔎 Icônes : ${icons.join(", ")}\n📊 Consommation : ${use}\n🏛️ Wi-Fi médiathèque : ${ssid || "(non trouvé)"}\n${c("air") ? "✅" : "⬜"} mode avion trouvé · ${c("list") ? "✅" : "⬜"} liste Wi-Fi · ${c("nothing") ? "✅" : "⬜"} rien donné${note ? `\n💬 ${note}` : ""}`;
           try { await ctx.api.sendToTeacher?.("📶 Mission réelle : Wi-Fi", text.slice(0, 1900)); }
-          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Vos réponses sont gardées : recliquez sur « 📤 Envoyer au formateur ». Si ça recommence, levez la main ✋.</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "wifi_real", label: "J'ai observé le réseau de mon vrai appareil", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Appareil : <b>${esc(dev)}</b> · Icônes : <b>${esc(icons.join(", "))}</b> · Consommation : <b>${esc(use)}</b>` });
         });
         return;

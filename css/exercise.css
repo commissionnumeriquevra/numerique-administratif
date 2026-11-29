@@ -156,3 +156,6 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 .skill-stage{font-size:.92rem;color:#334155;font-weight:600}
 .bilan-item.recall{background:#ecfeff;border-color:#a5f3fc}
 @media (max-width:760px){.skill-row{grid-template-columns:28px 1fr}.skill-steps,.skill-stage{grid-column:2}}
+/* après la réponse : la bonne en vert, la mauvaise en rouge (prioritaire sur le style violet) */
+.mk-quiz.inline .choice-stack button.secondary.right{background:#e3f6ea;border-color:#2f9d68;color:#1f6b45;font-weight:800}
+.mk-quiz.inline .choice-stack button.secondary.wrong{background:#fdf3f1;border-color:#d95f56;color:#8a2c25}

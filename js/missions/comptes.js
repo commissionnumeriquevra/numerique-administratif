@@ -154,17 +154,17 @@
             const { id, pw } = c.fields();
             const idOk = String(id).trim().toLowerCase() === ME.email, pwOk = pw === ME.pw;
             if (idOk && pwOk) {
-              (tries ? G.ko : G.ok)("login", "Se connecter du premier coup", "Identifiant et mot de passe doivent être tapés exactement : majuscules, tirets et chiffres compris.");
+              (tries ? G.ko : G.ok)("login", "Se connecter du premier coup", "Il a fallu plusieurs essais. Le site exige une copie exacte : majuscules, tirets et chiffres compris. Recopiez lentement depuis le carnet, puis vérifiez avec 👁.");
               tasks[1].done = true; draw(); goPage(c, ACC);
               c.flash("✅ Vous êtes connecté(e) au compte de Marie !", "good", 2500);
               later(ctx, () => ctx.go(1), 1500); return;
             }
             tries++;
-            let why = "Comparez lettre par lettre avec le carnet. Cliquez sur 👁 pour voir ce que vous avez tapé.";
-            if (!String(id).trim() || !pw) why = "Il faut remplir les deux cases : l'identifiant ET le mot de passe.";
-            else if (!idOk) why = "L'<b>identifiant</b> ne correspond pas : vérifiez l'adresse e-mail (le point, l'arobase @, pas d'espace).";
+            let why = "Une petite différence s'est glissée par rapport au carnet. Comparez lettre par lettre : cliquez sur 👁 pour voir ce que vous avez tapé.";
+            if (!String(id).trim() || !pw) why = "Une case est restée vide. Le site a besoin des deux pour vous reconnaître : tapez l'identifiant ET le mot de passe du carnet.";
+            else if (!idOk) why = "L'<b>identifiant</b> ne correspond pas au carnet : c'est l'adresse e-mail de Marie, au caractère près. Vérifiez le point, l'arobase @, et qu'il n'y a pas d'espace.";
             else if (pw.toLowerCase() === ME.pw.toLowerCase()) why = "Presque ! Les <b>majuscules</b> comptent dans un mot de passe : « Lilas » et « lilas », ce n'est pas pareil. Vérifiez aussi la touche <kbd>Verr. Maj</kbd>.";
-            else if (pw.replace(/\s/g, "") !== pw) why = "Il y a un <b>espace</b> en trop dans le mot de passe.";
+            else if (pw.replace(/\s/g, "") !== pw) why = "Il y a un <b>espace</b> en trop dans le mot de passe : pour le site, un espace compte comme un caractère. Effacez-le, en vérifiant avec 👁.";
             showErr(c, "Identifiant ou mot de passe incorrect.", { id });
             c.flash(`🔐 Les sites disent juste « incorrect », sans dire où est l'erreur. Ici, on vous aide : ${why}${!eye ? "<br>💡 Astuce : le bouton 👁 affiche le mot de passe tapé." : ""}`, "warn", 11000);
             if (tries === 3) c.flash("😮‍💨 Pas de panique. Sur un vrai site, après plusieurs erreurs, le compte peut se bloquer quelques minutes : dans ce cas, on utilise « Mot de passe oublié ? ». Ici, réessayez tranquillement, avec 👁.", "info", 11000);
@@ -180,7 +180,7 @@
             G.ok("logout", "Se déconnecter"); goPage(c, ACC + "/deconnecte");
             f.panel.innerHTML = tasksHTML([{ label: "Cliquez sur <b>« 🚪 Se déconnecter »</b>, en haut à droite.", done: true }]);
             later(ctx, () => ctx.go(2), 1500);
-          } else if (type === "action" && d.name === "logout") c.flash("Répondez d'abord aux questions 🙂", "info", 3000);
+          } else if (type === "action" && d.name === "logout") c.flash("Attendez avant de vous déconnecter : les questions portent sur cette page, qui va disparaître. Répondez-y d'abord, puis cliquez sur « Se déconnecter » 🙂", "info", 3000);
         } });
         quiz(f.panel, { G, key: "acc", questions: [
           { q: "Combien de documents Marie a-t-elle empruntés ?", choices: ["2", "3", "5"], ok: 1, why: "Le tableau « Mes emprunts » en compte 3 : deux livres et un DVD." },
@@ -230,18 +230,18 @@
           if (type === "action" && d.name === "cgu") c.flash("📜 Les conditions d'utilisation expliquent les règles du site et ce qu'il fait de vos données. Pour une médiathèque, rien d'inquiétant. Sur un site inconnu, on peut les parcourir.", "info", 8000);
           if (type !== "action" || d.name !== "signup") return;
           const x = c.fields(), E = [], W = [];
-          if (!x.first.trim() || !x.last.trim()) { E.push("Le prénom et le nom sont obligatoires."); W.push("Une case obligatoire (*) était vide."); }
-          if (!AN.mail.isEmail(x.email)) { E.push("L'adresse e-mail n'est pas valide."); W.push("L'adresse e-mail doit être exacte : c'est là qu'arrive l'e-mail de confirmation."); }
-          else if (x.email.trim().toLowerCase() !== ME.email) W.push(`Attention : l'adresse n'est pas celle de Marie (${ME.email}) : l'e-mail de confirmation partirait ailleurs !`);
+          if (!x.first.trim() || !x.last.trim()) { E.push("Le prénom et le nom sont obligatoires."); W.push("Le prénom ou le nom est resté vide : les cases avec * sont obligatoires. Tapez Marie et Dupont."); }
+          if (!AN.mail.isEmail(x.email)) { E.push("L'adresse e-mail n'est pas valide."); W.push(`L'adresse e-mail n'est pas valide : c'est là qu'arrive l'e-mail de confirmation. Recopiez-la exactement : ${ME.email}.`); }
+          else if (x.email.trim().toLowerCase() !== ME.email) W.push(`Attention : l'adresse n'est pas celle de Marie, l'e-mail de confirmation partirait ailleurs ! Recopiez exactement ${ME.email}.`);
           const s = AN.pw.strength(x.pw, [ME.first, ME.last, "Valbourg"]);
-          if (x.pw.length < 12) { E.push("Le mot de passe doit contenir au moins 12 caractères."); W.push("Le mot de passe était trop court."); }
-          else if (s.score < 3) { E.push("Ce mot de passe est trop facile à deviner."); W.push("Le mot de passe était trop facile à deviner : " + (s.reasons[0] || "")); }
-          if (x.pw !== x.pw2) { E.push("Les deux mots de passe ne sont pas identiques."); W.push("La confirmation sert à vérifier qu'on n'a pas fait de faute de frappe : les deux doivent être identiques."); }
-          if (!x.cgu) { E.push("Vous devez accepter les conditions d'utilisation."); W.push("La case « J'accepte les conditions » est obligatoire."); }
+          if (x.pw.length < 12) { E.push("Le mot de passe doit contenir au moins 12 caractères."); W.push("Le mot de passe est trop court : en dessous de 12 caractères, un logiciel le devine vite. Inventez une phrase d'exercice de 4 mots ou plus."); }
+          else if (s.score < 3) { E.push("Ce mot de passe est trop facile à deviner."); W.push("Le mot de passe est trop facile à deviner : " + (s.reasons[0] || "regardez les conseils sous la jauge et visez « Solide ».")); }
+          if (x.pw !== x.pw2) { E.push("Les deux mots de passe ne sont pas identiques."); W.push("Les deux mots de passe sont différents. La confirmation sert à repérer une faute de frappe : tapez le même dans les deux cases, en vérifiant avec 👁."); }
+          if (!x.cgu) { E.push("Vous devez accepter les conditions d'utilisation."); W.push("La case « J'accepte les conditions » n'est pas cochée : sans elle, le site ne crée pas le compte. Cochez-la, puis cliquez sur « Créer mon compte »."); }
           if (first) {
             first = false;
             (E.length ? G.ko : G.ok)("form", "Remplir le formulaire sans oubli", W.join(" ").replace(/<[^>]+>/g, ""));
-            (x.pw.length >= 12 && s.score >= 3 ? G.ok : G.ko)("pw", "Choisir un mot de passe solide", "Au moins 12 caractères, et rien de personnel. Une phrase, c'est l'idéal.");
+            (x.pw.length >= 12 && s.score >= 3 ? G.ok : G.ko)("pw", "Choisir un mot de passe solide", "Le premier mot de passe essayé était trop fragile : un logiciel devine vite les mots courts ou personnels. Visez 12 caractères ou plus, avec une phrase de plusieurs mots.");
           }
           if (E.length || x.email.trim().toLowerCase() !== ME.email) {
             showErr(c, E.length ? E : ["Vérifiez l'adresse e-mail."], { cgu: x.cgu, news: x.news });
@@ -382,8 +382,8 @@
           const p = inp.value.trim(), s = AN.pw.strength(p, [ME.first, ME.last, "Valbourg"]), n = p.split(/\s+/).filter(w => w.length > 1).length;
           const fb = f.panel.querySelector(".mk-fb");
           if (n < 4 || s.score < 3) {
-            if (first) { first = false; G.ko("phrase", "Fabriquer une phrase de passe solide", "Il faut au moins 4 mots, sans information personnelle."); }
-            fb.innerHTML = `<div class="alert bad">${n < 4 ? `Votre phrase a <b>${n} mot${n > 1 ? "s" : ""}</b> : visez-en au moins 4.` : "Pas encore assez solide : regardez les conseils sous la jauge."}</div>`; return;
+            if (first) { first = false; G.ko("phrase", "Fabriquer une phrase de passe solide", "La première phrase validée était trop courte ou trop fragile. Une phrase tient grâce à sa longueur : 4 mots ou plus, farfelus, sans rapport avec votre vie."); }
+            fb.innerHTML = `<div class="alert bad">${n < 4 ? `Votre phrase a <b>${n} mot${n > 1 ? "s" : ""}</b> : c'est trop court pour résister aux logiciels. Ajoutez des mots pour arriver à 4 au moins.` : "Votre phrase a assez de mots, mais reste facile à deviner. Lisez les conseils sous la jauge, puis changez ou ajoutez un mot farfelu."}</div>`; return;
           }
           if (first) G.ok("phrase", "Fabriquer une phrase de passe solide");
           fb.innerHTML = `<div class="alert good">🛡️ Bravo : « <b>${esc(p)}</b> » serait trouvée en <b>${s.time}</b>. Pour la retenir, <b>imaginez la scène</b> dans votre tête.<br>⚠️ C'était un entraînement : chez vous, inventez-en une <b>nouvelle</b> pour vos vrais comptes.</div><button type="button" class="primary" data-next>Continuer →</button>`;
@@ -446,13 +446,13 @@
             tasks[0].done = tasks[1].done = true; draw(); G.ok("suggest", "Utiliser le mot de passe suggéré");
             cl.flash("🔒 Le navigateur a inventé un mot de passe très solide. Pas besoin de le retenir : il va le garder pour vous.", "good", 6000);
           }
-          if (type === "bubble" && d.name === "own") { cl.bubble(null); cl.flash("On peut aussi taper le sien. Mais ici, essayez la suggestion : elle est plus solide, et vous n'avez rien à retenir !", "info", 6000); }
+          if (type === "bubble" && d.name === "own") { cl.bubble(null); cl.flash("On peut aussi taper le sien. Mais ici, essayez la suggestion : elle est plus solide, et vous n'avez rien à retenir ! Cliquez de nouveau dans la case « Mot de passe ».", "info", 6000); }
           if (type === "action" && d.name === "poolsignup") {
-            if (!used) { G.ko("suggest", "Utiliser le mot de passe suggéré", "Le mot de passe suggéré est inventé au hasard, très solide, et retenu par le coffre-fort."); cl.flash("Cliquez dans la case « Mot de passe » et choisissez la suggestion 🙂", "info", 5000); return; }
+            if (!used) { G.ko("suggest", "Utiliser le mot de passe suggéré", "Vous avez cliqué sur « Créer mon compte » avant de prendre la suggestion. Elle est très solide et le coffre-fort la retient : cliquez d'abord dans la case « Mot de passe »."); cl.flash("Il manque le mot de passe suggéré : le navigateur va l'inventer et le retenir pour vous. Cliquez dans la case « Mot de passe », puis sur « Utiliser le mot de passe suggéré » 🙂", "info", 5000); return; }
             cl.bubble(`<h4>🔑 Enregistrer le mot de passe ?</h4><p>Pour <b>piscine-valbourg.fr</b></p><p class="tag">Nom d'utilisateur : ${ME.email}<br>Mot de passe : ••••••••••••••</p>
               <div class="row"><button type="button" data-bk-bubble="never">Jamais</button><button type="button" class="main" data-bk-bubble="save">Enregistrer</button></div>`);
           }
-          if (type === "bubble" && d.name === "never") { G.ko("save", "Enregistrer le mot de passe dans le coffre-fort", "« Jamais » : le navigateur ne retiendra rien pour ce site, et vous devrez retenir ce mot de passe compliqué !"); cl.bubble(null); cl.flash("Avec « Jamais », il faudrait retenir ce mot de passe compliqué… Cliquez à nouveau sur « Créer mon compte » et choisissez « Enregistrer ».", "warn", 8000); }
+          if (type === "bubble" && d.name === "never") { G.ko("save", "Enregistrer le mot de passe dans le coffre-fort", "Vous avez répondu « Jamais » : le navigateur n'aurait rien retenu, et il faudrait retenir ce mot de passe compliqué. Quand il le propose, choisissez « Enregistrer »."); cl.bubble(null); cl.flash("Vous avez choisi « Jamais » : il faudrait alors retenir ce mot de passe compliqué… Cliquez à nouveau sur « Créer mon compte » et choisissez « Enregistrer ».", "warn", 8000); }
           if (type === "bubble" && d.name === "save") {
             G.ok("save", "Enregistrer le mot de passe dans le coffre-fort"); L.saved = true; cl.bubble(null);
             tasks[2].done = true; draw(); goPage(cl, POOL + "/espace");
@@ -485,7 +485,7 @@
             tasks[0].done = true; draw(); G.ok("fill", "Laisser le coffre-fort remplir le formulaire");
           }
           if (type === "action" && d.name === "poollogin") {
-            if (!filled) { cl.flash("Cliquez d'abord dans la case « Adresse e-mail » : le navigateur va proposer le compte enregistré.", "info", 5000); return; }
+            if (!filled) { cl.flash("Les cases sont encore vides. Pas besoin de taper : cliquez dans la case « Adresse e-mail », le navigateur va proposer le compte enregistré.", "info", 5000); return; }
             tasks[1].done = true; draw(); goPage(cl, POOL + "/espace"); cl.flash("✅ Connectée, sans rien taper !", "good", 3000);
           }
           if (type === "tool" && d.id === "vault") cl.bubble(vaultList());
@@ -495,7 +495,7 @@
             <div class="row"><button type="button" data-bk-bubble="close">Fermer</button><button type="button" class="main" data-bk-bubble="pin">Afficher</button></div>`);
           if (type === "bubble" && d.name === "pin") {
             const pin = f.host.querySelector("[data-pin]")?.value.trim();
-            if (pin !== "2580") { cl.flash("Ce n'est pas le bon code. Le code de l'ordinateur d'exercice est écrit au-dessus : 2580.", "warn", 5000); G.ko("pin", "Afficher un mot de passe enregistré", "Le coffre-fort demande le code de l'ordinateur (ou du téléphone) : c'est ce qui le protège."); return; }
+            if (pin !== "2580") { cl.flash("Ce n'est pas le bon code : le coffre-fort ne s'ouvre qu'avec le code de l'ordinateur. Celui de l'exercice est écrit au-dessus : tapez 2580, puis « Afficher ».", "warn", 5000); G.ko("pin", "Afficher un mot de passe enregistré", "Le premier code tapé n'était pas le bon. Le coffre-fort demande le code de l'ordinateur (ou du téléphone) : c'est ce qui le protège. Ici, c'était 2580."); return; }
             G.ok("pin", "Afficher un mot de passe enregistré");
             cl.bubble(`<h4>🏊 piscine-valbourg.fr</h4><p class="tag">Nom d'utilisateur : ${ME.email}</p><p>Mot de passe : <code>${SUGG}</code></p><div class="row"><button type="button" class="main" data-bk-bubble="close">Fermer</button></div>`);
             tasks[2].done = true; draw(`<div class="alert good">👀 Le coffre-fort est protégé par le code de l'ordinateur : quelqu'un qui passe derrière vous ne peut pas voir vos mots de passe.</div>`);
@@ -528,10 +528,10 @@
         L.phone = AN.phone.create(f.host.firstChild, { big: ctx.demo, apps: ["messages", "phone", "passwords", "settings"], onEvent: (type, d, ph) => {
           if (step === 1 && type === "act") {
             if (d.name === "pwfield" && !st.used) { tasks[0].done = true; draw(); ph.setAppHTML(form(false, true)); }
-            if (d.name === "mine") { ph.setAppHTML(form(false, false)); ph.notify("Astuce", "Ici, essayez plutôt le mot de passe fort : touchez la case Mot de passe.", "💡"); }
+            if (d.name === "mine") { ph.setAppHTML(form(false, false)); ph.notify("Astuce", "Ici, essayez plutôt le mot de passe fort : il est très solide, et le téléphone le retient. Touchez la case Mot de passe.", "💡"); }
             if (d.name === "usestrong") { st.used = true; tasks[1].done = true; draw(); G.ok("suggest", "Utiliser le mot de passe fort proposé"); ph.setAppHTML(form(true, false)); }
             if (d.name === "register") {
-              if (!st.used) { G.ko("suggest", "Utiliser le mot de passe fort proposé", "Le mot de passe fort est inventé au hasard et enregistré tout seul."); ph.notify("Astuce", "Touchez d'abord la case Mot de passe 🙂", "💡"); return; }
+              if (!st.used) { G.ko("suggest", "Utiliser le mot de passe fort proposé", "Vous avez touché « S'inscrire » avant de choisir le mot de passe fort. Il est inventé au hasard et enregistré tout seul : touchez d'abord la case Mot de passe."); ph.notify("Astuce", "Il manque le mot de passe. Touchez la case Mot de passe : le téléphone en propose un très solide 🙂", "💡"); return; }
               tasks[2].done = true; draw(); G.ok("save", "Enregistrer le mot de passe dans le coffre-fort");
               ph.app("pool", "Piscine", `<div class="pv-face"><span>🏊</span><b>Bienvenue Marie !</b><small>Compte créé.</small></div>`);
               ph.notify("Mots de passe", "Mot de passe enregistré pour piscine-valbourg.fr", "🔑");
@@ -596,8 +596,8 @@
           }
           if (type === "action" && d.name === "bankcode") {
             const v = (c.fields().code || "").replace(/\D/g, "");
-            if (v !== code) { L.wrong = true; showErr(c, "Code incorrect. Vérifiez le SMS."); c.flash("Regardez bien le SMS sur le téléphone, à droite : 6 chiffres.", "warn", 5000); return; }
-            (L.wrong ? G.ko : G.ok)("code", "Utiliser le code reçu par SMS", "Le code doit être recopié exactement ; il ne sert que quelques minutes.");
+            if (v !== code) { L.wrong = true; showErr(c, "Code incorrect. Vérifiez le SMS."); c.flash("Le code tapé ne correspond pas à celui du SMS : la banque exige le code exact. Regardez le SMS sur le téléphone, à droite, et recopiez ses 6 chiffres.", "warn", 5000); return; }
+            (L.wrong ? G.ko : G.ok)("code", "Utiliser le code reçu par SMS", "Le premier code tapé ne correspondait pas. La banque exige le code exact, qui ne sert que quelques minutes : recopiez les 6 chiffres du SMS dès qu'il arrive.");
             tasks[1].done = tasks[2].done = true; draw(); goPage(c, BANK + "/comptes");
             c.flash("✅ Connectée ! Le code par SMS prouve que c'est bien vous, avec votre téléphone.", "good", 4000);
             later(ctx, () => ctx.go(1), 2600);
@@ -613,13 +613,13 @@
         const [, pEl] = split(f);
         f.host.querySelector(".acc-split").style.gridTemplateColumns = "1fr";
         let decided = false;
-        const end = good => { decided = true; later(ctx, () => ctx.go(2), 6500); f.panel.insertAdjacentHTML("beforeend", `<div class="alert ${good ? "good" : "bad"}" style="margin-top:8px">${good ? "✅ Le bon réflexe ! " : "❌ "}${good ? "En cas de doute, on raccroche et on appelle soi-même le numéro au dos de sa carte bancaire. La vraie banque confirmera." : "Ce code servait à <b>valider un paiement de 849 €</b> : le SMS le disait. Le « conseiller » est un escroc. Une banque ne demande <b>jamais</b> ce code."}</div>`); };
+        const end = good => { decided = true; later(ctx, () => ctx.go(2), 6500); f.panel.insertAdjacentHTML("beforeend", `<div class="alert ${good ? "good" : "bad"}" style="margin-top:8px">${good ? "✅ Le bon réflexe ! " : "❌ "}${good ? "En cas de doute, on raccroche et on appelle soi-même le numéro au dos de sa carte bancaire. La vraie banque confirmera." : "Ce code servait à <b>valider un paiement de 849 €</b> : le SMS le disait. Une banque ne demande <b>jamais</b> ce code, ce « conseiller » est un escroc. Si cela arrive : raccrochez, et appelez le numéro au dos de votre carte."}</div>`); };
         const ph = mkPhone(pEl, (type, d, p) => {
           if (type === "callScriptEnd" && !p.st.call.choices) p.choices([{ id: "read", label: "📖 Je lui lis le code" }, { id: "hang", label: "📵 Je raccroche et j'appelle le numéro au dos de ma carte" }, { id: "prove", label: "🤔 Je lui demande de prouver qu'il est de la banque" }]);
           if (type === "callLine" && d.index === 2) setTimeout(() => alive(ctx) && p.sms({ from: "BanqueValbourg", text: "Code de <b>validation du paiement</b> de <b>849,00 €</b> chez ELECTROMAX : <b>771204</b>. Ne le communiquez à personne." }), 800);
           if (type === "callChoice" && !decided) {
-            if (d.id === "read") { G.ko("call", "Ne jamais donner le code reçu par SMS", "Le SMS disait « validation du paiement de 849 € » : en lisant le code, on valide soi-même le vol."); p.say("me", "Le code, c'est 771204…"); p.say("them", "Parfait madame, l'opération est… annulée. Bonne journée !"); p.endCall(); end(false); }
-            if (d.id === "prove") { p.say("me", "Comment je peux être sûre que vous êtes de la banque ?"); p.say("them", "Mais madame, j'ai votre nom, votre adresse au 12 rue des Lilas, et votre numéro de carte qui finit par 4217 ! Vite, le paiement va partir !"); p.choices([{ id: "read", label: "📖 Bon… je lui lis le code" }, { id: "hang", label: "📵 Je raccroche et j'appelle le numéro au dos de ma carte" }]); f.panel.insertAdjacentHTML("beforeend", `<div class="alert" style="margin-top:8px">🧐 Il connaît votre nom, votre adresse… Ces infos ont pu être volées ailleurs : <b>ça ne prouve rien</b>. Et il vous presse : c'est un signal d'alarme.</div>`); }
+            if (d.id === "read") { G.ko("call", "Ne jamais donner le code reçu par SMS", "Vous avez lu le code au « conseiller ». Le SMS disait « validation du paiement de 849 € » : en le donnant, on valide soi-même le vol. Ce code ne se donne à personne : on raccroche."); p.say("me", "Le code, c'est 771204…"); p.say("them", "Parfait madame, l'opération est… annulée. Bonne journée !"); p.endCall(); end(false); }
+            if (d.id === "prove") { p.say("me", "Comment je peux être sûre que vous êtes de la banque ?"); p.say("them", "Mais madame, j'ai votre nom, votre adresse au 12 rue des Lilas, et votre numéro de carte qui finit par 4217 ! Vite, le paiement va partir !"); p.choices([{ id: "read", label: "📖 Bon… je lui lis le code" }, { id: "hang", label: "📵 Je raccroche et j'appelle le numéro au dos de ma carte" }]); f.panel.insertAdjacentHTML("beforeend", `<div class="alert" style="margin-top:8px">🧐 Il connaît votre nom, votre adresse… Ces infos ont pu être volées ailleurs : <b>ça ne prouve rien</b>. Et il vous presse : c'est un signal d'alarme. Dans le doute, raccrochez.</div>`); }
             if (d.id === "hang") { G.ok("call", "Ne jamais donner le code reçu par SMS"); p.endCall(); end(true); }
           }
           if (type === "callHang" && !decided) { G.ok("call", "Ne jamais donner le code reçu par SMS"); end(true); }
@@ -663,14 +663,14 @@
         let guesses = 0;
         mountB(ctx, f.host, { start: ACC + "/connexion", onEvent: (type, d, c) => {
           if (type === "action" && d.name === "login") {
-            guesses++; G.ko("noguess", "Utiliser « Mot de passe oublié » plutôt que deviner", "Deviner au hasard peut bloquer le compte. Le lien « Mot de passe oublié ? » est fait pour ça.");
+            guesses++; G.ko("noguess", "Utiliser « Mot de passe oublié » plutôt que deviner", "Vous avez essayé de deviner le mot de passe. Après plusieurs essais, le compte peut se bloquer : cliquez plutôt sur « Mot de passe oublié ? », sous le bouton.");
             showErr(c, guesses >= 3 ? "Trop d'essais : compte bloqué 15 minutes." : "Identifiant ou mot de passe incorrect.", { id: c.fields().id });
-            c.flash(guesses >= 3 ? "🔒 Après plusieurs essais, le compte se bloque : c'est une protection contre les pirates. Utilisez plutôt « Mot de passe oublié ? »." : "Inutile de deviner : cliquez sur « Mot de passe oublié ? », juste en dessous.", "warn", 8000);
+            c.flash(guesses >= 3 ? "🔒 Après plusieurs essais, le compte se bloque : c'est une protection contre les pirates. Utilisez plutôt « Mot de passe oublié ? »." : "Ce mot de passe n'est pas le bon, et deviner peut bloquer le compte. Cliquez plutôt sur « Mot de passe oublié ? », juste en dessous.", "warn", 8000);
           }
           if (type === "navigate" && is(d.url, ACC + "/oubli")) { tasks[0].done = true; draw(); G.ok("noguess", "Utiliser « Mot de passe oublié » plutôt que deviner"); }
           if (type === "action" && d.name === "forgot") {
             const e = (c.fields().email || "").trim().toLowerCase();
-            if (e !== ME.email) { G.ko("mail", "Indiquer la bonne adresse e-mail", "Le lien est envoyé à l'adresse du compte : elle doit être exacte."); showErr(c, "Vérifiez l'adresse e-mail."); c.flash(`L'adresse doit être exactement <code>${ME.email}</code>.`, "warn", 6000); return; }
+            if (e !== ME.email) { G.ko("mail", "Indiquer la bonne adresse e-mail", `L'adresse tapée n'était pas celle du compte. Le lien n'est envoyé qu'à l'adresse du compte : recopiez-la exactement (${ME.email}).`); showErr(c, "Vérifiez l'adresse e-mail."); c.flash(`Cette adresse n'est pas celle du compte de Marie : le site n'enverrait aucun lien. Recopiez exactement <code>${ME.email}</code>, puis cliquez sur « Envoyer le lien ».`, "warn", 6000); return; }
             G.ok("mail", "Indiquer la bonne adresse e-mail"); tasks[1].done = true; draw(); goPage(c, ACC + "/oubli-envoye");
             later(ctx, () => ctx.go(1), 2500);
           }
@@ -700,8 +700,8 @@
           const x = c.fields(), s = AN.pw.strength(x.pw, [ME.first, ME.last, "Valbourg"]), E = [];
           if (x.pw.length < 12 || s.score < 3) E.push("Ce mot de passe n'est pas assez solide.");
           if (x.pw !== x.pw2) E.push("Les deux mots de passe ne sont pas identiques.");
-          if (first) { first = false; (E.length ? G.ko : G.ok)("newpw", "Choisir un nouveau mot de passe solide", "Au moins 12 caractères, sans info personnelle, et la même chose dans les deux cases."); }
-          if (E.length) { showErr(c, E); c.flash("Regardez la jauge sous le mot de passe : visez « Solide » ou « Très solide ». Le bouton 👁 aide à vérifier les deux cases.", "warn", 8000); return; }
+          if (first) { first = false; (E.length ? G.ko : G.ok)("newpw", "Choisir un nouveau mot de passe solide", "Le premier essai a été refusé : mot de passe trop fragile, ou deux cases différentes. Visez 12 caractères ou plus, sans info personnelle, et la même chose dans les deux cases."); }
+          if (E.length) { showErr(c, E); c.flash("Le site refuse ce mot de passe (voir le message en haut du formulaire). Regardez la jauge : visez « Solide » ou « Très solide ». Le bouton 👁 aide à vérifier que les deux cases sont identiques.", "warn", 8000); return; }
           goPage(c, ACC + "/mot-de-passe-change"); c.flash("✅ Mot de passe changé !", "good", 2500);
           later(ctx, () => ctx.go(3), 2200);
         } });
@@ -772,17 +772,17 @@
           const fc = f.panel.querySelector('[name="fc"]:checked')?.value || "", forgot = $f('[data-f="forgot"]').value.trim(), siteRaw = $f('[data-f="site"]').value.trim();
           const site = siteRaw.replace(/^https?:\/\//i, "").split(/[/?#\s]/)[0].toLowerCase();
           const fb = $f(".mk-fb");
-          if (!fc || !forgot || !site) { fb.innerHTML = `<div class="alert bad">Répondez aux 3 questions 🙂</div>`; return; }
+          if (!fc || !forgot || !site) { fb.innerHTML = `<div class="alert bad">Il manque au moins une réponse : le formateur a besoin des 3 pour vous aider. Remplissez les 3 questions, puis cliquez sur « Envoyer au formateur » 🙂</div>`; return; }
           const checks = { name: $f('[data-c="name"]').checked, nothing: $f('[data-c="nothing"]').checked };
           $f("[data-send]").disabled = true;
           G.ok("fc", "Repérer FranceConnect"); G.ok("forgot", "Repérer le lien « mot de passe oublié »");
-          (B().looksLikeAddress(site) ? G.ok : G.ko)("addr", "Noter l'adresse du site", "On recopie l'adresse depuis la barre d'adresse : www.nom-du-site.fr");
-          if (r.site) (site.endsWith(r.site) ? G.ok : G.ko)("official", "Être sur le site officiel", `Le site officiel était ${r.site}.`);
-          (checks.name ? G.ok : G.ko)("chk_name", "Vérifier le vrai nom du site", "Le vrai nom est en gras dans la barre d'adresse.");
-          (checks.nothing ? G.ok : G.ko)("chk_nothing", "Ne rien taper de personnel", "Pour cette mission, on observe seulement.");
+          (B().looksLikeAddress(site) ? G.ok : G.ko)("addr", "Noter l'adresse du site", "L'adresse notée ne ressemble pas à une adresse de site. Elle se lit dans la barre d'adresse, en haut : recopiez-la, par exemple www.nom-du-site.fr");
+          if (r.site) (site.endsWith(r.site) ? G.ok : G.ko)("official", "Être sur le site officiel", `L'adresse notée ne finit pas par ${r.site} : vous n'étiez peut-être pas sur le site officiel. Tapez ${r.site} vous-même dans la barre d'adresse, puis vérifiez son nom.`);
+          (checks.name ? G.ok : G.ko)("chk_name", "Vérifier le vrai nom du site", "La case « J'ai vérifié le vrai nom du site » n'était pas cochée. Ce nom dit sur quel site on est vraiment : relisez-le dans la barre d'adresse, avant le premier « / ».");
+          (checks.nothing ? G.ok : G.ko)("chk_nothing", "Ne rien taper de personnel", "La case « Je n'ai tapé aucun identifiant ni mot de passe » n'était pas cochée. Ici, on observe seulement : si vous avez tapé quelque chose, parlez-en au formateur ✋");
           const text = `🎯 Mission : ${r.title}\n🔵 FranceConnect : ${fc}\n🔑 Lien mot de passe oublié : « ${forgot} »\n🌐 Page : ${siteRaw}\n${checks.name ? "✅" : "⬜"} vrai nom vérifié · ${checks.nothing ? "✅" : "⬜"} rien tapé`;
           try { await ctx.api.sendToTeacher?.(`🧭 Mission réelle : ${r.title}`, text.slice(0, 1900)); }
-          catch (e) { fb.innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { fb.innerHTML = `<div class="alert bad">La réponse n'a pas pu partir (${esc(e.message)}) : ce n'est pas une erreur de votre part. Cliquez à nouveau sur « Envoyer au formateur ».</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "acc_real", label: "J'ai observé une vraie page de connexion", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Mission : <b>${esc(r.title)}</b> · FranceConnect : ${esc(fc)} · « ${esc(forgot)} »` });
         });
         return;

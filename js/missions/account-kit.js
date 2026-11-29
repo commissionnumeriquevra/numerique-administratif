@@ -37,18 +37,18 @@
     const f = fold(p), flat = f.replace(/[^a-z0-9]/g, "");
     const reasons = [];
     let weak = false;
-    if (COMMON.includes(flat)) { reasons.push("C'est un mot de passe très courant : les pirates l'essaient en tout premier."); weak = true; }
+    if (COMMON.includes(flat)) { reasons.push("C'est un mot de passe très courant : les pirates l'essaient en tout premier. Mieux vaut une phrase de plusieurs mots."); weak = true; }
     const leet = f.replace(/@/g, "a").replace(/0/g, "o").replace(/3/g, "e").replace(/1/g, "i").replace(/\$/g, "s").replace(/[^a-z]/g, "");
-    if (!weak && COMMON.includes(leet)) { reasons.push("Remplacer des lettres par des signes (@ pour a, 0 pour o) : les logiciels connaissent l'astuce."); weak = true; }
+    if (!weak && COMMON.includes(leet)) { reasons.push("Des lettres remplacées par des signes (@ pour a, 0 pour o) : les logiciels connaissent l'astuce. Mieux vaut une phrase de plusieurs mots."); weak = true; }
     const pers = personal.filter(x => { const k = fold(x).replace(/[^a-z0-9]/g, ""); return k.length > 1 && flat.includes(k); });
-    if (pers.length) { reasons.push(`Il contient des informations personnelles faciles à trouver : ${pers.join(", ")}.`); weak = true; }
+    if (pers.length) { reasons.push(`Il contient des informations personnelles faciles à trouver : ${pers.join(", ")}. Mieux vaut des mots sans rapport avec sa vie.`); weak = true; }
     let cs = 0;
     if (/[a-z]/.test(p)) cs += 26; if (/[A-Z]/.test(p)) cs += 26; if (/\d/.test(p)) cs += 10; if (/[^a-zA-Z0-9]/.test(p)) cs += 33;
     let bits = p.length * Math.log2(Math.max(cs, 10));
     if (/(.)\1\1/.test(p)) bits -= 10;
-    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|azer|qwer)/i.test(p)) { bits -= 15; reasons.push("Une suite de touches (1234, azer…) : trop facile à deviner."); }
-    if (/(19|20)\d\d/.test(p)) reasons.push("Une année (souvent une date de naissance) : les pirates l'essaient systématiquement.");
-    if (/^[a-zà-ÿ]+[^a-zà-ÿ\s]{0,6}$/i.test(p)) { bits = Math.min(bits, 30); reasons.push("Un seul mot, avec quelques chiffres ou un signe au bout : c'est le schéma le plus deviné."); }
+    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|azer|qwer)/i.test(p)) { bits -= 15; reasons.push("Une suite de touches (1234, azer…) : trop facile à deviner. Mieux vaut des mots choisis au hasard."); }
+    if (/(19|20)\d\d/.test(p)) reasons.push("Une année (souvent une date de naissance) : les pirates l'essaient systématiquement. Mieux vaut l'enlever.");
+    if (/^[a-zà-ÿ]+[^a-zà-ÿ\s]{0,6}$/i.test(p)) { bits = Math.min(bits, 30); reasons.push("Un seul mot, avec quelques chiffres ou un signe au bout : c'est le schéma le plus deviné. Mieux vaut plusieurs mots."); }
     if (p.length < 12) reasons.push(`Trop court : ${p.length} caractère${p.length > 1 ? "s" : ""}. Visez au moins 12 caractères, ou mieux : une phrase.`);
     const words = p.trim().split(/\s+/).filter(w => w.length > 1).length;
     if (words >= 4 && p.length >= 20 && !weak) reasons.unshift("Une phrase de plusieurs mots : longue, et facile à retenir. 👍");

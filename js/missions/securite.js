@@ -57,7 +57,7 @@
           L.fb = `<div class="alert good">🔍 ${esc(CLUES[id])}</div>`;
           ctx.render();
         });
-        ctx.act("link", (el, e) => { e.preventDefault(); L.fb = `<div class="alert bad">Vous avez cliqué ! Dans la vraie vie, on ne clique pas. Il suffit de passer la souris sur le lien, <b>sans cliquer</b>, pour voir son adresse en bas de la fenêtre.</div>`; ctx.render(); });
+        ctx.act("link", (el, e) => { e.preventDefault(); L.fb = `<div class="alert bad">Vous avez cliqué : ici, aucun risque, c'est un exercice. Dans la vraie vie, ce clic ouvrirait un faux site. Passez plutôt la souris sur le lien, <b>sans cliquer</b> : son adresse s'affiche en bas de la fenêtre.</div>`; ctx.render(); });
         ctx.act("toDecision", () => ctx.go(1));
         return;
       }
@@ -74,9 +74,9 @@
             <div class="choice-stack">${options.map(([id, lab]) => `<button type="button" class="${"secondary"}" data-act="answer" data-a="${id}">${esc(lab)}</button>`).join("")}</div>
             <div id="suspiciousMsg" aria-live="polite"></div></div>`);
         const why = {
-          click: "Attention : l'urgence et la demande de carte bancaire sont des signaux d'alerte. On ne clique pas.",
-          reply: "Répondre confirme aux escrocs que votre adresse est active. Mieux vaut vérifier par vous-même.",
-          call: "Le numéro indiqué peut appartenir aux escrocs (parfois surtaxé). Utilisez le numéro trouvé sur le site officiel."
+          click: "Cliquer sur ce lien, c'est risqué : l'urgence et la demande de carte bancaire sont des signaux d'alerte. Le bon réflexe : vérifier par vous-même, sans passer par le message.",
+          reply: "Répondre, c'est risqué : cela confirme aux escrocs que votre adresse est active. Mieux vaut vérifier par vous-même, sur le site officiel.",
+          call: "Appeler ce numéro, c'est risqué : il peut appartenir aux escrocs (parfois surtaxé). Cherchez plutôt le numéro sur le site officiel."
         };
         ctx.act("link0", (el, e) => { e.preventDefault(); ctx.box.querySelector("#suspiciousMsg").innerHTML = `<div class="alert bad">${why.click}</div>`; });
         ctx.act("answer", el => {
@@ -129,7 +129,7 @@
               return `<div class="sms ${answered ? (right ? "right" : "wrong") : ""}">
                 <div class="sms-from">${esc(s.from)}</div><div class="sms-bubble">${esc(s.text)}</div>
                 ${right ? `<div class="sms-verdict">${s.fraud ? "⚠️ Suspect" : "✅ Fiable"} — ${esc(s.why)}</div>`
-                  : `<div class="sms-actions"><button type="button" class="secondary" data-act="ans" data-id="${id}" data-v="0">✅ Fiable</button><button type="button" class="secondary" data-act="ans" data-id="${id}" data-v="1">⚠️ Suspect</button></div>${answered ? `<div class="sms-verdict bad">Pas tout à fait… relisez bien et réessayez.${ctx.isBeginner() ? " Indice : " + esc(s.fraud ? "y a-t-il un lien ou une demande d'argent ?" : "vous demande-t-on quelque chose ?") : ""}</div>` : ""}`}
+                  : `<div class="sms-actions"><button type="button" class="secondary" data-act="ans" data-id="${id}" data-v="0">✅ Fiable</button><button type="button" class="secondary" data-act="ans" data-id="${id}" data-v="1">⚠️ Suspect</button></div>${answered ? `<div class="sms-verdict bad">${s.fraud ? "Pas tout à fait : ce SMS cache au moins un signal d'alerte." : "Pas tout à fait : ce SMS ne vous demande rien de risqué."} Relisez-le mot à mot, puis choisissez à nouveau.${ctx.isBeginner() ? " Indice : " + esc(s.fraud ? "y a-t-il un lien ou une demande d'argent ?" : "vous demande-t-on quelque chose ?") : ""}</div>` : ""}`}
               </div>`;
             }).join("")}
           </div>
@@ -138,7 +138,7 @@
             <div id="smsFinal" aria-live="polite"></div></div>` : ""}`);
         ctx.act("ans", el => { L.ans[el.dataset.id] = el.dataset.v === "1"; ctx.render(); ctx.box.querySelector(`[data-id="${el.dataset.id}"]`)?.closest(".sms")?.scrollIntoView({ block: "nearest" }); });
         ctx.act("final", el => {
-          if (el.dataset.v !== "33700") { ctx.box.querySelector("#smsFinal").innerHTML = `<div class="alert bad">${el.dataset.v === "reply" ? "Répondre confirme que votre numéro est actif." : "Le signaler aide à bloquer l'arnaque pour tout le monde."} Essayez encore.</div>`; el.disabled = true; return; }
+          if (el.dataset.v !== "33700") { ctx.box.querySelector("#smsFinal").innerHTML = `<div class="alert bad">${el.dataset.v === "reply" ? "Répondre STOP confirme aux escrocs que votre numéro est actif." : "Le garder sans rien faire ne protège personne."} Le bon geste : <b>signaler</b> le SMS. Essayez une autre réponse.</div>`; el.disabled = true; return; }
           ctx.complete({ key: "sms", label: "J'ai repéré des SMS frauduleux", text: "Vous savez distinguer un SMS fiable d'une arnaque, et le signaler au 33700." });
         });
         return;
@@ -177,7 +177,7 @@
           <div class="two-cols">${pages.map(([id, url, sec]) => `<div>${browser(url, `<div class="training-watermark">⚠ SIMULATION</div><h3>Paiement</h3><p>${esc(product.label)}</p><p><b>${product.amount}</b></p>`, sec ? 'class="lock"' : "")}<button type="button" class="secondary full" data-act="pick" data-p="${id}">Je paie sur cette page</button></div>`).join("")}</div>
           <div id="payFb" aria-live="polite"></div>`);
         ctx.act("pick", el => {
-          if (el.dataset.p === "bad") { ctx.box.querySelector("#payFb").innerHTML = `<div class="alert bad">Non ! Cette adresse commence par <b>http://</b> (sans s), et le vrai nom du site est suivi de « .paiement-securise.info » : c'est un autre site.</div>`; return; }
+          if (el.dataset.p === "bad") { ctx.box.querySelector("#payFb").innerHTML = `<div class="alert bad">Ce n'est pas la bonne page : son adresse commence par <b>http://</b> (sans s) et finit par « .paiement-securise.info », un autre site. Choisissez la page dont l'adresse commence par <b>https://</b>.</div>`; return; }
           ctx.box.querySelector("#payFb").innerHTML = `<div class="alert good">Exact : l'adresse commence par <b>https://</b>, il y a un cadenas, et le nom du site se termine bien par « maisondequartier-exemple.fr ».</div><button type="button" class="primary" data-act="next">Continuer →</button>`;
         });
         ctx.act("next", () => ctx.go(1));
@@ -205,12 +205,12 @@
           const v = id => ctx.box.querySelector("#" + id).value.replace(/\s+/g, " ").trim();
           const fb = ctx.box.querySelector("#payFb");
           const num = v("ccNum").replace(/\s/g, "");
-          if (num !== CARD.number.replace(/\s/g, "")) { fb.innerHTML = `<div class="alert bad">Le numéro ne correspond pas à la carte d'exercice. Recopiez-la chiffre par chiffre (et jamais votre vraie carte).</div>`; return; }
-          if (v("ccExp") !== CARD.exp) { fb.innerHTML = `<div class="alert bad">Date d'expiration : recopiez « ${CARD.exp} » (mois/année).</div>`; return; }
-          if (v("ccCvv") !== CARD.cvv) { fb.innerHTML = `<div class="alert bad">Le cryptogramme est le nombre à 3 chiffres écrit au dos de la carte d'exercice.</div>`; return; }
-          if (!v("ccName")) { fb.innerHTML = `<div class="alert bad">Indiquez le nom écrit sur la carte.</div>`; return; }
+          if (num !== CARD.number.replace(/\s/g, "")) { fb.innerHTML = `<div class="alert bad">Le numéro ne correspond pas à la carte d'exercice : un seul chiffre différent, et le paiement est refusé. Recopiez les 16 chiffres un par un (jamais votre vraie carte).</div>`; return; }
+          if (v("ccExp") !== CARD.exp) { fb.innerHTML = `<div class="alert bad">La date d'expiration ne correspond pas à la carte d'exercice. Elle s'écrit mois/année, avec une barre : recopiez « ${CARD.exp} ».</div>`; return; }
+          if (v("ccCvv") !== CARD.cvv) { fb.innerHTML = `<div class="alert bad">Le cryptogramme ne correspond pas. C'est le nombre à 3 chiffres écrit au dos de la carte d'exercice (pas le code secret) : recopiez-le.</div>`; return; }
+          if (!v("ccName")) { fb.innerHTML = `<div class="alert bad">La case « Nom sur la carte » est vide : le site en a besoin pour payer. Recopiez le nom écrit sur la carte d'exercice (${CARD.holder}).</div>`; return; }
           const save = ctx.box.querySelector("#ccSave");
-          if (save && save.checked && !L.saveWarned) { L.saveWarned = true; fb.innerHTML = `<div class="alert warn">La case « Enregistrer ma carte » était cochée d'avance. Sur un ordinateur partagé, décochez-la ! (Cliquez à nouveau sur Payer pour continuer.)</div>`; return; }
+          if (save && save.checked && !L.saveWarned) { L.saveWarned = true; fb.innerHTML = `<div class="alert warn">La case « Enregistrer ma carte » était cochée d'avance. Sur un ordinateur partagé, la personne suivante pourrait payer avec votre carte : décochez-la, puis cliquez à nouveau sur « Payer ».</div>`; return; }
           ctx.go(2);
         });
         return;
@@ -232,15 +232,15 @@
           </div>`);
         ctx.act("confirm", () => {
           const fb = ctx.box.querySelector("#payFb");
-          if (mismatch) { fb.innerHTML = `<div class="alert bad">Stop ! Le SMS parle de <b>489,00 € chez TOP-ELECTRO SHOP</b>, pas de 12,00 € pour l'atelier. Quelqu'un essaie de faire un autre paiement : il fallait <b>annuler</b>.</div>`; return; }
-          if (ctx.level === "intermediate" && !ctx.box.querySelector("#chk3ds").checked) { fb.innerHTML = `<div class="alert warn">Comparez d'abord le montant et le commerçant du SMS avec votre achat, puis cochez la case.</div>`; return; }
-          if (ctx.box.querySelector("#code3ds").value.trim() !== L.code) { fb.innerHTML = `<div class="alert bad">Le code ne correspond pas. Recopiez les 6 chiffres du SMS.</div>`; return; }
+          if (mismatch) { fb.innerHTML = `<div class="alert bad">Stop ! Le SMS parle de <b>489,00 € chez TOP-ELECTRO SHOP</b>, pas de 12,00 € pour l'atelier : quelqu'un essaie de faire un autre paiement. Ne validez pas : cliquez sur <b>« Annuler le paiement »</b>.</div>`; return; }
+          if (ctx.level === "intermediate" && !ctx.box.querySelector("#chk3ds").checked) { fb.innerHTML = `<div class="alert warn">La case de vérification n'est pas cochée. Comparer le SMS avec son achat, c'est ce qui déjoue les fraudes : vérifiez le montant et le commerçant, cochez la case, puis validez.</div>`; return; }
+          if (ctx.box.querySelector("#code3ds").value.trim() !== L.code) { fb.innerHTML = `<div class="alert bad">Le code tapé ne correspond pas à celui du SMS : la banque exige le code exact. Recopiez les 6 chiffres du SMS « Ma Banque », puis cliquez sur « Valider ».</div>`; return; }
           ctx.complete({ key: "payment", label: "J'ai payé en ligne en vérifiant la sécurité", text: "Paiement validé (fictif) : vous avez vérifié la page, la carte et le SMS de confirmation." });
         });
         ctx.act("cancel", () => {
           const fb = ctx.box.querySelector("#payFb");
           if (mismatch) { ctx.complete({ key: "payment", label: "J'ai bloqué un paiement frauduleux", text: "Excellent réflexe : le montant et le commerçant ne correspondaient pas, vous avez annulé. Dans la vraie vie, appelez ensuite votre banque." }); return; }
-          fb.innerHTML = `<div class="alert warn">Ici, tout correspond (${product.amount}, ${product.merchant}) : vous pouvez valider en toute confiance.</div>`;
+          fb.innerHTML = `<div class="alert warn">Vous avez voulu annuler, mais ici tout correspond (${product.amount}, ${product.merchant}) : c'est bien votre achat. Recopiez le code du SMS, puis cliquez sur « Valider » en toute confiance.</div>`;
         });
         return;
       }

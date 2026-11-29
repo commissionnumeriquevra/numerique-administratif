@@ -35,9 +35,9 @@
       const motifs = ["Renouvellement de carte d'identité", "Dépôt de dossier de retraite", "Demande de logement social", "Information sur les aides"];
       const firstFree = L.cal[0].find(d => d.slots.length);
       const rule = ctx.byLevel({
-        beginner: { motif: motifs[0], text: `Prenez rendez-vous pour « ${motifs[0]} », le <b>premier jour disponible</b>, à l'heure de votre choix.`, check: (d, s) => d.date === firstFree.date || `Ce n'est pas le premier jour disponible. Le premier jour où des horaires sont proposés est le ${fmtDay(firstFree.date)}.` },
-        intermediate: { motif: motifs[1], text: `Prenez rendez-vous pour « ${motifs[1]} », un <b>mardi ou un jeudi</b>, <b>l'après-midi</b> (à partir de 14 h).`, check: (d, s) => { const wd = new Date(d.date).getDay(); if (wd !== 2 && wd !== 4) return "Le jour choisi n'est ni un mardi ni un jeudi."; if (s < "14:00") return "Ce créneau est le matin. Choisissez une heure de l'après-midi (à partir de 14 h)."; return true; } },
-        expert: { motif: motifs[2], text: `Prenez rendez-vous pour « ${motifs[2]} » <b>la semaine suivante</b> (pas la première semaine affichée), <b>après 15 h</b>. Notez la référence : on vous la demandera.`, check: (d, s) => { if (!L.cal[1].some(x => x.date === d.date)) return "Ce jour est dans la première semaine. Utilisez la flèche « Semaine suivante → »."; if (s <= "15:00") return "Le créneau doit être après 15 h."; return true; } }
+        beginner: { motif: motifs[0], text: `Prenez rendez-vous pour « ${motifs[0]} », le <b>premier jour disponible</b>, à l'heure de votre choix.`, check: (d, s) => d.date === firstFree.date || `Ce n'est pas le premier jour disponible. Le premier jour avec des horaires est le ${fmtDay(firstFree.date)} (première semaine) : cliquez dessus, puis sur une heure.` },
+        intermediate: { motif: motifs[1], text: `Prenez rendez-vous pour « ${motifs[1]} », un <b>mardi ou un jeudi</b>, <b>l'après-midi</b> (à partir de 14 h).`, check: (d, s) => { const wd = new Date(d.date).getDay(); if (wd !== 2 && wd !== 4) return "Le jour choisi n'est ni un mardi ni un jeudi, comme le demande la consigne. Cliquez sur un jour marqué « mar. » ou « jeu. »."; if (s < "14:00") return "Ce créneau est le matin, or la consigne demande l'après-midi. Choisissez une heure à partir de 14 h."; return true; } },
+        expert: { motif: motifs[2], text: `Prenez rendez-vous pour « ${motifs[2]} » <b>la semaine suivante</b> (pas la première semaine affichée), <b>après 15 h</b>. Notez la référence : on vous la demandera.`, check: (d, s) => { if (!L.cal[1].some(x => x.date === d.date)) return "Ce jour est dans la première semaine, or la consigne demande la semaine suivante. Cliquez sur « Semaine suivante → », puis choisissez un jour."; if (s <= "15:00") return `L'heure choisie (${s.replace(":", " h ")}) n'est pas après 15 h, comme le demande la consigne. Choisissez 15 h 30 ou plus tard.`; return true; } }
       });
 
       if (step === 0) {
@@ -78,12 +78,12 @@
         ctx.act("confirm", () => {
           const fb = ctx.box.querySelector("#rdvFb");
           L.nameVal = ctx.box.querySelector("#rdvName").value.trim(); L.mailVal = ctx.box.querySelector("#rdvMail").value.trim();
-          if (L.motif !== rule.motif) { fb.innerHTML = `<div class="alert bad">Le motif choisi n'est pas celui de la consigne.</div>`; return; }
+          if (L.motif !== rule.motif) { fb.innerHTML = `<div class="alert bad">Ce n'est pas le bon motif. La consigne parle de « ${esc(rule.motif)} ». Ouvrez la liste « Motif du rendez-vous » et choisissez cette ligne.</div>`; return; }
           const d = week.find(x => x.date === L.day);
           const ok = rule.check(d, L.slot);
           if (ok !== true) { fb.innerHTML = `<div class="alert bad">${ok}</div>`; return; }
-          if (!L.nameVal) { fb.innerHTML = `<div class="alert warn">Indiquez un nom (fictif).</div>`; return; }
-          if (L.mailVal !== "exercice@exemple.fr") { fb.innerHTML = `<div class="alert warn">Utilisez l'adresse fictive <b>exercice@exemple.fr</b>.</div>`; return; }
+          if (!L.nameVal) { fb.innerHTML = `<div class="alert warn">La case Nom est vide : le site en a besoin pour le rendez-vous. Tapez un nom inventé, par exemple Martin.</div>`; return; }
+          if (L.mailVal !== "exercice@exemple.fr") { fb.innerHTML = `<div class="alert warn">La case E-mail ne contient pas l'adresse de l'exercice : ici, on n'utilise pas sa vraie adresse. Tapez <b>exercice@exemple.fr</b>.</div>`; return; }
           L.ref = "RDV-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + String(Math.floor(Math.random() * 90) + 10);
           ctx.autoMessage("Confirmation de rendez-vous", `Votre rendez-vous « ${L.motif} » est confirmé le ${fmtDay(L.day)} à ${L.slot.replace(":", " h ")}. Référence : ${L.ref}. Pensez à apporter les pièces demandées.`);
           ctx.go(2);
@@ -104,7 +104,7 @@
         ctx.act("checkRef", () => {
           const v = ctx.box.querySelector("#refCheck").value.trim().toUpperCase();
           const ok = L.ref ? v === L.ref : /^RDV-[A-Z0-9]{4}-\d{2}$/.test(v);
-          if (!ok) { ctx.box.querySelector("#refFb").innerHTML = `<div class="alert bad">Ce n'est pas la bonne référence. Relisez le message « Confirmation de rendez-vous ».</div>`; return; }
+          if (!ok) { ctx.box.querySelector("#refFb").innerHTML = `<div class="alert bad">Cette référence ne correspond pas à votre rendez-vous. Cliquez sur « Ouvrir ma messagerie », lisez le message « Confirmation de rendez-vous », puis recopiez la référence (RDV-…).</div>`; return; }
           ctx.complete({ key: "appointment", label: "J'ai pris un rendez-vous en ligne", text: "Rendez-vous pris et référence retrouvée : vous êtes prêt(e) pour le guichet !" });
         });
         return;
@@ -152,10 +152,10 @@
             <p><a href="#" class="${ctx.isBeginner() ? "pulse-hint" : ""}" data-act="forgot">Mot de passe oublié ?</a></p>
             <div id="pwFb" aria-live="polite"></div>`)}
           ${ctx.help("Le lien « Mot de passe oublié ? » se trouve juste sous le bouton de connexion.")}`);
-        ctx.act("login", () => { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Identifiant ou mot de passe incorrect. ${ctx.isBeginner() ? "Cherchez le lien « Mot de passe oublié ? »." : ""}</div>`; });
+        ctx.act("login", () => { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Identifiant ou mot de passe incorrect. ${ctx.isBeginner() ? "C'est normal : le mot de passe est oublié. Cliquez sur le lien « Mot de passe oublié ? », juste sous le bouton." : "Le mot de passe est oublié : cherchez sur la page le lien pour en créer un nouveau."}</div>`; });
         ctx.act("forgot", (el, e) => { e.preventDefault(); L.forgot = true; ctx.render(); ctx.box.querySelector("#fpMail")?.focus(); });
         ctx.act("sendLink", () => {
-          if (ctx.box.querySelector("#fpMail").value.trim() !== "exercice@exemple.fr") { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert warn">Utilisez l'adresse de l'exercice : <b>exercice@exemple.fr</b>.</div>`; return; }
+          if (ctx.box.querySelector("#fpMail").value.trim() !== "exercice@exemple.fr") { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert warn">Ce n'est pas l'adresse du compte de l'exercice. Tapez <b>exercice@exemple.fr</b> dans la case, puis cliquez sur « Recevoir le lien ».</div>`; return; }
           ctx.go(1);
         });
         return;
@@ -178,7 +178,7 @@
             <div class="webmail-body"><div class="webmail-list">${mails.map(([id, from, subj, when]) => `<button type="button" class="webmail-item ${L.openMail === id ? "on" : ""} ${ctx.isBeginner() && id === "reset" ? "pulse-hint" : ""}" data-act="mail" data-id="${id}"><b>${esc(from)}</b><span>${esc(subj)}</span><small>${esc(when)}</small></button>`).join("")}</div>
             <div class="webmail-read">${L.openMail ? body[L.openMail] : `<p class="muted">Sélectionnez un message.</p>`}<div id="pwFb" aria-live="polite"></div></div></div></div>`);
         ctx.act("mail", el => { L.openMail = el.dataset.id; ctx.render(); });
-        ctx.act("phish", () => { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Piège ! Cet e-mail vient d'une adresse inconnue et demande votre mot de passe actuel : c'est de l'hameçonnage. Le vrai lien est dans le message « Réinitialisation » que VOUS avez demandé.</div>`; });
+        ctx.act("phish", () => { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Piège ! Cet e-mail vient d'une adresse inconnue et demande votre mot de passe actuel : c'est de l'hameçonnage. Ouvrez plutôt « Réinitialisation de votre mot de passe » : c'est le message que VOUS avez demandé.</div>`; });
         ctx.act("openReset", () => ctx.go(2));
         return;
       }
@@ -208,8 +208,8 @@
         ctx.act("eye", el => { const i = ctx.box.querySelector("#pw1"); i.type = i.type === "password" ? "text" : "password"; el.textContent = i.type === "password" ? "👁 Afficher" : "🙈 Masquer"; });
         ctx.act("save", () => {
           const fb = ctx.box.querySelector("#pwFb");
-          if (!check()) { fb.innerHTML = `<div class="alert warn">Le mot de passe ne respecte pas encore toutes les règles (les règles validées passent en vert).</div>`; return; }
-          if (ctx.box.querySelector("#pw2").value !== ctx.box.querySelector("#pw1").value) { fb.innerHTML = `<div class="alert bad">Les deux mots de passe ne sont pas identiques. Retapez la confirmation.</div>`; return; }
+          if (!check()) { fb.innerHTML = `<div class="alert warn">Le mot de passe ne respecte pas encore toutes les règles. Regardez la liste : complétez celles qui ne sont pas en vert, puis « Enregistrer ».</div>`; return; }
+          if (ctx.box.querySelector("#pw2").value !== ctx.box.querySelector("#pw1").value) { fb.innerHTML = `<div class="alert bad">Les deux mots de passe ne sont pas identiques : la confirmation doit être la copie exacte. Retapez-la (👁 Afficher aide à comparer).</div>`; return; }
           L.pw = ctx.box.querySelector("#pw1").value; // reste en mémoire le temps de la mission, jamais enregistré
           ctx.go(3);
         });
@@ -225,7 +225,7 @@
             <button type="button" class="primary" data-act="login2">Se connecter</button><div id="pwFb" aria-live="polite"></div>`)}`);
         setTimeout(() => ctx.box.querySelector("#lgPw2")?.focus(), 80);
         ctx.act("login2", () => {
-          if (ctx.box.querySelector("#lgPw2").value !== L.pw) { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Mot de passe incorrect. Attention aux majuscules et aux chiffres.</div>`; return; }
+          if (ctx.box.querySelector("#lgPw2").value !== L.pw) { ctx.box.querySelector("#pwFb").innerHTML = `<div class="alert bad">Ce n'est pas le nouveau mot de passe choisi juste avant. Retapez-le, en faisant attention aux majuscules et aux chiffres.</div>`; return; }
           L.pw = null;
           ctx.complete({ key: "password", label: "J'ai réinitialisé un mot de passe", text: "Vous savez utiliser « Mot de passe oublié ? » et choisir un mot de passe solide." });
         });

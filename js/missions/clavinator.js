@@ -99,7 +99,7 @@
         rounds: LECTURE.map((r, k) => ({
           prompt: r.prompt, visual: r.visual, show: r.expected, key: `cv_lec_${k}`,
           label: `Consigne : « ${r.prompt.replace(/<br>/g, " ").replace(/<[^>]+>/g, "")} »`,
-          help: "Pas tout à fait. Relisez la consigne en entier : un piège se cache peut-être dans un mot.",
+          help: "Votre réponse ne suit pas encore toute la consigne. Un « PAS », un « SINON », une couleur, un ordre ou un nombre peut tout changer : relisez-la jusqu'au bout, puis retapez.",
           ok: v => nfc(v) === r.expected
         })),
         finish: { key: "cv_lire", label: "Je lis chaque consigne en entier avant d'agir", intro: "Lire en entier, repérer les pièges (PAS, SINON, couleur, ordre), puis agir : c'est la règle n°1." }
@@ -111,15 +111,15 @@
      SÉANCES 3 ET 5 — « Accents : le circonflexe et les mots accentués »
      ========================================================= */
   const ACCENTS = [
-    { t: "Tapez la lettre <b>â</b>", target: "â", help: "Appuyez sur <kbd>^</kbd> et lâchez (rien ne s'affiche, c'est normal), puis sur <kbd>a</kbd>." },
-    { t: "Tapez la lettre <b>ê</b>", target: "ê", help: "Appuyez sur <kbd>^</kbd>, puis sur <kbd>e</kbd>." },
-    { t: "Tapez la lettre <b>î</b>", target: "î", help: "Appuyez sur <kbd>^</kbd>, puis sur <kbd>i</kbd>." },
-    { t: "Tapez la lettre <b>ô</b>", target: "ô", help: "Appuyez sur <kbd>^</kbd>, puis sur <kbd>o</kbd>." },
-    { t: "Tapez la lettre <b>û</b>", target: "û", help: "Appuyez sur <kbd>^</kbd>, puis sur <kbd>u</kbd>." },
-    { t: "Tapez le mot <b>chèvre</b>", target: "chèvre", help: "« è » = la touche <kbd>7</kbd>, sans Maj." },
-    { t: "Tapez le mot <b>rêve</b>", target: "rêve", help: "« ê » = <kbd>^</kbd> puis <kbd>e</kbd>." },
-    { t: "Tapez le mot <b>hôpital</b>", target: "hôpital", help: "« ô » = <kbd>^</kbd> puis <kbd>o</kbd>." },
-    { t: "Tapez le mot <b>mûr</b>", target: "mûr", help: "« û » = <kbd>^</kbd> puis <kbd>u</kbd>." }
+    { t: "Tapez la lettre <b>â</b>", target: "â", help: "Ce n'est pas encore « â » : le chapeau se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez (rien ne s'affiche, c'est normal), puis sur <kbd>a</kbd>." },
+    { t: "Tapez la lettre <b>ê</b>", target: "ê", help: "Ce n'est pas encore « ê » : le chapeau se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>e</kbd>." },
+    { t: "Tapez la lettre <b>î</b>", target: "î", help: "Ce n'est pas encore « î » : le chapeau se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>i</kbd>." },
+    { t: "Tapez la lettre <b>ô</b>", target: "ô", help: "Ce n'est pas encore « ô » : le chapeau se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>o</kbd>." },
+    { t: "Tapez la lettre <b>û</b>", target: "û", help: "Ce n'est pas encore « û » : le chapeau se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>u</kbd>." },
+    { t: "Tapez le mot <b>chèvre</b>", target: "chèvre", help: "Ce n'est pas encore « chèvre » : le « è » a sa propre touche. Appuyez sur <kbd>7</kbd>, sans Maj, à la place du e." },
+    { t: "Tapez le mot <b>rêve</b>", target: "rêve", help: "Ce n'est pas encore « rêve » : le « ê » se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>e</kbd>." },
+    { t: "Tapez le mot <b>hôpital</b>", target: "hôpital", help: "Ce n'est pas encore « hôpital » : le « ô » se fait en deux temps. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>o</kbd>." },
+    { t: "Tapez le mot <b>mûr</b>", target: "mûr", help: "Ce n'est pas encore « mûr » : sans chapeau, « mur » est un autre mot. Appuyez sur <kbd>^</kbd> et lâchez, puis sur <kbd>u</kbd>." }
   ];
 
   R("cv_accents", {
@@ -145,11 +145,11 @@
      dans l'exercice d'origine. On corrige, on ne retape pas tout.
      ========================================================= */
   const CORR = [
-    { initial: "loupz", target: "loup", at: "end", help: "Le curseur est à la fin. Appuyez sur ⌫ Effacer (Backspace) pour effacer la dernière lettre." },
-    { initial: "xarbre", target: "arbre", at: "start", help: "Le curseur est au début. Appuyez sur Suppr pour effacer la lettre à droite du curseur." },
-    { initial: "chevalxx", target: "cheval", at: "end", help: "Le curseur est à la fin. Appuyez deux fois sur ⌫ Effacer (Backspace)." },
-    { initial: "maixson", target: "maison", at: "end", help: "Placez le curseur juste après le x (flèches ← → ou un clic), puis appuyez sur ⌫ Effacer." },
-    { initial: "ztortue", target: "tortue", at: "end", help: "Cliquez entre le z et le t pour placer le curseur, puis appuyez sur ⌫ Effacer (Backspace) pour effacer le z." }
+    { initial: "loupz", target: "loup", at: "end", help: "Le mot n'est pas encore « loup » : le z en trop est la dernière lettre. Placez le curseur à la fin, puis appuyez une fois sur ⌫ Effacer (Backspace), qui efface à gauche." },
+    { initial: "xarbre", target: "arbre", at: "start", help: "Le mot n'est pas encore « arbre » : le x en trop est la première lettre. Placez le curseur au tout début, puis appuyez sur Suppr, qui efface à droite." },
+    { initial: "chevalxx", target: "cheval", at: "end", help: "Le mot n'est pas encore « cheval » : les deux x en trop sont à la fin. Placez le curseur à la fin, puis appuyez deux fois sur ⌫ Effacer (Backspace)." },
+    { initial: "maixson", target: "maison", at: "end", help: "Le mot n'est pas encore « maison » : le x en trop est au milieu. Placez le curseur juste après le x (flèches ← → ou un clic), puis appuyez sur ⌫ Effacer." },
+    { initial: "ztortue", target: "tortue", at: "end", help: "Le mot n'est pas encore « tortue » : le z en trop est au début, loin du curseur. Cliquez entre le z et le t, puis appuyez sur ⌫ Effacer (Backspace)." }
   ];
 
   R("cv_corrections", {
@@ -179,12 +179,12 @@
      SÉANCE 5 — « La dictée »
      ========================================================= */
   const DICTEE = [
-    { t: "Il fait beau", help: "Commencez par une majuscule. Trois mots séparés par des espaces." },
-    { t: "Le chat noir dort", help: "Quatre mots. Une majuscule au début seulement." },
-    { t: "Très bientôt", help: "« è » = la touche 7, sans Maj. « ô » = <kbd>^</kbd> puis <kbd>o</kbd>." },
-    { t: "La fenêtre est ouverte", help: "« ê » = <kbd>^</kbd> puis <kbd>e</kbd>. Quatre mots." },
-    { t: "L'école est finie", help: "L'apostrophe est sur la touche <kbd>4</kbd>. « é » = la touche 2, sans Maj." },
-    { t: "Nous sommes prêts", help: "« ê » = <kbd>^</kbd> puis <kbd>e</kbd>. Trois mots." }
+    { t: "Il fait beau", help: "Votre phrase diffère du modèle « Il fait beau ». Vérifiez la majuscule au début et un espace entre les trois mots, sans point à la fin." },
+    { t: "Le chat noir dort", help: "Votre phrase diffère du modèle « Le chat noir dort ». Il faut quatre mots, et une majuscule seulement au début : relisez lettre par lettre." },
+    { t: "Très bientôt", help: "Votre phrase diffère du modèle « Très bientôt ». Vérifiez les accents : « è » = la touche 7, sans Maj ; « ô » = <kbd>^</kbd> puis <kbd>o</kbd>." },
+    { t: "La fenêtre est ouverte", help: "Votre phrase diffère du modèle « La fenêtre est ouverte ». Vérifiez les quatre mots et le « ê » : <kbd>^</kbd> puis <kbd>e</kbd>." },
+    { t: "L'école est finie", help: "Votre phrase diffère du modèle « L'école est finie ». Vérifiez l'apostrophe (touche <kbd>4</kbd>) et le « é » (touche 2, sans Maj)." },
+    { t: "Nous sommes prêts", help: "Votre phrase diffère du modèle « Nous sommes prêts ». Vérifiez les trois mots et le « ê » : <kbd>^</kbd> puis <kbd>e</kbd>." }
   ];
 
   R("cv_dictees", {

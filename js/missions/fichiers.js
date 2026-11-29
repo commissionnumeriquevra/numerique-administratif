@@ -127,16 +127,16 @@
           if (k === "images" && d.folder?.tag === "images") done("images", "Ouvrir un grand dossier");
           else if (k === "sante" && d.folder?.tag === "sante") done("sante", "Ouvrir un dossier dans un autre dossier");
           else if (k === "back" && d.via === "back") done("back", "Revenir en arrière avec la flèche ←");
-          else if (k === "back" && d.via !== "back") T.note(`<div class="alert">Presque : cette fois, utilisez la <b>flèche ←</b> en haut à gauche. C'est le bouton « retour ».</div>`);
+          else if (k === "back" && d.via !== "back") T.note(`<div class="alert">Presque : vous avez changé de dossier, mais sans la flèche. La tâche demande le bouton « retour » : cliquez sur la <b>flèche ←</b>, en haut à gauche.</div>`);
           else if (k === "crumb" && d.via === "crumb" && d.folder?.tag === "pc") done("crumb", "Remonter avec la barre du chemin");
-          else if (k === "crumb" && d.folder?.tag === "pc") T.note(`<div class="alert">Vous êtes bien remonté(e) ! Essayez aussi en cliquant sur <b>Ce PC</b> dans le chemin, en haut.</div>`);
+          else if (k === "crumb" && d.folder?.tag === "pc") T.note(`<div class="alert">Vous êtes bien remonté(e), mais pas par le chemin. La tâche demande la barre du chemin : cliquez sur <b>Ce PC</b>, tout en haut.</div>`);
           hint();
         }
         if (type === "open") {
           const t = d.file.tag;
           if (k === "photo" && t === "photo") done("photo", "Ouvrir un fichier avec un double-clic");
           else if (k === "ord" && t === "ord") done("ord", "Trouver un document rangé dans un dossier");
-          else if (k === "photo" || k === "ord") x.flash("Ce n'est pas le fichier demandé, mais vous l'avez bien ouvert ! Fermez-le avec ✕ et cherchez encore.", "info");
+          else if (k === "photo" || k === "ord") x.flash(`Bien ouvert ! Mais ce n'est pas ${k === "photo" ? "la photo <b>anniversaire_lucas</b>" : "l'<b>ordonnance</b> du Dr Martin"}. Fermez-le avec ✕ Fermer, puis cherchez ${k === "photo" ? "dans <b>Images</b>" : "dans <b>Documents › Santé</b>"}.`, "info");
         }
       } });
       hint();
@@ -186,26 +186,26 @@
       mountX(ctx, f.host, { fs, start: "telechargements", features: { newFolder: false, cut: false, rename: false, drag: false }, onEvent: (type, d, x) => {
         const k = T.next?.k;
         if (type === "showExt" && d.on && T.done("ext")) { G.ok("ext", "Afficher les extensions des fichiers"); x.flash("👀 Les extensions apparaissent à la fin des noms : <b>.pdf</b>, <b>.jpg</b>, <b>.exe</b>…", "good"); hint(); }
-        if (type === "showExt" && !d.on && T.is("ext")) x.flash("Vous avez caché les extensions. Pour la suite, mieux vaut les afficher : 👁️ Afficher › Extensions.", "warn", 6000);
+        if (type === "showExt" && !d.on && T.is("ext")) x.flash("Les extensions sont de nouveau cachées. Or la suite demande de lire la fin des noms. Rouvrez 👁️ Afficher › Extensions de noms de fichiers.", "warn", 6000);
         if (type === "select" && want[k] && d.file) {
           const ext = F().extOf(d.file.name), tag = d.file.tag;
           if (ext === want[k] && tag !== "trap") { if (T.done(k)) { G.ok(k, `Reconnaître un fichier .${want[k]}`); x.flash(`✅ ${WHY[want[k]]}`, "good"); } }
-          else if (!wrong[k]) { wrong[k] = true; G.ko(k, `Reconnaître un fichier .${want[k]}`, WHY[tag === "trap" ? "trap" : ext] || ""); x.flash(`Pas celui-là : ${WHY[tag === "trap" ? "trap" : ext] || "regardez la fin de son nom."}`, "warn", 6000); }
-          else x.flash(`Regardez la fin du nom, ou la colonne <b>Type</b>.`, "info");
+          else if (!wrong[k]) { wrong[k] = true; G.ko(k, `Reconnaître un fichier .${want[k]}`, `Le fichier choisi n'était pas un « .${want[k]} ». ${WHY[tag === "trap" ? "trap" : ext] || ""} Regardez toujours la fin du nom.`); x.flash(`Pas celui-là : ${WHY[tag === "trap" ? "trap" : ext] || "regardez la fin de son nom."} Cherchez le nom qui finit par « .${want[k]} ».`, "warn", 6000); }
+          else x.flash(`Ce n'est toujours pas un « .${want[k]} ». Regardez la fin du nom, ou la colonne <b>Type</b>, puis cliquez sur le bon.`, "info");
         }
         if (type === "exe") {
           if (d.file.tag === "trap") L.openedTrap = true;
           T.note(`<div class="alert">🛑 Windows demande la permission de lancer un <b>programme</b>. Un fichier « facture » qui est un programme, c'est un piège : on clique sur <b>Non</b>.</div>`);
         }
         if (type === "exeRun") {
-          G.ko("noexe", "Ne jamais lancer un programme inconnu", "Une facture n'est jamais un programme (.exe). Dans le doute, on clique sur « Non ».");
-          T.note(`<div class="alert bad">😬 Dans la vraie vie, ce programme aurait pu installer un virus. Ici, rien ne se passe : c'est un exercice. Retenez : un programme inconnu, on dit <b>Non</b>.</div>`);
+          G.ko("noexe", "Ne jamais lancer un programme inconnu", "Vous avez répondu « Oui » à un programme inconnu. Une facture n'est jamais un .exe : dans le doute, cliquez sur « Non ».");
+          T.note(`<div class="alert bad">😬 Vous avez lancé un programme inconnu : en vrai, il aurait pu installer un virus. Ici, rien ne se passe, c'est un exercice. La prochaine fois, cliquez sur <b>Non</b>, puis supprimez le fichier.</div>`);
         }
         if (type === "exeRefused") { G.ok("noexe", "Ne jamais lancer un programme inconnu"); T.note(`<div class="alert good">👍 Bon réflexe : <b>Non</b>. Maintenant, supprimez ce faux fichier.</div>`); }
         if (type === "delete") {
           if (d.file.tag === "trap") { if (!G.has("noexe")) G.ok("noexe", "Ne jamais lancer un programme inconnu"); if (T.done("trap")) G.ok("trap", "Repérer un programme déguisé en facture"); x.flash("🗑️ Bien joué : le faux fichier « facture_colis.pdf.exe » est à la Corbeille.", "good", 6000); }
-          else if (d.file.tag === "exe") x.flash("Ce programme est d'origine inconnue : le supprimer est prudent. Mais le fichier piégé, c'est « facture_colis ».", "info", 6000);
-          else { x.flash(`Vous avez supprimé « ${esc(d.file.name)} », qui n'était pas dangereux. On le remet !`, "warn", 5000); x.restore(d.file); }
+          else if (d.file.tag === "exe") x.flash("Ce programme est d'origine inconnue : le supprimer est prudent. Mais le fichier piégé, c'est « facture_colis » : sélectionnez-le, puis 🗑️ Supprimer.", "info", 6000);
+          else { x.flash(`« ${esc(d.file.name)} » n'était pas dangereux : on le remet. Supprimez seulement le faux fichier « facture_colis », qui finit par .exe.`, "warn", 5000); x.restore(d.file); }
         }
         if (k === "trap" && type === "select" && d.file?.tag === "trap" && !x.state.showExt) x.flash("Regardez la colonne <b>Type</b> : « Application ». Et affichez les extensions pour voir son vrai nom.", "info", 6000);
         endIfDone();
@@ -258,10 +258,10 @@
       };
       mountX(ctx, f.host, { fs, start: "telechargements", showExt, features: { newFolder: false, cut: false, del: false, drag: false, trash: false }, onEvent: (type, d, x) => {
         if (type === "open") { const g = goals[d.file.tag]; if (g) T.note(`<div class="alert">👀 C'est ${g.label}. Fermez l'aperçu, puis renommez-le. Exemple : <code>${showExt ? g.model : F().baseOf(g.model)}</code></div>`); }
-        if (type === "renameRefused" && d.reason === "chars") G.ko("chars", "Éviter les caractères interdits", "Windows refuse \\ / : * ? \" < > | dans un nom. Pour la date, on écrit 2026-10 plutôt que 10/2026.");
+        if (type === "renameRefused" && d.reason === "chars") G.ko("chars", "Éviter les caractères interdits", "Le nom tapé contenait un caractère interdit (\\ / : * ? \" < > |). Windows les refuse : pour la date, écrivez 2026-10 plutôt que 10/2026.");
         if (type === "renameRefused" && d.reason === "ext-warning") T.note(`<div class="alert">⚠️ Windows vous prévient : vous alliez changer ou effacer la fin <b>.pdf</b>. Répondez <b>Non</b>, puis recommencez en gardant « .pdf ».</div>`);
         if (type === "extChanged") {
-          G.ko("ext", "Garder l'extension en renommant", "En effaçant « .pdf », le fichier ne s'ouvre plus. Il faut la remettre.");
+          G.ko("ext", "Garder l'extension en renommant", "La fin « .pdf » a été changée ou effacée : sans elle, le fichier ne s'ouvre plus. Quand Windows prévient, répondez « Non ».");
           T.note(`<div class="alert bad">😬 Le fichier n'a plus son extension .pdf : l'ordinateur ne sait plus l'ouvrir. Renommez-le encore en remettant <b>.pdf</b> à la fin.</div>`);
         }
         if (type === "rename") {
@@ -274,8 +274,8 @@
             if (T.done(tag)) { if (tries[tag] === 1) G.ok("n_" + tag, `Nommer clairement ${g.label}`); x.flash(`✅ « ${esc(d.to)} » : on sait tout de suite ce que c'est !`, "good"); }
             if (!/\d{4}/.test(d.to) && !L.dateTip) { L.dateTip = true; x.flash("👍 Bon nom ! Astuce : ajoutez aussi la date (ex. 2026-10), pour les documents qui reviennent chaque mois.", "info", 7000); }
           } else {
-            if (tries[tag] === 1) G.ko("n_" + tag, `Nommer clairement ${g.label}`, `Il fallait dire ce que c'est, par exemple : ${g.model}`);
-            T.note(`<div class="alert">Ce nom ne dit pas assez ce que c'est. Exemple : <code>${showExt ? g.model : F().baseOf(g.model)}</code>. Renommez-le encore.</div>`);
+            if (tries[tag] === 1) G.ko("n_" + tag, `Nommer clairement ${g.label}`, `Le premier nom ne disait pas ce qu'est le document. Un bon nom dit quoi, de qui et la date, par exemple : ${g.model}`);
+            T.note(`<div class="alert">« ${esc(d.to)} » ne dit pas assez ce que c'est : c'est ${g.label}. Renommez-le encore, par exemple : <code>${showExt ? g.model : F().baseOf(g.model)}</code>.</div>`);
           }
         }
         end();
@@ -333,13 +333,13 @@
       };
       mountX(ctx, f.host, { fs, start: "documents", showExt: !ctx.isBeginner(), onEvent: (type, d, x) => {
         if (type === "newFolder") T.note(`<div class="alert">📁 Un nouveau dossier est apparu : tapez tout de suite son nom, puis <b>Entrée</b>.</div>`);
-        if (type === "rename" && d.file.kind === "folder" && /^nouveau dossier/i.test(d.from) && !want.some(([, n]) => norm(n) === norm(d.to))) T.note(`<div class="alert">Le dossier s'appelle « ${esc(d.to)} ». Ce n'est pas un nom demandé : vous pouvez le renommer (✏️ Renommer).</div>`);
+        if (type === "rename" && d.file.kind === "folder" && /^nouveau dossier/i.test(d.from) && !want.some(([, n]) => norm(n) === norm(d.to))) T.note(`<div class="alert">Le dossier s'appelle « ${esc(d.to)} ». La tâche demande ${want.map(([, n]) => `<b>${n}</b>`).join(" ou ")} : cliquez une fois dessus, puis ✏️ Renommer.</div>`);
         if (type === "move" && d.file.kind === "file") {
           const t = d.file.tag, destTag = want.find(([, n]) => norm(n) === norm(d.to.name))?.[0];
-          if (destTag && destTag !== t && !wrongMove[t]) { wrongMove[t] = true; G.ko("mv_" + t, `Ranger les documents dans le bon dossier`, `« ${d.file.name} » n'allait pas dans « ${d.to.name} ».`); x.flash(`Oups : « ${esc(d.file.name)} » ne va pas dans <b>${esc(d.to.name)}</b>. Pas grave : déplacez-le encore.`, "warn", 6000); }
+          if (destTag && destTag !== t && !wrongMove[t]) { wrongMove[t] = true; G.ko("mv_" + t, `Ranger les documents dans le bon dossier`, `« ${d.file.name} » a été mis dans « ${d.to.name} ». Sa place était dans « ${want.find(w => w[0] === t)?.[1] || ""} », le dossier de son thème.`); x.flash(`Oups : « ${esc(d.file.name)} » ne va pas dans <b>${esc(d.to.name)}</b>. Sa place est dans <b>${esc(want.find(w => w[0] === t)?.[1] || "")}</b> : déplacez-le encore.`, "warn", 6000); }
           else if (destTag === t) x.flash(`✅ Rangé dans <b>${esc(d.to.name)}</b>.`, "good", 2500);
         }
-        if (type === "delete") { x.flash("Pas besoin de supprimer ici : on range seulement. On le remet !", "warn"); x.restore(d.file); }
+        if (type === "delete") { x.flash("Vous avez supprimé un élément : on le remet. Ici, on range seulement : glissez plutôt le fichier sur son dossier.", "warn"); x.restore(d.file); }
         if (["newFolder", "rename", "move", "restore"].includes(type)) check(x);
       } });
     }
@@ -388,7 +388,7 @@
       x = mountX(ctx, f.host, { fs, start: "telechargements", features: { newFolder: false, cut: false, rename: false, drag: false }, onEvent: (type, d) => {
         if (type === "delete") {
           const t = d.file.tag;
-          if (t === "orig") { G.ko("orig", "Garder l'original", "On supprime les copies (1) et (2), pas le fichier d'origine."); x.flash("Oups : c'est l'<b>original</b> ! Pas de panique : allez dans la <b>Corbeille</b> et restaurez-le.", "warn", 7000); }
+          if (t === "orig") { G.ko("orig", "Garder l'original", "L'original « attestation_caf » a été supprimé. Seules les copies (1) et (2) étaient en trop : on garde le fichier sans numéro."); x.flash("Oups : c'est l'<b>original</b>, celui sans numéro ! Pas de panique : ouvrez la <b>Corbeille</b>, cliquez dessus, puis ↩️ Restaurer.", "warn", 7000); }
           else if (t === "dup") {
             const left = []; F().walk(x.root, z => { if (z.tag === "dup") left.push(z); });
             if (!left.length && T.done("dups")) {
@@ -396,7 +396,7 @@
               x.root.trash.push({ node: wedding, from: x.byTag("images") }); x.render(); // l'erreur de Josiane, d'hier
               x.flash("🧹 Les copies sont parties. Mais… regardez la <b>Corbeille</b> : il y a la photo de Josiane !", "good", 6000);
             }
-          } else if (t !== "wedding") { x.flash(`On ne supprime que les copies. On remet « ${esc(d.file.name)} ».`, "info"); x.restore(d.file); }
+          } else if (t !== "wedding") { x.flash(`« ${esc(d.file.name)} » n'est pas une copie en trop : on le remet. Supprimez seulement les fichiers qui finissent par (1) et (2).`, "info"); x.restore(d.file); }
         }
         if (type === "restore") {
           if (d.file.tag === "orig") { if (!G.has("orig")) G.ok("orig", "Garder l'original"); x.flash("↩️ L'original est revenu dans les Téléchargements. Ouf !", "good"); }
@@ -404,9 +404,9 @@
           if (d.file.tag === "wedding" && T.done("restore")) G.ok("restore", "Restaurer un fichier depuis la Corbeille");
         }
         if (type === "emptyTrash" && (d.file === wedding || (d.count && !x.inTrash(wedding) && !T.is("restore") && T.is("dups")))) {
-          G.ko("keep", "Ne pas vider la Corbeille sans regarder", "Vider la Corbeille supprime pour de bon : on regarde d'abord ce qu'il y a dedans.");
+          G.ko("keep", "Ne pas vider la Corbeille sans regarder", "La photo du mariage a été effacée de la Corbeille. Cela supprime pour de bon : regardez toujours ce qu'il y a dedans avant de vider.");
           x.root.trash.push({ node: wedding, from: x.byTag("images") }); x.render();
-          x.flash("😬 Dans la vraie vie, la photo serait perdue pour toujours ! Ici, on vous la redonne : restaurez-la.", "bad", 8000);
+          x.flash("😬 Dans la vraie vie, la photo serait perdue pour toujours ! Ici, on vous la redonne : cliquez sur la photo, puis ↩️ Restaurer.", "bad", 8000);
         }
         if (type === "open" && d.file.tag === "wedding" && T.is("restore") && T.done("check")) G.ok("check", "Vérifier qu'un fichier est bien revenu");
         if (type === "navigate" || type === "delete" || type === "restore") hint();
@@ -444,10 +444,10 @@
           }
           if (type === "open") {
             if (d.file.tag === "goal") {
-              if (!T.is("sort")) { T.done("sort"); G.ko("sort", "Trier par date pour voir le plus récent", "Trier par date (décroissant) met le dernier téléchargement en haut : bien plus rapide !"); }
+              if (!T.is("sort")) { T.done("sort"); G.ko("sort", "Trier par date pour voir le plus récent", "L'attestation a été trouvée sans trier. ⇅ Trier › Date de modification › Décroissant met le dernier téléchargement en haut : c'est bien plus rapide."); }
               if (!T.is("dl")) T.done("dl");
-              if (T.done("goal")) { (wrongOpen ? G.ko : G.ok)("goal", "Trouver le dernier fichier téléchargé", "Après le tri par date, c'est le premier de la liste."); T.note(`<div class="alert good">✅ C'est bien l'attestation de paiement ! On passe à la suite…</div>`); later(ctx, () => ctx.go(1), 2200); }
-            } else { wrongOpen++; x.flash(`Ce n'est pas l'attestation. ${T.is("sort") ? "Le plus récent est <b>en haut</b> de la liste." : "Astuce : triez par date !"}`, "warn", 5000); }
+              if (T.done("goal")) { (wrongOpen ? G.ko : G.ok)("goal", "Trouver le dernier fichier téléchargé", "D'autres fichiers ont été ouverts avant le bon. Après le tri par date, le dernier téléchargement est le premier de la liste : ouvrez celui-là."); T.note(`<div class="alert good">✅ C'est bien l'attestation de paiement ! On passe à la suite…</div>`); later(ctx, () => ctx.go(1), 2200); }
+            } else { wrongOpen++; x.flash(`Ce n'est pas l'attestation : ce fichier est plus ancien. ${T.is("sort") ? "Fermez-le, puis ouvrez le <b>premier</b> de la liste : c'est le plus récent." : "Fermez-le, puis triez par date (⇅ Trier) : le plus récent passera en haut."}`, "warn", 5000); }
           }
         } });
         if (ctx.isBeginner()) x.hint(x.byTag("telechargements").id);
@@ -475,9 +475,9 @@
             if (goal && T.done("search")) { G.ok("search", "Utiliser la recherche"); x.flash(`🔍 ${d.results.length} résultat(s). Sous chaque nom, on voit <b>où</b> il est rangé.`, "good", 6000); }
             else if (!goal) x.flash("Aucun permis de conduire ici… La recherche ne regarde que <b>dans le dossier où vous êtes</b>. Remontez dans <b>Ce PC</b> et recommencez.", "warn", 7000);
           }
-          if (type === "open" && d.file.tag === "decoy") x.flash("C'est un permis de <b>pêche</b> 🎣 ! Cherchez le permis de conduire.", "info");
+          if (type === "open" && d.file.tag === "decoy") x.flash("C'est un permis de <b>pêche</b> 🎣, pas le permis de conduire. Fermez-le, puis ouvrez <b>permis_conduire_scan</b> dans les résultats.", "info");
           if (type === "open" && d.file.tag === "goal" && !T.is("goal")) {
-            if (!T.is("search")) { T.done("search"); G.ko("search", "Utiliser la recherche", "La loupe 🔍 trouve un fichier en quelques secondes, même rangé très loin."); }
+            if (!T.is("search")) { T.done("search"); G.ko("search", "Utiliser la recherche", "Le permis a été trouvé sans la recherche. Depuis Ce PC, tapez « permis » dans la case 🔍 Rechercher : il apparaît en quelques secondes."); }
             T.done("goal"); G.ok("goal", "Retrouver un vieux fichier");
             T.note(`<div class="alert good">✅ Trouvé !</div>`);
             quiz(T.slot(), { G, key: "q6where", questions: [
@@ -522,9 +522,9 @@
       });
       const req = [
         { k: "dom", title: "Justificatif de domicile", rule: "de <b>moins de 3 mois</b> (facture d'électricité, de gaz, quittance de loyer…)", accept: ["pdf", "jpg", "jpeg", "png"], max: 5120,
-          check: n => n.tag === "ok" ? null : n.tag === "old" ? `Cette facture date de ${moisLabel(old)} : elle a <b>plus de 3 mois</b>. Prenez la plus récente.` : n.tag === "big" ? null : n.tag === "wrong" ? "Un contrat d'assurance n'est pas un justificatif de domicile. Il faut une <b>facture</b> récente." : "Ce document ne prouve pas votre adresse. Cherchez une <b>facture</b> récente, dans Documents › Maison." },
+          check: n => n.tag === "ok" ? null : n.tag === "old" ? `Cette facture date de ${moisLabel(old)} : elle a <b>plus de 3 mois</b>. Choisissez la plus récente : <b>facture_edf_${ym(prev)}</b>, dans Documents › Maison.` : n.tag === "big" ? null : n.tag === "wrong" ? "Un contrat d'assurance n'est pas un justificatif de domicile. Il faut une <b>facture</b> récente : choisissez la facture d'électricité la plus récente, dans Documents › Maison." : "Ce document ne prouve pas votre adresse. Cherchez une <b>facture</b> récente, dans Documents › Maison." },
         { k: "id", title: "Pièce d'identité (recto)", rule: "le <b>recto</b> (le côté avec la photo) de votre carte d'identité", accept: ["pdf", "jpg", "jpeg", "png"], max: 5120,
-          check: n => n.tag === "id" ? null : n.tag === "idv" ? "C'est le <b>verso</b> (le dos). On demande le <b>recto</b> : le côté avec la photo." : n.tag === "vitale" ? "La carte Vitale n'est pas une pièce d'identité." : "Ce n'est pas une pièce d'identité. Regardez dans Documents › Papiers." }
+          check: n => n.tag === "id" ? null : n.tag === "idv" ? "C'est le <b>verso</b> (le dos). On demande le <b>recto</b>, le côté avec la photo : choisissez <b>carte_identite_recto</b>." : n.tag === "vitale" ? "La carte Vitale sert pour la santé : ce n'est pas une pièce d'identité. Choisissez <b>carte_identite_recto</b>, dans Documents › Papiers." : "Ce n'est pas une pièce d'identité. Choisissez <b>carte_identite_recto</b>, dans Documents › Papiers." }
       ];
       const r = req[step]; if (!r) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 7, title: step === 0 ? "Envoyer un justificatif de domicile" : "Envoyer sa pièce d'identité", step, noClient: true,
@@ -618,18 +618,18 @@
         $f("[data-send]").addEventListener("click", async () => {
           const val = n => f.panel.querySelector(`[name="${n}"]:checked`)?.value || "";
           const open = val("open"), count = val("count"), type = val("type"), note = $f('[data-f="note"]').value.trim();
-          if (!open || !count || !type) { $f(".mk-fb").innerHTML = `<div class="alert bad">Répondez aux 3 questions 🙂</div>`; return; }
+          if (!open || !count || !type) { $f(".mk-fb").innerHTML = `<div class="alert bad">Il manque une réponse 🙂 Les 3 premières questions sont nécessaires pour l'envoi : cochez une case dans chacune.</div>`; return; }
           const c = k => $f(`[data-c="${k}"]`).checked;
           $f("[data-send]").disabled = true;
-          (open !== "Je n'ai pas réussi" ? G.ok : G.ko)("open", "Ouvrir l'Explorateur", "Touches ⊞ Windows + E, ou l'icône dossier jaune. On réessaie ensemble !");
-          (c("sort") ? G.ok : G.ko)("sort", "Trier par date", "Cliquez sur le titre de la colonne « Modifié le ».");
-          (c("ext") ? G.ok : G.ko)("ext", "Afficher les extensions", "Menu Afficher › Afficher › Extensions de noms de fichiers.");
-          (c("folder") ? G.ok : G.ko)("folder", "Créer un dossier", "＋ Nouveau › Dossier, puis taper le nom et Entrée.");
-          (c("nothing") ? G.ok : G.ko)("nothing", "Ne rien supprimer pendant une observation", "Pendant cette mission, on regarde seulement.");
+          (open !== "Je n'ai pas réussi" ? G.ok : G.ko)("open", "Ouvrir l'Explorateur", "L'Explorateur ne s'est pas ouvert cette fois. Appuyez ensemble sur ⊞ Windows + E, ou cliquez sur l'icône dossier jaune en bas de l'écran.");
+          (c("sort") ? G.ok : G.ko)("sort", "Trier par date", "Le tri par date n'a pas été fait. Dans Téléchargements, cliquez sur le titre de la colonne « Modifié le ».");
+          (c("ext") ? G.ok : G.ko)("ext", "Afficher les extensions", "Les extensions ne sont pas encore affichées. Menu Afficher › Afficher › Extensions de noms de fichiers.");
+          (c("folder") ? G.ok : G.ko)("folder", "Créer un dossier", "Le dossier « Atelier numérique » n'a pas été créé. Dans Documents : ＋ Nouveau › Dossier, tapez le nom, puis Entrée.");
+          (c("nothing") ? G.ok : G.ko)("nothing", "Ne rien supprimer pendant une observation", "La case « ne rien supprimer » n'est pas cochée. Pendant cette mission, on regarde seulement ; un fichier supprimé se récupère dans la Corbeille.");
           if (type === "Un programme (.exe)") $f(".mk-fb").innerHTML = `<div class="alert">⚙️ Un programme dans les Téléchargements : demandez au formateur ce que c'est avant de l'ouvrir.</div>`;
           const text = `🗂️ Mission réelle Fichiers\n⌨️ Ouverture : ${open}\n⬇️ Téléchargements : ${count}\n🆕 Plus récent : ${type}\n${c("sort") ? "✅" : "⬜"} tri par date · ${c("ext") ? "✅" : "⬜"} extensions · ${c("folder") ? "✅" : "⬜"} dossier créé · ${c("nothing") ? "✅" : "⬜"} rien supprimé${note ? `\n💬 ${note}` : ""}`;
           try { await ctx.api.sendToTeacher?.("🗂️ Mission réelle : fichiers", text.slice(0, 1900)); }
-          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir (${esc(e.message)}). Vos réponses sont gardées : cliquez à nouveau sur 📤 Envoyer au formateur.</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "fic_real", label: "J'ai utilisé le vrai Explorateur de fichiers", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Ouverture : <b>${esc(open)}</b> · Téléchargements : <b>${esc(count)}</b> · Fichier le plus récent : <b>${esc(type)}</b>` });
         });
         return;

@@ -141,7 +141,7 @@
       later(() => {
         S.checking = false;
         if (n.secure && key !== n.key) {
-          S.err = "La clé de sécurité réseau n'est pas correcte. Veuillez réessayer.";
+          S.err = "La clé de sécurité réseau n'est pas correcte. Vérifiez chaque caractère, majuscules comprises (l'œil 👁 affiche la clé), puis réessayez.";
           render(); emit("wrongKey", { net: n, key, caseOnly: key.toLowerCase() === n.key.toLowerCase(), spaces: key.trim() !== key || key.replace(/\s/g, "") === n.key.replace(/\s/g, "") });
           return;
         }
@@ -150,7 +150,7 @@
         if (n.captive && !S.portalOk[n.id]) later(() => msg("🔐 <b>Action requise</b> : ce réseau demande d'ouvrir une page dans le navigateur.", "warn", 6000), 400);
       }, opts.fast ? 150 : 900);
     }
-    function submitKey() { const n = S.nets.find(x => x.id === S.asking); const v = el.querySelector('[data-nk-in="key"]')?.value || ""; if (!v) { S.err = "Tapez la clé de sécurité (le mot de passe du Wi-Fi)."; render(); return; } connect(n, v); }
+    function submitKey() { const n = S.nets.find(x => x.id === S.asking); const v = el.querySelector('[data-nk-in="key"]')?.value || ""; if (!v) { S.err = "La case est vide : sans la clé de sécurité (le mot de passe du Wi-Fi), le réseau refuse la connexion. Tapez-la, puis cliquez sur « Suivant »."; render(); return; } connect(n, v); }
 
     function onClick(e) {
       const b = e.target.closest("[data-nk]"); if (!b || !el.contains(b)) { if (S.panel && !e.target.closest(".nk-flyout")) { S.panel = null; render(); } return; }
@@ -174,7 +174,7 @@
         case "portalOk": {
           const n = cur(); const cgu = el.querySelector('[data-nk="cgu"]')?.checked;
           const errEl = el.querySelector("[data-portal-err]");
-          if (!cgu) { if (errEl) errEl.textContent = "Cochez d'abord « J'accepte les conditions d'utilisation »."; emit("portalNoCgu", {}); return; }
+          if (!cgu) { if (errEl) errEl.textContent = "La case « J'accepte les conditions d'utilisation » n'est pas cochée : ce Wi-Fi l'exige avant de vous connecter. Cochez-la, puis cliquez sur « Se connecter »."; emit("portalNoCgu", {}); return; }
           const fields = {}; el.querySelectorAll("[data-portal-f]").forEach(i => { fields[i.dataset.portalF] = i.value; });
           S.portalOk[n.id] = true; S.captiveOpen = false; render(); emit("portalAccepted", { net: n, fields }); msg("✅ Vous êtes connecté(e) au Wi-Fi : Internet fonctionne.", "good"); return;
         }
@@ -270,11 +270,11 @@
     function go(s) { S.prev = S.screen; S.screen = s; S.err = ""; render(); emit("screen", { screen: s }); }
     function join() {
       const x = S.nets.find(z => z.id === S.ask); const v = el.querySelector('[data-np-in="pw"]')?.value || "";
-      if (!v) { S.err = "Tapez le mot de passe du Wi-Fi."; render(); return; }
+      if (!v) { S.err = "La case est vide : le réseau a besoin de son mot de passe pour vous connecter. Tapez-le, puis cliquez sur « Se connecter »."; render(); return; }
       S.joining = true; render();
       later(() => {
         S.joining = false;
-        if (v !== x.key) { S.err = "Mot de passe incorrect."; render(); emit("wrongKey", { net: x, key: v, caseOnly: v.toLowerCase() === x.key.toLowerCase() }); return; }
+        if (v !== x.key) { S.err = "Mot de passe incorrect. Vérifiez chaque caractère, majuscules comprises : l'œil 👁 montre ce que vous avez tapé."; render(); emit("wrongKey", { net: x, key: v, caseOnly: v.toLowerCase() === x.key.toLowerCase() }); return; }
         S.connected = x.id; S.ask = null; S.screen = "wifi"; render(); emit("connect", { net: x, status: status() });
       }, opts.fast ? 150 : 800);
     }
@@ -292,7 +292,7 @@
         case "hotspot": go("hotspot"); return;
         case "usage": go("usage"); return;
         case "hsToggle":
-          if (!S.hotspot && (!S.data || S.airplane)) { msg("Pour partager la connexion, activez d'abord les <b>données mobiles</b> (et coupez le mode avion).", "warn"); emit("hotspotRefused", {}); return; }
+          if (!S.hotspot && (!S.data || S.airplane)) { msg("Le partage ne peut pas démarrer sans <b>données mobiles</b> : elles sont coupées (ou bloquées par le mode avion). Activez-les dans Réglages (et coupez le mode avion), puis réessayez.", "warn", 6000); emit("hotspotRefused", {}); return; }
           S.hotspot = !S.hotspot; render(); emit("hotspot", { on: S.hotspot, name: S.hsName, key: S.hsKey }); return;
         case "net": { const x = S.nets.find(z => z.id === b.dataset.id); if (x.id === S.connected) { msg(`Connecté à « ${esc(x.name)} ».`, "info", 2500); return; } if (x.secure) { S.ask = x.id; go("pw"); emit("askKey", { net: x }); } else { S.connected = x.id; render(); emit("connect", { net: x, status: status() }); } return; }
         case "eye": { const i = el.querySelector('[data-np-in="pw"]'); if (i) { i.type = i.type === "password" ? "text" : "password"; emit("eye", {}); } return; }

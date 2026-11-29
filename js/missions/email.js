@@ -49,12 +49,12 @@
       el.innerHTML = `${title}<div class="mk-quiz inline"><div class="mk-quiz-head"><span>❓ ${questions.length > 1 ? "Les questions" : "La question"}</span><b class="mk-quiz-count">Question ${i + 1} sur ${questions.length}</b></div>
         <h3 data-speak>${q.q}</h3>
         <div class="choice-stack">${q.choices.map((c, k) => `<button type="button" class="secondary ${answered != null ? (k === q.ok ? "right" : k === answered ? "wrong" : "") : ""}" data-k="${k}" ${answered != null ? "disabled" : ""}>${c}</button>`).join("")}</div>
-        ${answered != null ? `<div class="alert ${answered === q.ok ? "good" : "bad"}">${answered === q.ok ? "✅ Bonne réponse ! " : "❌ Pas tout à fait. "}${q.why}</div>
+        ${answered != null ? `<div class="alert ${answered === q.ok ? "good" : "bad"}">${answered === q.ok ? "✅ Bonne réponse ! " : "❌ Pas tout à fait : la bonne réponse est en vert. "}${q.why}</div>
           <button type="button" class="primary" data-next>${i + 1 < questions.length ? "Question suivante →" : "Continuer →"}</button>` : ""}</div>`;
       el.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
         answered = Number(b.dataset.k);
         const plain = q.label || q.q.replace(/<[^>]+>/g, "");
-        (answered === q.ok ? G.ok : G.ko)(`${key}_${i}`, plain, answered === q.ok ? "" : q.why.replace(/<[^>]+>/g, ""));
+        (answered === q.ok ? G.ok : G.ko)(`${key}_${i}`, plain, answered === q.ok ? "" : `Bonne réponse : « ${q.choices[q.ok].replace(/<[^>]+>/g, "")} ». ${q.why.replace(/<[^>]+>/g, "")}`);
         draw();
       }));
       el.querySelector("[data-next]")?.addEventListener("click", () => { i++; answered = null; if (i < questions.length) draw(); else onDone(); });
@@ -140,9 +140,9 @@
         let quizDone = false;
         const c = mount(f.host, { onEvent: (type, d) => {
           if (type !== "open") return;
-          if (!quizDone) { d.mail.unread = d.wasUnread; c.st.sel = null; c.render(); c.flash("Répondez d'abord à la question au-dessus de la boîte mail 🙂", "info", 3000); return; }
+          if (!quizDone) { d.mail.unread = d.wasUnread; c.st.sel = null; c.render(); c.flash("Le message ne s'ouvre pas encore : il faut d'abord répondre à la question au-dessus de la boîte mail 🙂 Ensuite, vous pourrez l'ouvrir.", "info", 3000); return; }
           if (d.mail.id === "r_media") { G.ok("open_media", "Ouvrir un message en cliquant dessus"); ctx.go(1); }
-          else c.flash(`Ce message vient de <b>${esc(d.mail.from.name)}</b>. Cherchez celui de la <b>Médiathèque de Valbourg</b>.`, "warn", 3500);
+          else c.flash(`Vous avez ouvert le message de <b>${esc(d.mail.from.name)}</b>. La consigne demande celui de la <b>Médiathèque de Valbourg</b> : cherchez ce nom dans la liste et cliquez dessus.`, "warn", 3500);
         } });
         const opts3 = shuffle([...new Set([unread, unread + 2, Math.max(1, unread - 1), unread + 1])].filter(n => n !== unread)).slice(0, 2);
         const choices = shuffle([unread, ...opts3]);
@@ -216,15 +216,15 @@
   };
   function typingHint(target, typed) {
     const t = typed.trim();
-    if (!t) return "Écrivez l'adresse dans la case.";
-    if (/\s/.test(t)) return "Il y a un espace dans votre adresse : une adresse n'en contient jamais.";
-    if (!t.includes("@")) return "Il manque l'arobase @. Sur le clavier : maintenez <kbd>AltGr</kbd> (à droite de la barre d'espace) et appuyez sur <kbd>à 0</kbd>.";
-    if ((t.match(/@/g) || []).length > 1) return "Il y a plusieurs arobases @. Une seule suffit.";
-    if (t.toLowerCase() === target && t !== target) return "Presque ! Les adresses s'écrivent en minuscules : désactivez la touche <kbd>Verr. Maj</kbd>.";
-    if (target.includes("-") && !t.includes("-")) return "Il manque le tiret - : c'est la touche <kbd>6</kbd>, sans Maj.";
-    if (target.includes("_") && !t.includes("_")) return "Il manque le tiret bas _ : c'est la touche <kbd>8</kbd>, sans Maj.";
-    if (!/\.[a-z]{2,}$/i.test(t)) return "Vérifiez la fin de l'adresse : il faut un point puis l'extension. Le point s'obtient avec <kbd>Maj</kbd> + <kbd>; .</kbd>";
-    return "Comparez lettre par lettre avec le modèle : une seule lettre différente et le message n'arrive pas.";
+    if (!t) return "La case est encore vide. Recopiez l'adresse du modèle, puis cliquez sur « Vérifier ».";
+    if (/\s/.test(t)) return "Votre adresse contient un espace, or une adresse n'en a jamais. Effacez-le, puis vérifiez à nouveau.";
+    if (!t.includes("@")) return "Il manque l'arobase @ : sans elle, l'adresse ne fonctionne pas. Maintenez <kbd>AltGr</kbd> (à droite de la barre d'espace) et appuyez sur <kbd>à 0</kbd>.";
+    if ((t.match(/@/g) || []).length > 1) return "Votre adresse contient plusieurs arobases @, or une adresse n'en a qu'une. Effacez celle en trop.";
+    if (t.toLowerCase() === target && t !== target) return "Presque ! Il y a des majuscules, mais le modèle est en minuscules. Désactivez la touche <kbd>Verr. Maj</kbd>, puis retapez ces lettres.";
+    if (target.includes("-") && !t.includes("-")) return "Il manque le tiret - qui est dans le modèle. Tapez-le avec la touche <kbd>6</kbd>, sans Maj.";
+    if (target.includes("_") && !t.includes("_")) return "Il manque le tiret bas _ qui est dans le modèle. Tapez-le avec la touche <kbd>8</kbd>, sans Maj.";
+    if (!/\.[a-z]{2,}$/i.test(t)) return "La fin de l'adresse est incomplète : il faut un point puis l'extension (comme .fr). Le point s'obtient avec <kbd>Maj</kbd> + <kbd>; .</kbd>";
+    return "Au moins une lettre diffère du modèle, et cela suffit pour que le message n'arrive pas. Comparez lettre par lettre avec le modèle.";
   }
   R("mail_address", {
     steps: 3,
@@ -243,7 +243,7 @@
           const good = b.dataset.p === part.id;
           (good ? G.ok : G.ko)("part_" + part.id, part.q.replace(/<[^>]+>/g, ""), good ? "" : part.why);
           (L.done ||= []).push(part.id);
-          f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert ${good ? "good" : "bad"}">${good ? "✅ Exact ! " : "❌ Ce n'est pas cette partie. "}${part.why}</div><button type="button" class="primary" data-next>${L.p + 1 < PARTS.length ? "Suivant →" : "Continuer →"}</button>`;
+          f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert ${good ? "good" : "bad"}">${good ? "✅ Exact ! " : "❌ Ce n'est pas cette partie : la bonne est maintenant en vert. "}${part.why}</div><button type="button" class="primary" data-next>${L.p + 1 < PARTS.length ? "Suivant →" : "Continuer →"}</button>`;
           f.panel.querySelectorAll("[data-p]").forEach(x => { x.disabled = true; if (x.dataset.p === part.id) x.classList.add("found"); });
           f.panel.querySelector("[data-next]").addEventListener("click", () => { L.p++; if (L.p < PARTS.length) ctx.render(); else ctx.go(1); });
         }));
@@ -267,7 +267,7 @@
           f.panel.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
             const i = Number(b.dataset.i), v = b.dataset.v === "1", x = list[i];
             L.v[i] = v;
-            (v === x.ok ? G.ok : G.ko)("addr_" + i, `${x.a} : ${x.ok ? "correcte" : "erreur"}`, v === x.ok ? "" : x.why);
+            (v === x.ok ? G.ok : G.ko)("addr_" + i, `${x.a} : ${x.ok ? "correcte" : "erreur"}`, v === x.ok ? "" : `${x.why} Repère : un seul @, pas d'espace ni d'accent, un point et une extension à la fin.`);
             draw();
           }));
           f.panel.querySelector("[data-next]")?.addEventListener("click", () => ctx.go(2));
@@ -356,11 +356,11 @@
             if (type === "new") c.flash("Vous écrivez un nouveau message. Pour répondre, ouvrez le message de la médiathèque et cliquez sur « ↩️ Répondre » : l'adresse et l'objet se remplissent tout seuls.", "warn", 6000);
             if (type === "send") {
               const body = d.body.split("--- Message de")[0];
-              (d.mode === "reply" ? G.ok : G.ko)("mode", "Utiliser le bouton « Répondre »", "« Répondre » remplit tout seul l'adresse et l'objet : moins de risque d'erreur.");
-              (same(d.to, P.media.email) ? G.ok : G.ko)("to", "Envoyer la réponse à la médiathèque", `La réponse doit partir vers ${P.media.email}.`);
-              (/^RE\s*:/i.test(d.subject) ? G.ok : G.ko)("re", "Garder l'objet « RE : »", "« RE : » au début de l'objet montre que c'est une réponse.");
-              (GREET.test(body) ? G.ok : G.ko)("greet", "Commencer par une formule de politesse", "Commencez par « Bonjour » ou « Madame, Monsieur ».");
-              (CLOSE.test(body) ? G.ok : G.ko)("close", "Terminer par une formule de politesse", "Terminez par « Cordialement », « Bonne journée » ou « Merci ».");
+              (d.mode === "reply" ? G.ok : G.ko)("mode", "Utiliser le bouton « Répondre »", "Vous n'avez pas utilisé « ↩️ Répondre ». Ce bouton remplit tout seul l'adresse et l'objet : ouvrez le message de la médiathèque, puis cliquez dessus.");
+              (same(d.to, P.media.email) ? G.ok : G.ko)("to", "Envoyer la réponse à la médiathèque", `La réponse n'est pas partie vers la médiathèque. Dans « À », il faut ${P.media.email} : avec « ↩️ Répondre », elle s'écrit toute seule.`);
+              (/^RE\s*:/i.test(d.subject) ? G.ok : G.ko)("re", "Garder l'objet « RE : »", "L'objet ne commençait pas par « RE : », qui montre que c'est une réponse. Laissez l'objet tel que « ↩️ Répondre » l'a rempli.");
+              (GREET.test(body) ? G.ok : G.ko)("greet", "Commencer par une formule de politesse", "Votre message ne commençait pas par une formule de politesse, la base d'un message poli. Commencez par « Bonjour » ou « Madame, Monsieur ».");
+              (CLOSE.test(body) ? G.ok : G.ko)("close", "Terminer par une formule de politesse", "Votre message ne se terminait pas par une formule de politesse. Pour finir poliment, ajoutez « Cordialement », « Bonne journée » ou « Merci ».");
               tasks.forEach(t => { t.done = true; });
               upd();
               f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert good">📤 Réponse envoyée ! Vous la retrouvez dans le dossier « Envoyés ».</div><button type="button" class="primary" data-next>Étape suivante : transférer →</button>`;
@@ -390,9 +390,9 @@
             if (type === "open" && d.mail.id === "t_plomb") { tasks[0].done = true; upd(); }
             if (type === "forward" && d.id === "t_plomb") { tasks[0].done = tasks[1].done = true; upd(); }
             if (type === "send") {
-              (d.mode === "forward" ? G.ok : G.ko)("fw", "Utiliser le bouton « Transférer »", "« Transférer » garde le message d'origine et sa pièce jointe.");
-              (hasAddr(d.to, P.claire.email) ? G.ok : G.ko)("fw_to", "Envoyer à la bonne adresse", `L'adresse de Claire est ${P.claire.email}. Une seule lettre fausse et le message se perd.`);
-              (d.attachments.some(a => a.name === "facture_plomberie.pdf") ? G.ok : G.ko)("fw_att", "Garder la facture en pièce jointe", "La facture était dans le message : il ne fallait pas la retirer.");
+              (d.mode === "forward" ? G.ok : G.ko)("fw", "Utiliser le bouton « Transférer »", "Vous n'avez pas utilisé « ↪️ Transférer ». Ce bouton garde le message et sa facture : ouvrez le message de Plomberie Martin, puis cliquez dessus.");
+              (hasAddr(d.to, P.claire.email) ? G.ok : G.ko)("fw_to", "Envoyer à la bonne adresse", `L'adresse dans « À » n'était pas celle de Claire. Une seule lettre fausse et le message se perd : recopiez exactement ${P.claire.email}.`);
+              (d.attachments.some(a => a.name === "facture_plomberie.pdf") ? G.ok : G.ko)("fw_att", "Garder la facture en pièce jointe", "La facture n'est pas partie avec le message, or Claire en a besoin. « ↪️ Transférer » la joint tout seul : ne la retirez pas avec la croix ✕.");
               tasks.forEach(t => { t.done = true; }); upd();
               finish(ctx, G, { key: "mail_reply", label: "Je sais répondre et transférer un e-mail", intro: "Répondre à l'expéditeur, répondre à tous, transférer à quelqu'un d'autre : vous connaissez les trois boutons." });
             }
@@ -439,15 +439,15 @@
             if (type === "new") { tasks[0].done = true; upd(); }
             if (type === "send") {
               const text = d.body.split("--- Message de")[0];
-              (same(d.to, P.media.email) ? G.ok : G.ko)("to", "Destinataire principal : la médiathèque", `Dans « À », il fallait ${P.media.email}.`);
+              (same(d.to, P.media.email) ? G.ok : G.ko)("to", "Destinataire principal : la médiathèque", `Le champ « À » ne contenait pas l'adresse de la médiathèque, qui doit recevoir votre inscription. Écrivez ${P.media.email} dans « À ».`);
               if (hasAddr(d.cc, P.claire.email)) G.ok("cc", "Claire en copie (Cc)");
-              else G.ko("cc", "Claire en copie (Cc)", hasAddr(d.to, P.claire.email) ? "Claire était dans « À » : elle devait être dans « Cc », car le message ne lui est pas adressé directement." : `Ajoutez ${P.claire.email} dans le champ « Cc ».`);
-              if (expert) (hasAddr(d.bcc, P.paul.email) && !hasAddr(d.cc, P.paul.email) ? G.ok : G.ko)("bcc", "Paul en copie cachée (Cci)", "Paul devait être dans « Cci » : les autres ne voient pas son adresse.");
-              (/(inscri|atelier|jeudi)/i.test(d.subject) ? G.ok : G.ko)("subject", "Un objet clair", d.subject.trim() ? `« ${d.subject} » ne dit pas de quoi parle le message. Exemple : « Inscription atelier jeudi ».` : "Le message n'avait pas d'objet. Exemple : « Inscription atelier jeudi ».");
-              (GREET.test(text) ? G.ok : G.ko)("greet", "Formule de politesse au début", "Commencez par « Bonjour » ou « Madame, Monsieur ».");
-              (CLOSE.test(text) ? G.ok : G.ko)("close", "Formule de politesse à la fin", "Terminez par « Cordialement » ou « Bonne journée ».");
-              (/(inscri|participer|atelier|venir|présent)/i.test(text) ? G.ok : G.ko)("content", "Dire clairement ce que l'on veut", "Écrivez clairement votre demande : « Je souhaite m'inscrire à l'atelier de jeudi ».");
-              if (shouting(text)) G.ko("caps", "Ne pas écrire tout en majuscules", "Un message en MAJUSCULES donne l'impression de crier.");
+              else G.ko("cc", "Claire en copie (Cc)", hasAddr(d.to, P.claire.email) ? "Claire était dans « À » au lieu de « Cc ». Le message ne lui est pas adressé, elle est seulement informée : mettez son adresse dans « Cc »." : `Claire n'était pas en copie, alors que la consigne le demandait. Cliquez sur « + Cc / Cci » et écrivez ${P.claire.email} dans « Cc ».`);
+              if (expert) (hasAddr(d.bcc, P.paul.email) && !hasAddr(d.cc, P.paul.email) ? G.ok : G.ko)("bcc", "Paul en copie cachée (Cci)", "Paul n'était pas en copie cachée. La consigne demandait « Cci », pour que les autres ne voient pas son adresse : écrivez-la dans « Cci », pas dans « Cc ».");
+              (/(inscri|atelier|jeudi)/i.test(d.subject) ? G.ok : G.ko)("subject", "Un objet clair", d.subject.trim() ? `L'objet « ${d.subject} » ne dit pas de quoi parle le message. Il doit résumer la demande : écrivez par exemple « Inscription atelier jeudi ».` : "Le message n'avait pas d'objet : la médiathèque ne sait pas de quoi il parle avant de l'ouvrir. Écrivez par exemple « Inscription atelier jeudi ».");
+              (GREET.test(text) ? G.ok : G.ko)("greet", "Formule de politesse au début", "Votre message ne commençait pas par une formule de politesse, la base d'un message poli. Commencez par « Bonjour » ou « Madame, Monsieur ».");
+              (CLOSE.test(text) ? G.ok : G.ko)("close", "Formule de politesse à la fin", "Votre message ne se terminait pas par une formule de politesse. Pour finir poliment, ajoutez « Cordialement » ou « Bonne journée ».");
+              (/(inscri|participer|atelier|venir|présent)/i.test(text) ? G.ok : G.ko)("content", "Dire clairement ce que l'on veut", "Votre message ne disait pas clairement que vous voulez vous inscrire, donc la médiathèque ne sait pas quoi faire. Écrivez par exemple : « Je souhaite m'inscrire à l'atelier de jeudi ».");
+              if (shouting(text)) G.ko("caps", "Ne pas écrire tout en majuscules", "Votre message était presque tout en MAJUSCULES, ce qui donne l'impression de crier. Désactivez la touche Verr. Maj et écrivez normalement.");
               tasks.forEach(t => { t.done = true; }); upd();
               finish(ctx, G, { key: "mail_compose", label: "Je sais écrire un e-mail complet", intro: "Destinataire, copie, objet, politesse : votre message est complet." });
             }
@@ -537,15 +537,15 @@
             if (type === "send") {
               const names = d.attachments.map(a => a.name);
               if (!names.length) {
-                G.ko("att", "Joindre le justificatif", "Le message est parti sans pièce jointe ! C'est l'oubli le plus fréquent : on vérifie toujours la présence du 📎 avant d'envoyer.");
-                f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert bad">❌ Oups, vous avez oublié la pièce jointe ! C'est l'erreur la plus fréquente. Cliquez à nouveau sur « ↩️ Répondre », puis joignez le justificatif.</div>`;
+                G.ko("att", "Joindre le justificatif", "Le message est parti sans pièce jointe, alors que la mairie attendait le justificatif. Avant d'envoyer, vérifiez toujours que le fichier apparaît sous le texte.");
+                f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert bad">❌ Le message est parti sans pièce jointe : la mairie ne peut pas traiter votre demande. C'est l'oubli le plus fréquent ! Cliquez à nouveau sur « ↩️ Répondre », puis sur « 📎 Joindre un fichier ».</div>`;
                 return false;
               }
               if (names.includes(FX.good)) G.ok("att", "Joindre le bon justificatif");
-              else if (names.includes(FX.old)) G.ko("att", "Joindre le bon justificatif", "Cette facture a plus de 3 mois : elle serait refusée. Regardez bien la date dans le nom du fichier.");
-              else G.ko("att", "Joindre le bon justificatif", `Ce document n'est pas un justificatif de domicile. Le bon fichier était ${FX.good}.`);
-              (d.mode === "reply" ? G.ok : G.ko)("mode", "Répondre au message de la mairie", "En répondant, la mairie retrouve facilement votre demande.");
-              if (names.length > 1) G.ko("extra", "N'envoyer que le document demandé", "Inutile d'envoyer d'autres fichiers : on joint seulement ce qui est demandé.");
+              else if (names.includes(FX.old)) G.ko("att", "Joindre le bon justificatif", `Cette facture date de plus de 3 mois : la mairie la refuserait. Regardez le mois dans le nom du fichier : le bon était ${FX.good}.`);
+              else G.ko("att", "Joindre le bon justificatif", `Ce fichier n'est pas un justificatif de domicile, or la mairie demandait une facture récente. Le bon fichier était ${FX.good}, dans Téléchargements.`);
+              (d.mode === "reply" ? G.ok : G.ko)("mode", "Répondre au message de la mairie", "Vous n'avez pas répondu au message de la mairie. En répondant, elle retrouve facilement votre demande : ouvrez son message, puis cliquez sur « ↩️ Répondre ».");
+              if (names.length > 1) G.ko("extra", "N'envoyer que le document demandé", "Vous avez joint plusieurs fichiers, alors que la mairie n'en demandait qu'un. Avant d'envoyer, retirez ceux en trop avec la croix ✕.");
               tasks.forEach(t => { t.done = true; }); upd();
               f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert good">📤 Message envoyé avec sa pièce jointe.</div><button type="button" class="primary" data-next>Dernière étape →</button>`;
               f.panel.querySelector("[data-next]").addEventListener("click", () => ctx.go(2));
@@ -625,7 +625,7 @@
           f.panel.querySelector("[data-end]").addEventListener("click", end);
         };
         const end = () => {
-          T.forEach(t => { if (!L.done[t.id]) G.ko("todo_" + t.id, t.label.replace(/<[^>]+>/g, ""), "Tâche non terminée."); });
+          T.forEach(t => { if (!L.done[t.id]) G.ko("todo_" + t.id, t.label.replace(/<[^>]+>/g, ""), "Cette tâche n'était pas terminée au moment de voir la note. La prochaine fois, prenez votre temps : chaque tâche réussie se coche toute seule ✅."); });
           finish(ctx, G, { key: "mail_challenge", label: "J'ai relevé le défi de la boîte mail", intro: "Trier, répondre, transférer, se protéger des arnaques, rechercher : vous gérez votre boîte mail comme un pro." });
         };
         const scamsCaught = () => L.client.mails.filter(m => m.scam && !m.live && m.folder === "spam").length;
@@ -637,28 +637,28 @@
           onEvent: (type, d, c) => {
             const m = d?.mail || d;
             if (type === "link") {
-              G.ko("link_" + (m?.id || ""), "Ne jamais cliquer sur un lien suspect", `Le lien menait vers ${d.url} : un faux site. On ne clique pas, on met le message dans les indésirables.`);
-              c.flash(`⛔ Vous avez cliqué sur un lien frauduleux ! Il menait vers <b>${esc(d.url)}</b>. Dans la vraie vie, on ne clique pas : on signale le message comme indésirable.`, "bad", 7000);
+              G.ko("link_" + (m?.id || ""), "Ne jamais cliquer sur un lien suspect", `Vous avez cliqué sur un lien qui menait vers ${d.url}, un faux site. Le bon réflexe : ne pas cliquer, et ranger le message avec « 🚫 Indésirable ».`);
+              c.flash(`⛔ Ce lien menait vers <b>${esc(d.url)}</b>, un faux site. Pas de panique : ici, rien ne s'est passé. La prochaine fois, ne cliquez pas : rangez le message avec « 🚫 Indésirable ».`, "bad", 7000);
             }
             if (type === "hover" && m?.scam) c.flash(`🔍 Bien vu : en posant la souris sur le lien, on voit en bas qu'il mène vers <b>${esc(d.url)}</b>, pas vers un site officiel.`, "info", 4000);
             if (type === "spam") {
               if (m.scam && m.live) { G.ok("live_" + m.id, "Repérer le piège envoyé par le formateur"); c.flash("🎯 Bien joué, vous avez aussi repéré le piège envoyé par votre formateur !", "good", 4000); }
               else if (m.scam) { c.flash("✅ Message frauduleux mis à l'écart.", "good", 2500); checkScam(); }
-              else G.ko("spam_" + m.id, "Ne pas classer un vrai message en indésirable", `Le message de ${m.from.name} était un vrai message. Ouvrez le dossier 🚫 Indésirables, puis cliquez sur « ✅ Ce n'est pas un indésirable ».`);
+              else G.ko("spam_" + m.id, "Ne pas classer un vrai message en indésirable", `Vous avez rangé un vrai message de ${m.from.name} dans les indésirables. Pour le récupérer : ouvrez le dossier 🚫 Indésirables, puis cliquez sur « ✅ Ce n'est pas un indésirable ».`);
             }
             if (type === "notspam") checkScam();
             if (type === "delete") {
               if (m.id === "d_promo") { L.done.promo = true; G.ok("promo", "Supprimer une publicité"); upd(); }
-              else if (m.id === "d_mairie" || m.id === "d_doc") { G.ko("del_" + m.id, "Ne pas supprimer un message important", `Le message « ${m.subject} » était important. Allez le récupérer dans la Corbeille avec « ↩ Restaurer ».`); c.flash("⚠️ Ce message était important ! Il est dans la Corbeille : vous pouvez le restaurer.", "warn", 5000); }
+              else if (m.id === "d_mairie" || m.id === "d_doc") { G.ko("del_" + m.id, "Ne pas supprimer un message important", `Le message « ${m.subject} » a été supprimé, alors qu'il était important. Pas d'inquiétude : ouvrez 🗑️ Corbeille, cliquez dessus, puis sur « ↩ Restaurer ».`); c.flash("⚠️ Ce message était important : il vaut mieux le garder. Pas d'inquiétude, il est dans 🗑️ Corbeille : ouvrez-la, cliquez dessus, puis sur « ↩ Restaurer ».", "warn", 5000); }
               else if (m.scam) c.flash("Supprimer une arnaque, c'est bien. La mettre en « Indésirable », c'est encore mieux : les suivantes y iront toutes seules.", "info", 5000);
             }
             if (type === "send") {
               if (d.mode === "reply" && d.original === "d_claire") {
                 L.done.claire = true;
-                (/(oui|viens|serai|venir|ok|d'accord|avec plaisir|volontiers)/i.test(d.body.split("--- Message de")[0]) ? G.ok : G.ko)("claire", "Répondre à Claire", "Votre réponse ne disait pas clairement que vous venez dimanche.");
+                (/(oui|viens|serai|venir|ok|d'accord|avec plaisir|volontiers)/i.test(d.body.split("--- Message de")[0]) ? G.ok : G.ko)("claire", "Répondre à Claire", "Votre réponse ne disait pas clairement que vous venez dimanche, alors que Claire attend un « oui ». Écrivez par exemple : « Oui, je viens dimanche avec plaisir ».");
               } else if (d.mode === "forward" && d.original === "d_mairie") {
                 L.done.fw = true;
-                (hasAddr(d.to, P.claire.email) && d.attachments.length ? G.ok : G.ko)("fw", "Transférer la convocation à Claire, avec sa pièce jointe", `Il fallait l'adresse ${P.claire.email} et garder la convocation en pièce jointe.`);
+                (hasAddr(d.to, P.claire.email) && d.attachments.length ? G.ok : G.ko)("fw", "Transférer la convocation à Claire, avec sa pièce jointe", `Le transfert à Claire était incomplet : elle a besoin de la convocation. Écrivez ${P.claire.email} dans « À » et ne retirez pas la pièce jointe.`);
               } else if (same(d.to, P.claire.email) && !L.done.claire && d.mode === "new") {
                 c.flash("Le message est parti, mais pour répondre à Claire, il vaut mieux ouvrir son message et cliquer sur « ↩️ Répondre ».", "info", 5000);
               }
@@ -669,7 +669,7 @@
               const slot = f.panel.querySelector(".mk-q-slot");
               inlineQuiz(slot, { G, key: "doc", questions: [
                 { q: "Quand est votre rendez-vous chez le Dr Martin ?", choices: ["Mardi à 9 h 30", "Jeudi à 10 h 20", "Samedi à 9 h"], ok: 1, why: "Le message du cabinet indique « jeudi à 10 h 20 ». (Mardi 9 h 30, c'est la mairie !)" }
-              ], onDone: () => { L.done.doc = true; if (used) G.ok("search", "Utiliser la recherche"); else G.ko("search", "Utiliser la recherche", "Avec beaucoup de messages, la barre 🔍 Rechercher fait gagner du temps : tapez « Martin »."); upd(); } });
+              ], onDone: () => { L.done.doc = true; if (used) G.ok("search", "Utiliser la recherche"); else G.ko("search", "Utiliser la recherche", "Vous avez trouvé le message sans la recherche. Avec beaucoup de messages, elle fait gagner du temps : tapez « Martin » dans la barre 🔍 Rechercher."); upd(); } });
             }
           } });
         live(ctx, L.client);
@@ -753,7 +753,7 @@
   }
   function investigation(m, ok) {
     return `<div class="fiche ${m.fraud ? "fraud" : "safe"}">
-      <div class="fiche-head">${ok ? "✅ Bonne réponse !" : "Pas tout à fait…"} Ce message est <b>${m.fraud ? "🚩 une ARNAQUE" : "✅ NORMAL"}</b>.</div>
+      <div class="fiche-head">${ok ? "✅ Bonne réponse !" : "Pas tout à fait… La fiche ci-dessous explique pourquoi."} Ce message est <b>${m.fraud ? "🚩 une ARNAQUE" : "✅ NORMAL"}</b>.</div>
       <table class="fiche-table"><tbody>${m.checks.map(([flag, txt], i) => `<tr class="${flag ? "flag" : "ok"}"><th>${FIVE[i]}</th><td><span aria-hidden="true">${flag ? "🚩" : "✅"}</span> ${esc(txt)}</td></tr>`).join("")}</tbody></table>
       <div class="fiche-do">${m.fraud ? "👉 <b>Le bon geste :</b> ne pas cliquer, puis ranger ce message avec le bouton <b>🚫 Indésirable</b> (au-dessus du message)." : "👉 Vous pouvez le garder en toute tranquillité. Et même pour un vrai message, on peut toujours aller soi-même sur le site plutôt que cliquer."}</div></div>`;
   }
@@ -786,7 +786,7 @@
           f.panel.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
             const i = Number(b.dataset.i), v = b.dataset.v === "1", x = list[i];
             L.s[i].answered = v;
-            (v === x.ok ? G.ok : G.ko)("snd_" + i, `${x.name} <${x.email}> était ${x.ok ? "fiable" : "suspect"}`, x.why);
+            (v === x.ok ? G.ok : G.ko)("snd_" + i, `${x.name} <${x.email}> était ${x.ok ? "fiable" : "suspect"}`, `${x.why} Repère : regardez toujours la fin de l'adresse, après le @.`);
             draw();
           }));
           f.panel.querySelector("[data-next]")?.addEventListener("click", () => ctx.go(1));
@@ -813,7 +813,7 @@
           f.panel.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
             const i = Number(b.dataset.i), v = b.dataset.v === "1", x = list[i];
             L.l[i] = v;
-            (v === x.ok ? G.ok : G.ko)("url_" + i, `${x.u} était ${x.ok ? "le site officiel" : "un piège"}`, x.why);
+            (v === x.ok ? G.ok : G.ko)("url_" + i, `${x.u} était ${x.ok ? "le site officiel" : "un piège"}`, `${x.why} Repère : regardez toujours la fin du nom, juste avant le premier « / ».`);
             draw();
           }));
           f.panel.querySelector("[data-next]")?.addEventListener("click", () => ctx.go(2));
@@ -845,14 +845,14 @@
           f.panel.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => {
             const v = b.dataset.d === "1";
             L.dec[m.id] = v;
-            (v === m.fraud ? G.ok : G.ko)("dec_" + m.id, `« ${m.subject} » était ${m.fraud ? "une arnaque" : "un message normal"}`, m.fraud ? "C'était une arnaque : relisez sa fiche d'enquête." : "C'était un vrai message : tous les signaux étaient rassurants.");
+            (v === m.fraud ? G.ok : G.ko)("dec_" + m.id, `« ${m.subject} » était ${m.fraud ? "une arnaque" : "un message normal"}`, m.fraud ? "Ce message était une arnaque. Les indices : une fausse adresse, de l'urgence et une demande d'argent ou de codes. Posez-vous toujours les 5 questions." : "C'était un vrai message : bonne adresse, message attendu, rien de secret demandé. Quand les 5 questions sont rassurantes, vous pouvez le garder.");
             panelFor(m);
           }));
           f.panel.querySelector("[data-next]")?.addEventListener("click", endStep);
         };
         const endStep = () => {
           L.mails.filter(x => x.fraud).forEach(x => {
-            if (L.client.byId(x.id)?.folder !== "spam") G.ko("spam_" + x.id, `Ranger « ${x.subject} » dans les Indésirables`, "Le bon geste après avoir repéré une arnaque : le bouton 🚫 Indésirable. Les suivantes iront directement au bon endroit.");
+            if (L.client.byId(x.id)?.folder !== "spam") G.ko("spam_" + x.id, `Ranger « ${x.subject} » dans les Indésirables`, "Cette arnaque est restée dans la boîte de réception. Le bon geste : l'ouvrir et cliquer sur « 🚫 Indésirable », pour que les suivantes y aillent directement.");
           });
           ctx.go(3);
         };
@@ -863,12 +863,12 @@
             if (type === "open") panelFor(d.mail);
             if (type === "hover" && m) c.flash(`🔍 Ce lien mène vers <b>${esc(realDomain(hostOf(d.url)))}</b> (regardez en bas de la boîte).`, m.fraud ? "warn" : "info", 4000);
             if (type === "link") {
-              if (m.fraud) { G.ko("click_" + m.id, "Ne pas cliquer sur le lien d'un message suspect", "Dans la vraie vie, si cela arrive : fermez la page sans rien remplir. En général, il ne s'est rien passé."); c.flash("Oups, vous avez cliqué ! Pas de panique : ici rien ne s'est passé. Dans la vraie vie, on ferme simplement la page <b>sans rien remplir</b>. La prochaine fois : on pose la souris sur le lien, sans cliquer.", "warn", 8000); }
+              if (m.fraud) { G.ko("click_" + m.id, "Ne pas cliquer sur le lien d'un message suspect", "Vous avez cliqué sur le lien d'un message frauduleux ; ici, rien ne s'est passé. Dans la vraie vie : fermez la page sans rien remplir. Avant de cliquer, posez la souris sur le lien."); c.flash("Oups, vous avez cliqué ! Pas de panique : ici rien ne s'est passé. Dans la vraie vie, on ferme simplement la page <b>sans rien remplir</b>. La prochaine fois : on pose la souris sur le lien, sans cliquer.", "warn", 8000); }
               else c.flash("Ce lien était sûr. Mais le meilleur réflexe reste de taper soi-même l'adresse du site.", "info", 5000);
             }
             if (type === "spam") {
               if (m.fraud) { G.ok("spam_" + m.id, `Ranger « ${m.subject} » dans les Indésirables`); c.flash("🚫 Bien rangé ! Les messages de cet expéditeur iront désormais dans les Indésirables.", "good", 3500); }
-              else { G.ko("spam_" + m.id, "Ne pas ranger un vrai message en indésirable", `« ${m.subject} » était un vrai message. Dans le dossier Indésirables, ouvrez-le puis cliquez sur « ✅ Ce n'est pas un indésirable ».`); c.flash("Ce message était normal ! Allez le récupérer dans 🚫 Indésirables.", "warn", 5000); }
+              else { G.ko("spam_" + m.id, "Ne pas ranger un vrai message en indésirable", `Vous avez rangé « ${m.subject} » dans les indésirables, mais c'était un vrai message. Pour le récupérer : dossier 🚫 Indésirables, ouvrez-le, puis « ✅ Ce n'est pas un indésirable ».`); c.flash("Ce message était un vrai message, rien de suspect. Pour le récupérer : ouvrez 🚫 Indésirables, cliquez dessus, puis sur « ✅ Ce n'est pas un indésirable ».", "warn", 5000); }
               panelFor(null);
             }
             if (type === "delete" && m.fraud) c.flash("Le supprimer, c'est bien. Le ranger en « 🚫 Indésirable », c'est encore mieux : la messagerie apprend à trier toute seule.", "info", 4500);

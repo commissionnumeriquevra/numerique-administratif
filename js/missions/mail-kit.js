@@ -184,9 +184,9 @@
         readDraft();
         const d = { ...st.compose, attachments: [...st.compose.attachments] };
         const problems = [];
-        if (!d.to.trim()) problems.push("Le champ « À » est vide : à qui envoyez-vous ce message ?");
-        else if (!d.to.split(/[,;]/).every(isEmail)) problems.push(`L'adresse « ${d.to} » n'est pas valide. Vérifiez qu'il y a une arobase @ et un point.`);
-        if (d.cc.trim() && !d.cc.split(/[,;]/).every(isEmail)) problems.push(`L'adresse en copie « ${d.cc} » n'est pas valide.`);
+        if (!d.to.trim()) problems.push("Le champ « À » est vide : le message ne sait pas où aller. Écrivez l'adresse du destinataire dans « À ».");
+        else if (!d.to.split(/[,;]/).every(isEmail)) problems.push(`L'adresse « ${d.to} » ne peut pas recevoir de message : elle est incomplète. Vérifiez qu'il y a une arobase @, aucun espace, et un point suivi de l'extension (.fr, .com…).`);
+        if (d.cc.trim() && !d.cc.split(/[,;]/).every(isEmail)) problems.push(`L'adresse en copie « ${d.cc} » ne peut pas recevoir de message. Vérifiez dans « Cc » qu'il y a une arobase @, aucun espace, et un point suivi de l'extension.`);
         if (problems.length) { flash(problems.join("<br>"), "bad"); return; }
         if (!d.subject.trim() && !st.confirmNoSubject) { st.confirmNoSubject = true; flash("Votre message n'a pas d'objet. Écrivez-en un dans « Objet », ou cliquez à nouveau sur « Envoyer » pour l'envoyer quand même.", "warn"); return; }
         st.confirmNoSubject = false;
@@ -305,14 +305,14 @@
         <h2 data-speak>${q.q}</h2>
         ${q.visual || ""}
         <div class="choice-stack">${q.choices.map((c, i) => `<button type="button" class="secondary ${ans != null ? (i === q.ok ? "right" : i === ans ? "wrong" : "") : ""}" data-act="qa" data-i="${i}" ${ans != null ? "disabled" : ""}>${c}</button>`).join("")}</div>
-        ${ans != null ? `<div class="alert ${ans === q.ok ? "good" : "bad"}" data-speak>${ans === q.ok ? "✅ Bonne réponse ! " : "❌ Pas tout à fait. "}${q.why}</div>
+        ${ans != null ? `<div class="alert ${ans === q.ok ? "good" : "bad"}" data-speak>${ans === q.ok ? "✅ Bonne réponse ! " : "❌ Pas tout à fait : la bonne réponse est en vert. "}${q.why}</div>
         <button type="button" class="primary" data-act="qn">${s.i + 1 < questions.length ? "Question suivante →" : "Continuer →"}</button>` : ""}
       </div>`);
     ctx.act("qa", el => {
       const i = Number(el.dataset.i);
       s.answered = i;
       const plain = q.q.replace(/<[^>]+>/g, "");
-      (i === q.ok ? G.ok : G.ko)(`${key}_${s.i}`, plain, i === q.ok ? "" : q.why.replace(/<[^>]+>/g, ""));
+      (i === q.ok ? G.ok : G.ko)(`${key}_${s.i}`, plain, i === q.ok ? "" : `Bonne réponse : « ${q.choices[q.ok].replace(/<[^>]+>/g, "")} ». ${q.why.replace(/<[^>]+>/g, "")}`);
       quizStep(ctx, { key, questions, title, onEnd });
     });
     ctx.act("qn", () => { s.i++; s.answered = null; quizStep(ctx, { key, questions, title, onEnd }); });

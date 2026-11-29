@@ -71,13 +71,13 @@
         dbl() {
           Z.innerHTML = `<div class="pm-folder" tabindex="0" data-f><span>📁</span>Photos</div><div class="pm-out"></div>`;
           const fo = Z.querySelector("[data-f]"); let singles = 0;
-          fo.addEventListener("click", () => { fo.classList.add("sel"); singles++; if (singles === 3 && !T.is("dbl")) say("Un seul clic <b>sélectionne</b> (le dossier devient bleu). Pour <b>ouvrir</b>, deux clics très rapprochés, sans bouger la souris."); });
+          fo.addEventListener("click", () => { fo.classList.add("sel"); singles++; if (singles === 3 && !T.is("dbl")) say("Le dossier est sélectionné (en bleu), mais pas ouvert : un seul clic <b>sélectionne</b>. Pour <b>ouvrir</b> Photos, faites deux clics très rapprochés, sans bouger la souris."); });
           fo.addEventListener("dblclick", () => { Z.querySelector(".pm-out").innerHTML = `<div class="alert good">📂 Le dossier s'ouvre ! 🖼️ 🖼️ 🖼️</div>`; if (T.done("dbl")) G.ok("dbl", "Le double-clic"); later(ctx, next, 1200); });
         },
         right() {
           Z.innerHTML = `<div class="pm-folder" data-p><span>🖼️</span>photo_lucas.jpg</div>`;
           const ph = Z.querySelector("[data-p]"); let leftTried = false;
-          ph.addEventListener("click", () => { ph.classList.add("sel"); if (!leftTried) { leftTried = true; say("Ça, c'est le clic <b>gauche</b> : il sélectionne. Essayez le bouton de <b>droite</b> 🖱️➡️"); } });
+          ph.addEventListener("click", () => { ph.classList.add("sel"); if (!leftTried) { leftTried = true; say("Ça, c'est le clic <b>gauche</b> : il sélectionne seulement. Pour ouvrir le menu, cliquez sur la photo avec le bouton de <b>droite</b> 🖱️➡️"); } });
           ph.addEventListener("contextmenu", e => {
             e.preventDefault(); box.querySelector(".pm-ctx")?.remove();
             const r = box.getBoundingClientRect();
@@ -86,8 +86,8 @@
             box.appendChild(m);
             m.addEventListener("click", ev => {
               const t = ev.target.closest("button")?.textContent || ""; m.remove();
-              if (t.includes("Imprimer")) { if (T.done("right")) { (leftTried ? G.ko : G.ok)("right", "Le clic droit", "Le clic droit, c'est le bouton de droite : il ouvre un menu avec des choix."); say("✅ Le clic droit ouvre un <b>menu</b> : il propose ce qu'on peut faire avec l'objet."); later(ctx, next, 1400); } }
-              else say(`Vous avez choisi « ${esc(t.slice(3))} ». Refaites un clic droit et choisissez <b>Imprimer</b>.`);
+              if (t.includes("Imprimer")) { if (T.done("right")) { (leftTried ? G.ko : G.ok)("right", "Le clic droit", "Un clic gauche a d'abord été fait sur la photo. Le menu s'ouvre avec le bouton de droite : visez la photo, puis appuyez à droite."); say("✅ Le clic droit ouvre un <b>menu</b> : il propose ce qu'on peut faire avec l'objet."); later(ctx, next, 1400); } }
+              else say(`Vous avez choisi « ${esc(t.slice(3))} », mais la tâche demande « Imprimer ». Refaites un clic droit sur la photo, puis choisissez <b>🖨️ Imprimer</b>.`);
             });
           });
         },
@@ -100,8 +100,8 @@
           d.addEventListener("pointerup", e => {
             if (!drag) return; drag.ph.remove(); drag = null; const over = z.classList.contains("over"); z.classList.remove("over");
             d.style.position = ""; d.style.left = d.style.top = ""; d.style.zIndex = ""; d.style.cursor = ""; d.style.width = "";
-            if (over) { z.classList.add("ok"); z.innerHTML = "📁 Courrier ✉️"; d.remove(); if (T.done("drag")) (fails ? G.ko : G.ok)("drag", "Glisser-déposer", "On garde le bouton enfoncé pendant tout le trajet, et on ne lâche qu'au-dessus du dossier."); later(ctx, next, 1000); }
-            else { fails++; say("La lettre est revenue : il faut <b>garder le bouton enfoncé</b> jusqu'au dossier Courrier, puis le lâcher."); }
+            if (over) { z.classList.add("ok"); z.innerHTML = "📁 Courrier ✉️"; d.remove(); if (T.done("drag")) (fails ? G.ko : G.ok)("drag", "Glisser-déposer", "La lettre a été lâchée en route au moins une fois. Gardez le bouton enfoncé pendant tout le trajet, et lâchez seulement au-dessus de Courrier."); later(ctx, next, 1000); }
+            else { fails++; say("La lettre est revenue : elle a été lâchée hors du dossier. Gardez le bouton enfoncé jusqu'au dossier <b>Courrier</b>, puis lâchez-le."); }
           });
         },
         wheel() {
@@ -109,7 +109,7 @@
           Z.innerHTML = `<div class="pm-scroll" tabindex="0">${lines.map(l => `<p style="margin:.2em 0">${l}</p>`).join("")}</div>`;
           const sc = Z.querySelector(".pm-scroll"); let wheeled = false;
           sc.addEventListener("wheel", () => { wheeled = true; }, { passive: true });
-          Z.querySelector("[data-w]").addEventListener("click", e => { e.target.classList.add("ok"); if (T.done("wheel")) (wheeled ? G.ok : G.ko)("wheel", "La molette", "La petite roue entre les deux boutons fait défiler la page, sans viser la barre de défilement."); next(); });
+          Z.querySelector("[data-w]").addEventListener("click", e => { e.target.classList.add("ok"); if (T.done("wheel")) (wheeled ? G.ok : G.ko)("wheel", "La molette", "Le texte a défilé sans la molette. La petite roue entre les deux boutons fait défiler : posez le pointeur sur le texte et tournez-la."); next(); });
         }
       };
       function end() {
@@ -159,17 +159,17 @@
         const e = ex.find(x => x.k === T.next?.k); if (!e) return;
         const v = inp.value;
         if (v === e.t) {
-          if (e.k === "bs" && bsCount === 0) { T.note(`<div class="alert">Le texte est juste… mais essayez avec la touche <b>⌫ Effacer</b> : c'est elle qu'on utilise pour corriger.</div>`); inp.value = e.start; return; }
-          T.done(e.k); (tries[e.k] ? G.ko : G.ok)(e.k, plainLab(e), e.tip.replace(/<[^>]+>/g, ""));
+          if (e.k === "bs" && bsCount === 0) { T.note(`<div class="alert">Le texte est juste, mais sans la touche <b>⌫ Effacer</b> : c'est elle qui sert à corriger. Le texte est remis : effacez les 2 dernières lettres avec ⌫, puis tapez <b>ur</b>.</div>`); inp.value = e.start; return; }
+          T.done(e.k); (tries[e.k] ? G.ko : G.ok)(e.k, plainLab(e), "Le premier essai n'était pas exact. " + e.tip.replace(/<[^>]+>/g, ""));
           T.note(`<div class="alert good">✅ Parfait !</div>`); load(); if (T.all) end(); return;
         }
         tries[e.k] = (tries[e.k] || 0) + 1;
         let why = e.tip;
-        if (v.toLowerCase() === e.t.toLowerCase() && v !== e.t) why = v === e.t.toUpperCase() || /[A-Z]{3}/.test(v) ? "Tout est en MAJUSCULES : le <b>Verr. Maj</b> est sans doute allumé (voyant vert). Appuyez une fois dessus pour l'éteindre." : "Attention aux majuscules. " + e.tip;
+        if (v.toLowerCase() === e.t.toLowerCase() && v !== e.t) why = v === e.t.toUpperCase() || /[A-Z]{3}/.test(v) ? "Tout est en MAJUSCULES : le <b>Verr. Maj</b> est sans doute allumé (voyant vert). Appuyez une fois dessus pour l'éteindre." : "Les majuscules ne sont pas au bon endroit. " + e.tip;
         else if (asDigits(v) === e.t || /[&é"'(\-è_çà]{2,}/.test(v) && e.k === "num") why = "Vous avez obtenu les symboles au lieu des chiffres (« " + esc(v) + " »). " + e.tip;
         else if (e.k === "at" && !v.includes("@")) why = "Il manque l'arobase @. " + e.tip;
-        else if (/\s$|^\s/.test(v)) why = "Il y a un espace en trop au début ou à la fin.";
-        T.note(`<div class="alert">✏️ Pas tout à fait. ${why}</div>`);
+        else if (/\s$|^\s/.test(v)) why = "Il y a un espace en trop au début ou à la fin : effacez-le avec ⌫, puis Entrée.";
+        T.note(`<div class="alert">✏️ Pas tout à fait : il faut exactement <code>${esc(e.t)}</code>. ${why}</div>`);
       }
       const plainLab = e => ({ maj: "Faire une majuscule", num: "Taper des chiffres (avec Maj)", at: "Taper l'arobase @ (Alt Gr + à)", bs: "Corriger avec la touche Effacer", acc: "Taper les accents" })[e.k];
       function end() {
@@ -220,10 +220,10 @@
           const v = i.value.trim();
           if (v === want) {
             const key = k === "num" ? "paste" : "mail";
-            if (!T.is("copy") && k === "num") { T.done("copy"); G.ko("copy", "Copier (Ctrl + C)", "On sélectionne le texte, puis Ctrl + C."); }
-            if (T.done(key)) (pasted[k] && !typed[k] ? G.ok : G.ko)(key, k === "num" ? "Coller (Ctrl + V)" : "Copier-coller une adresse e-mail", "Recopier à la main marche, mais le copier-coller évite toute faute de frappe.");
+            if (!T.is("copy") && k === "num") { T.done("copy"); G.ko("copy", "Copier (Ctrl + C)", "Le numéro est arrivé dans la case sans avoir été copié. Cliquez une fois sur le numéro en jaune pour le surligner, puis Ctrl + C."); }
+            if (T.done(key)) (pasted[k] && !typed[k] ? G.ok : G.ko)(key, k === "num" ? "Coller (Ctrl + V)" : "Copier-coller une adresse e-mail", "Le texte a été tapé à la main. Ça marche, mais le copier-coller évite les fautes : Ctrl + C sur le texte en jaune, puis Ctrl + V dans la case.");
             if (T.all) end();
-          } else if (pasted[k] && v && v !== want) T.note(`<div class="alert">Ce qui a été collé n'est pas le bon texte. Effacez la case, et recommencez la copie.</div>`);
+          } else if (pasted[k] && v && v !== want) T.note(`<div class="alert">Ce qui a été collé n'est pas ${k === "num" ? "le numéro de dossier" : "l'adresse de la mairie"}. Effacez la case, cliquez une fois sur ${k === "num" ? "le numéro" : "l'adresse"} en jaune, Ctrl + C, puis recollez.</div>`);
         });
       });
       const ta = $('[data-in="txt"]');
@@ -276,14 +276,14 @@
               const ok = { dest: d.dest === HP, pages: d.pages.length === 1 && d.pages[0] === 1, color: d.color === "bw", copies: d.copies === 1 };
               if (!L.graded) {
                 L.graded = true;
-                (ok.dest ? G.ok : G.ko)("dest", "Choisir la bonne imprimante", "Destination : l'imprimante de la médiathèque. « Enregistrer au format PDF » crée un fichier, sans rien imprimer.");
-                (ok.pages ? G.ok : G.ko)("pages", "Imprimer une seule page", "Pages › Personnalisées › 1 : on économise 2 feuilles.");
-                (ok.color ? G.ok : G.ko)("color", "Imprimer en noir et blanc", "Couleur › Noir et blanc : moins cher, et suffisant pour une attestation.");
-                (ok.copies ? G.ok : G.ko)("copies", "Une seule copie", "Copies : 1.");
+                (ok.dest ? G.ok : G.ko)("dest", "Choisir la bonne imprimante", "Une autre destination était choisie. « Enregistrer au format PDF » crée un fichier sans imprimer : choisissez « HP LaserJet - Accueil médiathèque ».");
+                (ok.pages ? G.ok : G.ko)("pages", "Imprimer une seule page", "D'autres pages que la 1 étaient choisies, or seule la page 1 est utile. Pages › Personnalisées, puis tapez 1.");
+                (ok.color ? G.ok : G.ko)("color", "Imprimer en noir et blanc", "L'impression était en couleur. Pour une attestation, le noir et blanc suffit et coûte moins cher : Couleur › Noir et blanc.");
+                (ok.copies ? G.ok : G.ko)("copies", "Une seule copie", "Le nombre de copies n'était pas 1. Marie n'a besoin que d'un exemplaire : dans Copies, laissez 1.");
               }
               const bad = Object.entries(ok).filter(([, v]) => !v).map(([k]) => ({ dest: "l'imprimante", pages: "les pages (seulement la 1)", color: "la couleur (noir et blanc)", copies: "le nombre de copies (1)" })[k]);
               dlg.destroy(); m.remove();
-              if (bad.length) { T.note(`<div class="alert">🖨️ Imprimé… mais vérifiez : ${bad.join(", ")}. Recommencez avec les bons réglages.</div>`); return; }
+              if (bad.length) { T.note(`<div class="alert">🖨️ Imprimé, mais pas comme demandé. À revoir : ${bad.join(", ")}. Rouvrez 🖨️ Imprimer (Ctrl + P) et corrigez ces réglages.</div>`); return; }
               T.done("print"); T.note(`<div class="alert good">✅ 1 feuille, en noir et blanc : bien joué, et 2 feuilles économisées ! 🌳</div>`); later(ctx, () => ctx.go(1), 2200);
             }
           } });
@@ -304,7 +304,7 @@
             if (t === "cancel") { dlg.destroy(); m.remove(); }
             if (t === "print") {
               dlg.destroy(); m.remove();
-              if (!d.pdf) { if (!G.has("pdf")) G.ko("pdf", "Enregistrer en PDF au lieu d'imprimer", "Destination › « Enregistrer au format PDF » : on obtient un fichier, sans papier."); T.note(`<div class="alert">🖨️ Ça part sur l'imprimante (du papier !). Choisissez plutôt la destination <b>Enregistrer au format PDF</b>.</div>`); return; }
+              if (!d.pdf) { if (!G.has("pdf")) G.ko("pdf", "Enregistrer en PDF au lieu d'imprimer", "L'impression est partie sur papier. Pour garder un fichier sans papier : Destination › « Enregistrer au format PDF »."); T.note(`<div class="alert">🖨️ Ça part sur l'imprimante : Marie aurait du papier, pas un fichier. Rouvrez 🖨️ Imprimer et choisissez la destination <b>Enregistrer au format PDF</b>.</div>`); return; }
               if (T.done("pdf")) { if (!G.has("pdf")) G.ok("pdf", "Enregistrer en PDF au lieu d'imprimer"); }
               T.note(`<div class="alert good">💾 Fichier <b>rdv_dr_martin.pdf</b> enregistré dans <b>Téléchargements</b>.</div>`);
               quiz(T.slot(), { G, key: "q4", questions: [
@@ -349,14 +349,14 @@
         if (t === "hint") T.note(`<div class="alert">${d.msg}</div>`);
         const fixed = (t === "paper" && d.fixed && Pn.fix === "paper") || (t === "power" && d.on && Pn.fix === "power") || (t === "cancelJob" && Pn.fix === "cancel") || (t === "jam" && d.fixed && Pn.fix === "jam");
         if (fixed && T.done("fix")) { G.ok("fix_" + Pn.id, `Panne ${step + 1} : trouver la cause`); if (Pn.fix === "cancel") T.note(`<div class="alert">👍 Document annulé. Maintenant, relancez l'impression : <b>🖨️ Imprimer à nouveau</b>.</div>`); }
-        if (t === "restartBlocked") T.note(`<div class="alert">Le document reste bloqué. Le plus sûr : l'<b>annuler</b>, puis relancer l'impression.</div>`);
-        if (t === "power" && !d.on && Pn.fix !== "power") T.note(`<div class="alert">Vous avez éteint l'imprimante. Rallumez-la avec ⏻.</div>`);
+        if (t === "restartBlocked") T.note(`<div class="alert">Le document reste bloqué : « Redémarrer » ne suffit pas ici. Cliquez sur <b>✕ Annuler</b>, puis sur <b>🖨️ Imprimer à nouveau</b>.</div>`);
+        if (t === "power" && !d.on && Pn.fix !== "power") T.note(`<div class="alert">L'imprimante est maintenant éteinte : elle ne peut plus imprimer. Rallumez-la avec ⏻ Allumer.</div>`);
         if (t === "printed") {
           printedN++;
           if (T.is("fix") && !T.is("out")) {
             T.done("out");
-            (extra > 0 ? G.ko : G.ok)("once_" + Pn.id, `Panne ${step + 1} : une seule feuille imprimée`, "Chaque clic sur « Imprimer » ajoute un document : une fois réparée, l'imprimante sort tout… en plusieurs exemplaires !");
-            T.note(`<div class="alert good">✅ ${Pn.cause}${extra > 0 ? ` <br>⚠️ Mais vous aviez relancé ${extra} fois : ${extra + 1} feuilles sortent !` : ""}</div>`);
+            (extra > 0 ? G.ko : G.ok)("once_" + Pn.id, `Panne ${step + 1} : une seule feuille imprimée`, "« Imprimer à nouveau » a été cliqué avant la réparation : chaque clic ajoute un document. Réparez d'abord, puis imprimez une seule fois.");
+            T.note(`<div class="alert good">✅ ${Pn.cause}${extra > 0 ? ` <br>⚠️ Mais vous aviez relancé ${extra} fois : ${extra + 1} feuilles sortent ! La prochaine fois, réparez d'abord.` : ""}</div>`);
             if (step < list.length - 1) { T.slot().innerHTML = `<button type="button" class="primary" data-n>Panne suivante →</button>`; T.slot().querySelector("[data-n]").addEventListener("click", () => ctx.go(step + 1)); }
             else quiz(T.slot(), { G, key: "q5", questions: [
               { q: "Rien ne sort de l'imprimante. Le premier réflexe ?", choices: ["Recliquer sur Imprimer plusieurs fois", "Regarder l'écran de l'imprimante et la file d'attente"], ok: 1, why: "Les messages disent presque toujours la panne : papier, éteinte, bourrage, document bloqué." },
@@ -368,7 +368,7 @@
       } }));
       pr.add({ name: "attestation.pdf", pages: 1, status: Pn.blocked ? "blocked" : "waiting" });
       f.panel.querySelector("[data-again]").addEventListener("click", () => {
-        if (!T.is("fix")) { extra++; if (extra === 1) T.note(`<div class="alert">📄 Un document de plus dans la file d'attente… Il vaut mieux <b>réparer d'abord</b>.</div>`); }
+        if (!T.is("fix")) { extra++; if (extra === 1) T.note(`<div class="alert">📄 Un document de plus dans la file d'attente : il sortira lui aussi. <b>Réparez d'abord</b> la panne, en lisant l'écran de l'imprimante.</div>`); }
         pr.add({ name: "attestation.pdf", pages: 1 });
       });
     }
@@ -398,11 +398,11 @@
       ]);
       let drive = null, ejected = false;
       const x = keep(ctx, AN.files.explorer(f.host, { fs, start: "documents", big: ctx.demo, features: { copy: true, newFolder: false, rename: false, trash: false }, onEvent: (t, d) => {
-        if (t === "move" && drive && x.driveOf(d.to) === drive) T.note(`<div class="alert">Vous avez <b>déplacé</b> le fichier : il n'est plus dans Documents ! Pour la clé, on <b>copie</b> (le fichier reste aussi sur l'ordinateur).</div>`);
+        if (t === "move" && drive && x.driveOf(d.to) === drive) T.note(`<div class="alert">Vous avez <b>déplacé</b> le fichier : il n'est plus dans Documents ! Pour la clé, on <b>copie</b> : le fichier reste aussi sur l'ordinateur. La prochaine fois, utilisez <b>📄 Copier</b>, puis <b>📋 Coller</b>.</div>`);
         if (t === "copy" && d.toDrive === drive && d.src.tag === "cv") { if (T.done("copy")) G.ok("copy", "Copier un fichier sur la clé USB"); }
         if (t === "navigate" && d.folder === drive && T.is("copy") && T.done("check")) G.ok("check", "Vérifier le contenu de la clé");
         if (t === "eject") {
-          if (!T.is("copy")) { x.flash("Copiez d'abord le CV sur la clé 🙂", "info"); return; }
+          if (!T.is("copy")) { x.flash("Le CV n'est pas encore sur la clé : on éjecte seulement à la fin. Copiez d'abord <b>CV_Marie_Dupont</b> sur la clé 🙂", "info"); return; }
           ejected = true; x.removeNode(drive); drive = null;
           if (!T.is("check")) T.done("check");
           if (T.done("eject")) G.ok("eject", "Éjecter la clé avant de la retirer");
@@ -418,9 +418,9 @@
         if (ctx.isBeginner()) x.hint(x.find(n => n.tag === "cv").id, "copy");
       });
       btnUn.addEventListener("click", () => {
-        if (!T.is("copy")) { T.note(`<div class="alert">Copiez d'abord le CV sur la clé !</div>`); return; }
+        if (!T.is("copy")) { T.note(`<div class="alert">Le CV n'est pas encore sur la clé : Marie partirait sans lui. Copiez d'abord <b>CV_Marie_Dupont</b> sur la clé USB.</div>`); return; }
         if (!ejected) {
-          G.ko("eject", "Éjecter la clé avant de la retirer", "Retirer sans éjecter peut abîmer le fichier, surtout si la copie n'est pas finie.");
+          G.ko("eject", "Éjecter la clé avant de la retirer", "La clé a été retirée sans être éjectée. Cela peut abîmer le fichier : faites d'abord clic droit › Éjecter, puis retirez-la.");
           if (drive) x.removeNode(drive); drive = null; ejected = true; T.done("check"); T.done("eject");
           T.note(`<div class="alert bad">😬 Retirée sans éjecter : le fichier aurait pu être abîmé. La prochaine fois : clic droit › <b>Éjecter</b>, puis on retire.</div>`);
         }
@@ -463,10 +463,10 @@
         const set = (nz, how) => {
           z = nz; inner.style.transform = `scale(${z / 100})`; inner.style.width = `${10000 / z}%`; lab.textContent = z + " %";
           if (how === "key") usedKeys = true;
-          if (z >= 150 && T.done("in")) (usedKeys ? G.ok : G.ko)("in", "Zoomer avec Ctrl + +", "Le raccourci Ctrl + + marche sur tous les sites. Le bouton, lui, n'existe pas partout.");
+          if (z >= 150 && T.done("in")) (usedKeys ? G.ok : G.ko)("in", "Zoomer avec Ctrl + +", "Le zoom a été fait avec les boutons ＋, pas au clavier. Le raccourci Ctrl + + marche sur tous les sites : cliquez dans la page, puis essayez-le.");
           else if (T.is("in") && !T.is("out") && z < 150 && how !== "reset") { if (T.done("out")) G.ok("out", "Réduire avec Ctrl + -"); }
           else if (T.is("out") && z === 100 && how === "reset") { if (T.done("reset")) G.ok("reset", "Revenir à 100 % avec Ctrl + 0"); end(); }
-          else if (T.is("out") && z === 100) T.note(`<div class="alert">Ça marche aussi… mais essayez <b>Ctrl + 0</b> : c'est le raccourci le plus rapide pour revenir à 100 %.</div>`);
+          else if (T.is("out") && z === 100) T.note(`<div class="alert">Vous êtes bien à 100 %, mais pas avec le raccourci demandé. Le plus rapide, c'est <b>Ctrl + 0</b> (zéro) : appuyez dessus.</div>`);
         };
         const step1 = d => { const i = Z.indexOf(z); set(Z[Math.max(0, Math.min(Z.length - 1, i + d))], "key"); };
         listen(ctx, pg, "keydown", e => {
@@ -549,18 +549,18 @@
         $f("[data-back]").addEventListener("click", () => ctx.go(0));
         $f("[data-send]").addEventListener("click", async () => {
           const usb = f.panel.querySelector('[name="usb"]:checked')?.value || "", printer = $f('[data-f="printer"]').value.trim(), note = $f('[data-f="note"]').value.trim();
-          if (!usb) { $f(".mk-fb").innerHTML = `<div class="alert bad">Dites combien de prises USB vous avez trouvées 🙂</div>`; return; }
+          if (!usb) { $f(".mk-fb").innerHTML = `<div class="alert bad">Il manque le nombre de prises USB 🙂 Il est nécessaire pour l'envoi : cochez une case dans « Prises USB trouvées ».</div>`; return; }
           const c = k => $f(`[data-c="${k}"]`).checked;
           $f("[data-send]").disabled = true;
-          (usb !== "Aucune" ? G.ok : G.ko)("usb", "Repérer les prises USB", "Elles sont souvent sur le devant de l'unité centrale, ou sur le côté de l'écran ou du portable.");
-          (printer ? G.ok : G.ko)("printer", "Trouver le nom de l'imprimante", "Ctrl + P, puis la liste « Destination » (ou « Imprimante »).");
-          (c("ctrlp") ? G.ok : G.ko)("ctrlp", "Ouvrir l'impression avec Ctrl + P", "Ctrl + P marche dans le navigateur, dans un PDF, dans Word…");
-          (c("zoom") ? G.ok : G.ko)("zoom", "Zoomer et revenir à 100 %", "Ctrl + + pour agrandir, Ctrl + 0 pour revenir.");
-          (c("at") ? G.ok : G.ko)("at", "Copier-coller avec Ctrl + C / Ctrl + V", "On sélectionne le texte, puis Ctrl + C. On clique là où on veut coller, puis Ctrl + V.");
-          (c("noprint") ? G.ok : G.ko)("noprint", "Ne rien imprimer pendant l'observation", "Pour cette mission, on clique sur Annuler.");
+          (usb !== "Aucune" ? G.ok : G.ko)("usb", "Repérer les prises USB", "Aucune prise USB n'a été trouvée. Regardez sur le devant de l'unité centrale, ou sur le côté de l'écran ou du portable.");
+          (printer ? G.ok : G.ko)("printer", "Trouver le nom de l'imprimante", "Le nom de l'imprimante n'a pas été noté. Appuyez sur Ctrl + P, puis lisez la liste « Destination » (ou « Imprimante »).");
+          (c("ctrlp") ? G.ok : G.ko)("ctrlp", "Ouvrir l'impression avec Ctrl + P", "Ctrl + P n'a pas été essayé. Il marche dans le navigateur, un PDF, Word… : appuyez sur Ctrl + P, puis sur Annuler.");
+          (c("zoom") ? G.ok : G.ko)("zoom", "Zoomer et revenir à 100 %", "Le zoom n'a pas été essayé. Sur une page Internet : Ctrl + + pour agrandir, Ctrl + 0 pour revenir.");
+          (c("at") ? G.ok : G.ko)("at", "Copier-coller avec Ctrl + C / Ctrl + V", "Le copier-coller n'a pas été fait. Sélectionnez un mot, Ctrl + C, cliquez dans la barre de recherche, puis Ctrl + V.");
+          (c("noprint") ? G.ok : G.ko)("noprint", "Ne rien imprimer pendant l'observation", "La case « ne rien imprimer » n'est pas cochée. Pour cette mission, cliquez sur Annuler dans la fenêtre d'impression.");
           const text = `🖨️ Mission réelle Périphériques\n🔌 Prises USB : ${usb}\n🖨️ Imprimante : ${printer || "(non trouvée)"}\n${c("ctrlp") ? "✅" : "⬜"} Ctrl + P · ${c("zoom") ? "✅" : "⬜"} zoom · ${c("at") ? "✅" : "⬜"} copier-coller · ${c("noprint") ? "✅" : "⬜"} rien imprimé${note ? `\n💬 ${note}` : ""}`;
           try { await ctx.api.sendToTeacher?.("🖨️ Mission réelle : périphériques", text.slice(0, 1900)); }
-          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir (${esc(e.message)}). Vos réponses sont gardées : cliquez à nouveau sur 📤 Envoyer au formateur.</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "per_real", label: "J'ai utilisé les périphériques du vrai ordinateur", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Prises USB : <b>${esc(usb)}</b> · Imprimante : <b>${esc(printer || "non trouvée")}</b>` });
         });
         return;

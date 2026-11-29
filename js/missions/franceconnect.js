@@ -156,24 +156,24 @@
     if (a === "fc") { goPage(c, FC + "/choix"); onStep("fc"); return true; }
     if (a === "whatfc") { goPage(c, FC + "/aide"); onStep("what"); return true; }
     if (a === "back") { c.press("back"); return true; }
-    if (a === "create") { c.flash("Pas besoin de créer un compte : avec <b>FranceConnect</b>, on utilise un compte qu'on a déjà (impots, ameli…).", "info", 6000); onStep("create"); return true; }
-    if (a === "classic") { c.flash("Marie n'a pas de compte sur ce site. Utilisez plutôt le bouton <b>FranceConnect</b>.", "info", 5000); onStep("classic"); return true; }
+    if (a === "create") { c.flash("Pas besoin de créer un compte : avec <b>FranceConnect</b>, on utilise un compte qu'on a déjà (impots, ameli…). Utilisez plutôt le bouton « S'identifier avec FranceConnect ».", "info", 6000); onStep("create"); return true; }
+    if (a === "classic") { c.flash("Marie n'a pas de compte sur ce site : un e-mail et un mot de passe ne peuvent pas marcher ici. Utilisez plutôt le bouton <b>FranceConnect</b>, avec un compte qu'elle a déjà.", "info", 5000); onStep("classic"); return true; }
     if (a === "idp") {
       const i = idpOf(d.el.dataset.idp);
-      if (s.plus && !i.plus) { c.flash(`🔒 <b>${i.label}</b> n'est pas accepté pour ce service : il demande FranceConnect+ (une identité renforcée).`, "warn", 6000); onStep("idpRefused", i); return true; }
+      if (s.plus && !i.plus) { c.flash(`🔒 <b>${i.label}</b> n'est pas accepté pour ce service : il demande FranceConnect+ (une identité renforcée). Choisissez un compte sans la mention « non accepté ici ».`, "warn", 6000); onStep("idpRefused", i); return true; }
       W.idp = i.id; goPage(c, i.url); onStep("idp", i); return true;
     }
     if (a === "idpLogin") {
       const f = c.fields();
       if (W.idp === "impots") {
         const okId = digits(f.fid) === ME.fiscal, okPw = f.pw === ME.impotsPw;
-        if (!okId || !okPw) { showErr(c, "Numéro fiscal ou mot de passe incorrect.", { fid: f.fid }); onStep("badLogin", { okId, okPw, caps: f.pw && f.pw.toLowerCase() === ME.impotsPw.toLowerCase() && f.pw !== ME.impotsPw }); return true; }
+        if (!okId || !okPw) { showErr(c, "Numéro fiscal ou mot de passe incorrect. Recopiez-les exactement, ou utilisez « Mot de passe oublié ? ».", { fid: f.fid }); onStep("badLogin", { okId, okPw, caps: f.pw && f.pw.toLowerCase() === ME.impotsPw.toLowerCase() && f.pw !== ME.impotsPw }); return true; }
       } else if (W.idp === "ameli" && !W.ameliFill) {
-        if (digits(f.nss) !== ME.nss || f.pw !== ME.ameliPw) { showErr(c, "Identifiants incorrects."); onStep("badLogin", {}); return true; }
+        if (digits(f.nss) !== ME.nss || f.pw !== ME.ameliPw) { showErr(c, "Identifiants incorrects. (Exercice : le carnet de Marie ne contient pas d'identifiants ameli. Revenez en arrière ← et choisissez un autre compte.)"); onStep("badLogin", {}); return true; }
       }
       goPage(c, FC + "/consentement"); onStep("login"); return true;
     }
-    if (a === "lpNext") { const f = c.fields(); if (f.lpmail.trim().toLowerCase() !== ME.email) { showErr(c, "Adresse e-mail inconnue.", { lpmail: f.lpmail }); onStep("badLogin", {}); return true; } goPage(c, idpOf("laposte").url, { wait: true }); onStep("lpWait"); return true; }
+    if (a === "lpNext") { const f = c.fields(); if (f.lpmail.trim().toLowerCase() !== ME.email) { showErr(c, `Adresse e-mail inconnue. (Exercice : ce compte est relié à l'adresse de Marie, ${ME.email}. Recopiez-la lettre par lettre.)`, { lpmail: f.lpmail }); onStep("badLogin", {}); return true; } goPage(c, idpOf("laposte").url, { wait: true }); onStep("lpWait"); return true; }
     if (a === "other") { goPage(c, FC + "/choix"); onStep("other"); return true; }
     if (a === "consent") { if (W.wrongName) { goPage(c, s.host + "/erreur"); onStep("refused"); return true; } goPage(c, s.host + "/mon-espace"); onStep("connected"); return true; }
     if (a === "logout") { goPage(c, FC + "/deconnexion"); onStep("logout"); return true; }
@@ -211,13 +211,13 @@
           if (st === "what" && T.done("what")) G.ok("what", "S'informer sur FranceConnect");
           if ((st === "create" || st === "classic") && !T.is("fc")) wrong++;
           if (st === "fc" && T.is("back") && T.done("fc")) {
-            (wrong ? G.ko : G.ok)("fc", "Trouver le bouton FranceConnect", "Le bouton « S'identifier avec FranceConnect » : pas besoin de créer un compte.");
+            (wrong ? G.ko : G.ok)("fc", "Trouver le bouton FranceConnect", "Vous avez d'abord essayé « Créer un compte » ou « Se connecter ». Avec FranceConnect, pas besoin de nouveau compte : cliquez sur « S'identifier avec FranceConnect ».");
             quiz(T.slot(), { G, key: "addr", questions: [
               { q: "Regardez la barre d'adresse. Vous êtes sur…", choices: ["Le site de la mairie", "Le site de FranceConnect : franceconnect.gouv.fr", "Un site de publicité"], ok: 1, why: "En cliquant sur le bouton, on part sur <b>franceconnect.gouv.fr</b>, le site de l'État. On vérifie toujours ce nom !" },
               { q: "FranceConnect, c'est…", choices: ["Un nouveau compte avec un nouveau mot de passe", "Une façon d'entrer avec un compte que j'ai déjà (impots, ameli…)", "Un site de paiement"], ok: 1, why: "C'est comme une <b>clé passe-partout</b> : un compte que vous avez déjà ouvre de nombreux sites publics." },
               { q: "Le bouton FranceConnect se trouve…", choices: ["Sur les sites des services publics, à la page de connexion", "Dans les e-mails reçus"], ok: 0, why: "On le trouve sur la page de connexion des sites (mairie, CAF, retraite, ANTS…). Jamais dans un e-mail à cliquer." }
             ], onDone: () => { T.done("addr"); finish(ctx, G, { key: "fc_reconnaitre", label: "Je reconnais le bouton FranceConnect", intro: "Vous savez trouver le bouton FranceConnect, et vous savez qu'il mène au site de l'État, franceconnect.gouv.fr." }); } });
-          } else if (st === "fc" && !T.is("back")) T.note(`<div class="alert">Suivez l'ordre : d'abord <b>« Qu'est-ce que FranceConnect ? »</b>, puis revenez.</div>`);
+          } else if (st === "fc" && !T.is("back")) T.note(`<div class="alert">Le bouton a été cliqué un peu tôt : l'exercice commence par <b>« Qu'est-ce que FranceConnect ? »</b>, pour comprendre avant d'utiliser. Revenez en arrière (←), puis suivez l'étape marquée 👉.</div>`);
         });
       } });
     }
@@ -257,8 +257,8 @@
           cl.flash(`✅ ${w.why}`, "good", 3500); L.i++; draw();
           if (L.i >= WHO.length) end();
         } else {
-          if (!tried[w.k]) { tried[w.k] = true; G.ko("who_" + w.k, `Choisir le compte de ${w.name}`, w.why); }
-          f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert bad">Pas celui-là : ${esc(i.label)} n'est pas un compte que cette personne possède. Relisez bien.</div>`;
+          if (!tried[w.k]) { tried[w.k] = true; G.ko("who_" + w.k, `Choisir le compte de ${w.name}`, `Le compte choisi n'était pas celui de ${w.name}. ${w.why} On choisit toujours le compte que la personne possède déjà.`); }
+          f.panel.querySelector(".mk-fb").innerHTML = `<div class="alert bad">Pas celui-là : ${esc(i.label)} n'est pas un compte que cette personne possède. Sur FranceConnect, on choisit un compte qu'on a déjà : relisez la phrase sur cette personne, elle dit lequel.</div>`;
         }
         return;
       } });
@@ -297,9 +297,9 @@
         if (type !== "action") return;
         flow(c, W, d, (st, x) => {
           if (st === "fc" && T.done("fc")) G.ok("fc", "Cliquer sur le bouton FranceConnect");
-          if (st === "idp") { if (x.id === "impots") { if (T.done("idp")) (wrongIdp ? G.ko : G.ok)("idp", "Choisir son compte (impots.gouv.fr)", "Marie a un compte des impôts : c'est celui-là qu'elle choisit."); } else { wrongIdp++; c.flash("Ce n'est pas le compte de Marie : revenez en arrière et choisissez <b>impots.gouv.fr</b>.", "warn", 5000); } }
-          if (st === "badLogin") { bad++; T.note(`<div class="alert">${x.caps ? "🔠 Attention aux majuscules du mot de passe !" : !x.okId ? "🔢 Vérifiez le numéro fiscal : 13 chiffres, sans faute." : "🔑 Le mot de passe ne correspond pas : regardez le carnet, et utilisez l'œil 👁 pour vérifier."}</div>`); }
-          if (st === "login" && T.done("login")) (bad ? G.ko : G.ok)("login", "Taper ses identifiants sans erreur", "On recopie lentement, en vérifiant avec l'œil 👁.");
+          if (st === "idp") { if (x.id === "impots") { if (T.done("idp")) (wrongIdp ? G.ko : G.ok)("idp", "Choisir son compte (impots.gouv.fr)", "Vous avez d'abord choisi un autre compte. Marie possède un compte des impôts (son carnet en donne les identifiants) : choisissez impots.gouv.fr."); } else { wrongIdp++; c.flash("Ce n'est pas le compte de Marie : son carnet contient les identifiants des impôts. Revenez en arrière (←) et choisissez <b>impots.gouv.fr</b>.", "warn", 5000); } }
+          if (st === "badLogin") { bad++; T.note(`<div class="alert">${x.caps ? "🔠 Presque : les lettres du mot de passe sont bonnes, mais pas les majuscules. Pour le site, « L » et « l » sont différents : recopiez-le comme dans le carnet." : !x.okId ? "🔢 Le numéro fiscal ne correspond pas à celui du carnet : un seul chiffre différent suffit. Recopiez les 13 chiffres un par un." : "🔑 Le mot de passe ne correspond pas à celui du carnet : il doit être identique, tirets compris. Recopiez-le, puis vérifiez avec l'œil 👁."}</div>`); }
+          if (st === "login" && T.done("login")) (bad ? G.ko : G.ok)("login", "Taper ses identifiants sans erreur", "Il y a eu au moins une erreur de frappe dans le numéro fiscal ou le mot de passe. Le site exige une copie exacte : recopiez lentement depuis le carnet, en vérifiant avec l'œil 👁.");
           if (st === "connected" && T.done("consent")) { G.ok("consent", "Vérifier les informations transmises"); c.flash("✅ Retour sur le site de la mairie : Marie est identifiée, ses informations sont déjà remplies !", "good", 5000); }
           if (st === "validate" && T.is("consent") && T.done("validate")) {
             G.ok("validate", "Terminer sa démarche");
@@ -338,7 +338,7 @@
         flow(c, W, d, st => {
           if (st === "logout" && T.done("logout")) G.ok("logout", "Se déconnecter du site");
           if (st === "fcout" && T.done("fcout")) { G.ok("fcout", "Se déconnecter aussi de FranceConnect"); c.flash("✅ Les deux portes sont fermées. Fermez l'onglet.", "good", 4000); }
-          if (st === "fcstay") { if (!G.has("fcout")) G.ko("fcout", "Se déconnecter aussi de FranceConnect", "Sur un ordinateur partagé, on se déconnecte AUSSI de FranceConnect : sinon, la personne suivante entre sans mot de passe."); T.note(`<div class="alert bad">😬 Sur un ordinateur partagé, la personne suivante pourrait entrer sur d'autres sites avec <b>votre</b> FranceConnect ! Revenez en arrière (←) et choisissez « Oui ».</div>`); }
+          if (st === "fcstay") { if (!G.has("fcout")) G.ko("fcout", "Se déconnecter aussi de FranceConnect", "Vous êtes resté(e) connecté(e) à FranceConnect. Sur un ordinateur partagé, la personne suivante pourrait entrer sur d'autres sites sans mot de passe : répondez « Oui, me déconnecter de FranceConnect »."); T.note(`<div class="alert bad">😬 Vous êtes resté(e) connecté(e) à FranceConnect. Sur un ordinateur partagé, la personne suivante pourrait entrer sur d'autres sites avec <b>votre</b> FranceConnect ! Revenez en arrière (←) et choisissez « Oui, me déconnecter de FranceConnect ».</div>`); }
         });
       } });
       function end() {
@@ -374,7 +374,7 @@
             if (st === "idp" && x.id !== "impots") tries++;
             if (st === "badLogin") tries++;
             if (st === "forgot") { if (T.done("forgot")) {} }
-            if (st === "reset") { (tries ? G.ko : G.ok)("forgot", "Récupérer un mot de passe oublié", "« Mot de passe oublié ? » se trouve sur la page du compte choisi (impots.gouv.fr), pas sur FranceConnect. On évite de deviner au hasard : le compte peut se bloquer."); T.note(`<div class="alert good">✅ C'est bien sur le site du compte (impots.gouv.fr) qu'on récupère son mot de passe. FranceConnect, lui, ne connaît pas vos mots de passe.</div>`); T.slot().innerHTML = `<button type="button" class="primary" data-n>Problème suivant →</button>`; T.slot().querySelector("[data-n]").addEventListener("click", next); }
+            if (st === "reset") { (tries ? G.ko : G.ok)("forgot", "Récupérer un mot de passe oublié", "Vous avez d'abord fait un détour (autre compte, ou mot de passe tapé). « Mot de passe oublié ? » se trouve sur la page du compte choisi (impots.gouv.fr) : allez-y directement, sans deviner."); T.note(`<div class="alert good">✅ C'est bien sur le site du compte (impots.gouv.fr) qu'on récupère son mot de passe. FranceConnect, lui, ne connaît pas vos mots de passe.</div>`); T.slot().innerHTML = `<button type="button" class="primary" data-n>Problème suivant →</button>`; T.slot().querySelector("[data-n]").addEventListener("click", next); }
           });
         } });
         return;
@@ -394,7 +394,7 @@
             if (st === "refused") { continued = true; T.note(`<div class="alert bad">⚠️ Le site refuse : le nom transmis (DUPOND) ne correspond pas. Revenez à la connexion et choisissez un compte dont l'état civil est <b>exact</b> : celui des impôts.</div>`); }
             if (st === "other" || (st === "idp" && x.id === "impots")) { if (!T.is("check")) { T.note(`<div class="alert">👀 Avez-vous vu ? Le nom « DUPOND » est faux. Utilisez le compte des impôts, où le nom est juste.</div>`); } }
             if (st === "connected" && W.idp === "impots") {
-              T.done("check"); (continued ? G.ko : G.ok)("name", "Repérer une erreur dans l'état civil transmis", "Le nom transmis (DUPOND) n'était pas exact : on choisit un autre compte, puis on fera corriger le compte ameli.");
+              T.done("check"); (continued ? G.ko : G.ok)("name", "Repérer une erreur dans l'état civil transmis", "Vous avez continué avec le nom « DUPOND » : le site a refusé, car il n'était pas exact. Vérifiez le nom avant « Continuer » ; sinon, choisissez un autre compte et faites corriger le compte ameli.");
               T.note(`<div class="alert good">✅ Avec le compte des impôts, le nom est exact : Marie est reconnue. (Elle pourra faire corriger son nom auprès de l'Assurance Maladie.)</div>`);
               T.slot().innerHTML = `<button type="button" class="primary" data-n>Problème suivant →</button>`; T.slot().querySelector("[data-n]").addEventListener("click", next);
             }
@@ -456,25 +456,25 @@
       phone();
       scr.addEventListener("click", e => {
         const b = e.target.closest("[data-ph],[data-pin]"); if (!b) return;
-        if (b.dataset.ph === "no") { mode = "idle"; phone(); T.note(`<div class="alert">Vous avez refusé… mais c'était bien Marie qui se connectait ! Recommencez la connexion sur l'ordinateur.</div>`); goPage(c, idpOf("laposte").url); return; }
+        if (b.dataset.ph === "no") { mode = "idle"; phone(); T.note(`<div class="alert">Vous avez refusé… mais c'était bien Marie qui se connectait à « Mon espace formation » ! Refuser bloque la connexion : retapez l'adresse e-mail sur l'ordinateur, puis validez cette fois sur le téléphone.</div>`); goPage(c, idpOf("laposte").url); return; }
         if (b.dataset.ph === "yes") { mode = "pin"; pin = ""; phone(); return; }
         if (b.dataset.pin != null) {
           const k = b.dataset.pin; if (k === "⌫") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k; phone();
           if (pin.length === 4) {
-            if (pin !== ME.pin) { pin = ""; phone(); if (!G.has("phone")) G.ko("phone", "Valider sur le téléphone avec son code", "Le code secret se tape sans se tromper : il est personnel, on ne le donne à personne."); T.note(`<div class="alert">🔢 Code incorrect. Regardez le carnet.</div>`); return; }
+            if (pin !== ME.pin) { pin = ""; phone(); if (!G.has("phone")) G.ko("phone", "Valider sur le téléphone avec son code", "Le premier code tapé sur le téléphone n'était pas le bon. L'application n'accepte que le code secret exact : recopiez celui du carnet, chiffre par chiffre."); T.note(`<div class="alert">🔢 Code incorrect : l'application n'accepte que le code secret exact. Regardez le carnet et tapez ses 4 chiffres sur le téléphone.</div>`); return; }
             mode = "done"; phone(); if (T.done("phone") && !G.has("phone")) G.ok("phone", "Valider sur le téléphone avec son code");
             goPage(c, FC + "/consentement");
           }
           return;
         }
         if (b.dataset.ph === "tno") { mode = "idle"; phone(); if (T.done("twist")) G.ok("twist", "Refuser une demande qu'on n'a pas faite"); T.note(`<div class="alert good">👍 Bravo ! Marie n'avait rien demandé : quelqu'un essaie peut-être d'utiliser son identité. On refuse, et on change le mot de passe de sa messagerie.</div>`); end(); }
-        if (b.dataset.ph === "tyes") { mode = "idle"; phone(); if (T.done("twist")) G.ko("twist", "Refuser une demande qu'on n'a pas faite", "On ne valide QUE les demandes qu'on vient de faire soi-même. Une demande surprise = on refuse."); T.note(`<div class="alert bad">😱 Marie n'avait rien demandé ! En validant, elle a peut-être ouvert la porte à un escroc. Une demande surprise : on <b>refuse</b>, toujours.</div>`); end(); }
+        if (b.dataset.ph === "tyes") { mode = "idle"; phone(); if (T.done("twist")) G.ko("twist", "Refuser une demande qu'on n'a pas faite", "Vous avez validé une demande que Marie n'avait pas faite. Cela peut ouvrir la porte à un escroc : une demande surprise, on la refuse toujours."); T.note(`<div class="alert bad">😱 Marie n'avait rien demandé ! En validant, elle a peut-être ouvert la porte à un escroc. Une demande surprise : on <b>refuse</b>, toujours.</div>`); end(); }
       });
       c = mountFC(ctx, f.host.querySelector(".fc-br"), W, { start: SVC.form.host + "/connexion", onEvent: (type, d, cl) => {
         if (type !== "action") return;
         flow(cl, W, d, (st, x) => {
           if (st === "fc" && T.done("fc")) G.ok("fc", "Utiliser FranceConnect+");
-          if (st === "idpRefused") T.note(`<div class="alert">Ce compte n'est pas accepté ici : choisissez <b>L'Identité Numérique La Poste</b>.</div>`);
+          if (st === "idpRefused") T.note(`<div class="alert">Ce compte n'est pas accepté ici : ce service demande FranceConnect+, une identité renforcée. Choisissez <b>L'Identité Numérique La Poste</b>.</div>`);
           if (st === "lpWait") { if (T.done("idp")) G.ok("idp", "Choisir L'Identité Numérique La Poste"); later(ctx, () => { mode = "ask"; phone(); }, 900); }
           if (st === "connected" && T.done("consent")) { G.ok("consent", "Terminer la connexion"); later(ctx, () => { mode = "twist"; phone(); T.note(`<div class="alert">📱 Tiens ? Une nouvelle notification sur le téléphone de Marie… alors qu'elle n'a rien fait.</div>`); }, 2200); }
         });
@@ -523,7 +523,7 @@
         mountFC(ctx, f.host, {}, { start: "franceconnect-verification.com/connexion", onEvent: (type, d, c) => {
           if (type === "lock" || type === "addressEdit") add("addr", c);
           if (type === "action" && d.name === "clue") add(d.el.dataset.c, c);
-          if (type === "action" && d.name === "fakeSend") { if (!G.has("nofill")) G.ko("nofill", "Ne rien remplir sur un faux site", "Sur un faux site, on ne tape rien : on ferme."); c.flash("🛑 Dans la vraie vie, vos informations seraient parties chez les escrocs ! Ne remplissez jamais un formulaire arrivé par un lien.", "bad", 7000); }
+          if (type === "action" && d.name === "fakeSend") { if (!G.has("nofill")) G.ko("nofill", "Ne rien remplir sur un faux site", "Vous avez cliqué sur « Valider » sur le faux site. Dans la vraie vie, vos informations partiraient chez les escrocs : on ne tape rien, on ferme l'onglet (✕)."); c.flash("🛑 Vous avez cliqué sur « Valider » : dans la vraie vie, vos informations seraient parties chez les escrocs ! Ne remplissez jamais un formulaire arrivé par un lien : fermez l'onglet (✕).", "bad", 7000); }
           if (type === "action" && d.name !== "clue") mark();
           if ((type === "tabClose" || type === "allClosed") && T.done("leave")) {
             if (!found.size) T.done("clues");
@@ -590,17 +590,17 @@
         $f("[data-send]").addEventListener("click", async () => {
           const btn = f.panel.querySelector('[name="btn"]:checked')?.value || "", addr = f.panel.querySelector('[name="addr"]:checked')?.value || "";
           const idps = [...f.panel.querySelectorAll("[data-idp]:checked")].map(i => i.value), note = $f('[data-f="note"]').value.trim();
-          if (!btn || !addr) { $f(".mk-fb").innerHTML = `<div class="alert bad">Répondez aux deux premières questions 🙂</div>`; return; }
+          if (!btn || !addr) { $f(".mk-fb").innerHTML = `<div class="alert bad">Il manque une réponse aux deux premières questions (le bouton, l'adresse). Le formateur en a besoin pour vous aider : cochez-les, puis cliquez sur « Envoyer au formateur » 🙂</div>`; return; }
           const c = k => $f(`[data-c="${k}"]`).checked;
           $f("[data-send]").disabled = true;
-          (btn === "Oui" ? G.ok : G.ko)("btn", "Trouver le bouton FranceConnect sur un vrai site", "Il est sur la page de connexion. On cherchera ensemble !");
-          (addr === "franceconnect.gouv.fr" ? G.ok : G.ko)("addr", "Vérifier l'adresse franceconnect.gouv.fr", "Après le clic, l'adresse doit contenir franceconnect.gouv.fr.");
-          (idps.length ? G.ok : G.ko)("idps", "Repérer les comptes proposés", "Sur la page FranceConnect, la liste des comptes possibles.");
-          (c("nothing") ? G.ok : G.ko)("nothing", "Ne rien taper pendant l'observation", "Pour cette mission, on observe seulement.");
-          (c("mine") ? G.ok : G.ko)("mine", "Savoir quel compte j'utiliserais", "Réfléchissons ensemble : impots, ameli, La Poste… lequel avez-vous déjà ?");
+          (btn === "Oui" ? G.ok : G.ko)("btn", "Trouver le bouton FranceConnect sur un vrai site", "Le bouton FranceConnect n'a pas été trouvé, ce n'est pas grave. Il se trouve en général sur la page de connexion du site : on le cherchera ensemble !");
+          (addr === "franceconnect.gouv.fr" ? G.ok : G.ko)("addr", "Vérifier l'adresse franceconnect.gouv.fr", "L'adresse franceconnect.gouv.fr n'a pas été repérée. C'est elle qui montre qu'on est sur le vrai FranceConnect : après le clic, regardez la barre d'adresse.");
+          (idps.length ? G.ok : G.ko)("idps", "Repérer les comptes proposés", "Aucun compte proposé n'a été coché. Cette liste montre avec quels comptes on peut se connecter : la prochaine fois, lisez-la sur la page FranceConnect, sans cliquer.");
+          (c("nothing") ? G.ok : G.ko)("nothing", "Ne rien taper pendant l'observation", "La case « Je n'ai choisi aucun compte… » n'était pas cochée. Ici, on observe seulement : si vous avez tapé quelque chose, parlez-en au formateur ✋");
+          (c("mine") ? G.ok : G.ko)("mine", "Savoir quel compte j'utiliserais", "Vous n'avez pas encore repéré votre propre compte. Avec FranceConnect, on utilise un compte qu'on a déjà : impots, ameli, La Poste… lequel avez-vous ? Réfléchissons-y ensemble.");
           const text = `🇫🇷 Mission réelle FranceConnect\n🌐 Site : ${r.site}\n🔵 Bouton trouvé : ${btn}\n🔗 Adresse après clic : ${addr}\n🔑 Comptes vus : ${idps.join(", ") || "(aucun coché)"}\n${c("nothing") ? "✅" : "⬜"} rien tapé · ${c("mine") ? "✅" : "⬜"} je sais quel compte j'utiliserais${note ? `\n💬 ${note}` : ""}`;
           try { await ctx.api.sendToTeacher?.(`🇫🇷 Mission réelle : FranceConnect`, text.slice(0, 1900)); }
-          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir (${esc(e.message)}) : ce n'est pas une erreur de votre part. Cliquez à nouveau sur « Envoyer au formateur ».</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "fc_real", label: "J'ai observé FranceConnect sur un vrai site", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Site : <b>${esc(r.site)}</b> · Bouton : <b>${esc(btn)}</b> · Adresse : <b>${esc(addr)}</b>` });
         });
         return;

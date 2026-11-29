@@ -71,15 +71,15 @@
           b.addEventListener("pointerdown", e => {
             if (lock || (e.button !== 0 && e.button !== 2)) return;
             const o = set[+b.dataset.k], want = r.t === "left" ? 0 : 2;
-            if (!o.target) { tries++; fb.innerHTML = kindly(`Ce n'est pas le bon objet. Relisez : « ${plain(r.p)} ».`); return; }
+            if (!o.target) { tries++; fb.innerHTML = kindly(`Ce n'est pas l'objet demandé. La consigne dit : « ${plain(r.p)} ». Repérez la forme et la couleur, puis faites le geste sur cet objet-là.`); return; }
             if (e.button !== want) {
               tries++;
-              fb.innerHTML = kindly(r.t === "left" ? "Ici, il faut le bouton de <b>gauche</b>, sous l'index." : "Ici, il faut le bouton de <b>droite</b>, sous le majeur : c'est lui qui ouvre le menu.");
+              fb.innerHTML = kindly(r.t === "left" ? "Vous avez fait un clic droit, qui ouvre un menu. La consigne demande un clic <b>gauche</b> : le bouton sous l'index." : "Vous avez fait un clic gauche, qui agit tout de suite. La consigne demande un clic <b>droit</b> : le bouton sous le majeur, celui qui ouvre le menu.");
               return;
             }
             lock = true;
             b.classList.add("ok");
-            (tries ? G.ko : G.ok)(`cm4_${i}`, `Consigne ${i + 1} : ${plain(r.p)}`, tries ? "Réussi, mais après une erreur : relisez la consigne avant d'agir." : "");
+            (tries ? G.ko : G.ok)(`cm4_${i}`, `Consigne ${i + 1} : ${plain(r.p)}`, tries ? "Réussi après un essai à côté (mauvais objet ou mauvais bouton). La consigne donne l'objet et le geste : lisez les deux, puis agissez." : "");
             fb.innerHTML = good("✅ Bravo ! Consigne suivante…");
             later(ctx, () => { i++; if (i < TROIS.length) show(); else end(); }, 900);
           });
@@ -123,7 +123,7 @@
       const ok = () => {
         if (locked) return; locked = true;
         const st = STEPS[s];
-        (errs ? G.ko : G.ok)(st.k, plain(st.label), errs ? "Un piège de lecture : relisez la consigne avant de cliquer." : "");
+        (errs ? G.ko : G.ok)(st.k, plain(st.label), errs ? "Le piège a fonctionné une fois : un nom voisin, une extension ou un autre bouton. Lisez la consigne en entier, puis vérifiez le nom avant de cliquer." : "");
         fb.innerHTML = good("✅ Bien lu !");
         later(ctx, () => { s++; errs = 0; fb.innerHTML = ""; if (s < STEPS.length) run(); else end(); }, 900);
       };
@@ -136,26 +136,26 @@
       const STEPS = [
         { k: "cm6_p0", label: "Cliquez sur le dossier <b>Images</b> (pas sur Documents)",
           run: (ok, bad) => pickCards(["Documents", "Images", "Téléchargements", "Bureau"].map(folderCard), x => x.name === "Images",
-            x => bad(`La consigne dit « Images ». Vous avez cliqué sur « ${x.name} ».`), ok) },
+            x => bad(`Vous avez cliqué sur « ${x.name} », mais la consigne demande le dossier « Images ». Lisez le nom sous chaque dossier, puis cliquez sur Images.`), ok) },
         { k: "cm6_p1", label: "Cliquez sur le fichier qui se termine par <b>.pdf</b>",
           run: (ok, bad) => pickCards(["Lettre.docx", "Notes.txt", "Vacances.jpg", "Musique.mp3", "Rapport.pdf", "Budget.xlsx"].map(fileCard),
-            x => x.name.endsWith(".pdf"), () => bad("Lisez bien l'extension : c'est <b>.pdf</b>."), ok) },
+            x => x.name.endsWith(".pdf"), () => bad("Ce fichier ne se termine pas par <b>.pdf</b>. L'extension, c'est le petit mot après le point, à la fin du nom : cherchez celui qui finit par .pdf."), ok) },
         { k: "cm6_p2", label: "Cliquez sur le fichier qui se termine par <b>.jpg</b>",
           run: (ok, bad) => pickCards(["Lettre.docx", "Notes.txt", "Rapport.pdf", "Musique.mp3", "Photo.jpg", "Budget.xlsx"].map(fileCard),
-            x => x.name.endsWith(".jpg"), () => bad("Lisez bien l'extension : c'est <b>.jpg</b>."), ok) },
+            x => x.name.endsWith(".jpg"), () => bad("Ce fichier ne se termine pas par <b>.jpg</b>. L'extension, c'est le petit mot après le point, à la fin du nom : cherchez celui qui finit par .jpg."), ok) },
         { k: "cm6_p3", label: "Faites un <b>clic droit</b> sur <b>Vacances_2024.jpg</b>, puis choisissez <b>Ouvrir</b>",
           run: (ok, bad) => {
             const photos = ["Vacances_2020.jpg", "Vacances_2021.jpg", "Vacances_2022.jpg", "Vacances_2023.jpg", "Vacances_2024.jpg"].map(fileCard);
             stage.innerHTML = `<div class="cm-cards">${photos.map((x, k) => `<button type="button" class="cm-card cm-ctx" data-k="${k}">${x.html}</button>`).join("")}</div>`;
             stage.querySelectorAll(".cm-card").forEach(b => {
-              b.addEventListener("click", () => { b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 700); bad("Ici, il faut un <b>clic droit</b> pour ouvrir le menu."); });
+              b.addEventListener("click", () => { b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 700); bad("Vous avez fait un clic gauche : il n'ouvre pas le menu. Faites un <b>clic droit</b> (bouton sous le majeur) sur Vacances_2024.jpg, puis choisissez Ouvrir."); });
               b.addEventListener("contextmenu", e => {
                 e.preventDefault();
                 const x = photos[+b.dataset.k];
                 ctxMenu(ctx, stage, e, ["📂 Ouvrir", "✏️ Renommer"], idx => {
                   if (idx == null) return;
-                  if (x.name !== "Vacances_2024.jpg") return bad(`La consigne dit <b>Vacances_2024.jpg</b>. Vous avez cliqué sur « ${x.name} ».`);
-                  if (idx !== 0) return bad("La consigne dit : choisissez <b>Ouvrir</b>, pas « Renommer ».");
+                  if (x.name !== "Vacances_2024.jpg") return bad(`Vous avez choisi « ${x.name} » : les noms se ressemblent, seule l'année change. La consigne demande <b>Vacances_2024.jpg</b> : vérifiez l'année avant le clic droit.`);
+                  if (idx !== 0) return bad("Vous avez choisi « Renommer » dans le menu. La consigne demande <b>Ouvrir</b> : refaites un clic droit sur Vacances_2024.jpg, puis cliquez sur 📂 Ouvrir.");
                   b.classList.add("ok"); stage.querySelectorAll(".cm-card").forEach(c => { c.disabled = true; }); ok();
                 });
               });
@@ -163,7 +163,7 @@
           } },
         { k: "cm6_p4", label: "Cliquez sur <b>Valider</b>, pas sur Annuler",
           run: (ok, bad) => pickCards([{ name: "Annuler", html: `<span class="cm-btn">Annuler</span>` }, { name: "Valider", html: `<span class="cm-btn primary">Valider</span>` }],
-            x => x.name === "Valider", x => bad(`La consigne dit « Valider », pas « ${x.name} ».`), ok) }
+            x => x.name === "Valider", x => bad(`Vous avez cliqué sur « ${x.name} ». Les deux boutons sont côte à côte, mais la consigne demande « Valider » : lisez le mot sur chaque bouton, puis cliquez.`), ok) }
       ];
 
       function end() {
@@ -232,21 +232,21 @@
         }));
         stage.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => {
           if (b.disabled) return;
-          if (!sel) { fb.innerHTML = `<div class="alert">Cliquez d'abord sur un fichier, puis sur son étiquette.</div>`; return; }
+          if (!sel) { fb.innerHTML = `<div class="alert">Aucun fichier n'est choisi : l'étiquette ne sait pas où aller. Cliquez d'abord sur un fichier, puis sur son étiquette.</div>`; return; }
           if (b.dataset.l === PAIRS.find(p => p.f === sel).label) {
             matched++;
             const fileBtn = stage.querySelector(`[data-f="${sel}"]`);
             fileBtn.classList.remove("sel"); fileBtn.classList.add("ok"); fileBtn.disabled = true;
             b.classList.add("ok"); b.disabled = true; sel = null;
             if (matched === PAIRS.length) {
-              (errs ? G.ko : G.ok)("cm6_match", "Associer chaque fichier à son extension", errs ? "Relisez l'extension : elle indique le type de fichier." : "");
+              (errs ? G.ko : G.ok)("cm6_match", "Associer chaque fichier à son extension", errs ? "Une étiquette a été posée sur le mauvais fichier. L'extension, à la fin du nom, dit le type : .docx Word, .pdf figé, .jpg photo, .txt texte brut." : "");
               fb.innerHTML = good("✅ Toutes les étiquettes sont bien placées !");
               later(ctx, questions, 1000);
             }
           } else {
             errs++;
             b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 700);
-            fb.innerHTML = kindly(`Relisez l'extension : « ${sel} » se termine par <b>.${sel.split(".").pop()}</b>.`);
+            fb.innerHTML = kindly(`Cette étiquette ne correspond pas à « ${sel} ». Son nom se termine par <b>.${sel.split(".").pop()}</b> : cliquez sur l'étiquette qui commence par .${sel.split(".").pop()}.`);
           }
         }));
       };
@@ -315,7 +315,7 @@
       const miss = (k, msg) => { tErr[k] = (tErr[k] || 0) + 1; T.note(kindly(msg)); };
       const complete = k => {
         if (T.next?.k !== k || !T.done(k)) return;
-        (tErr[k] ? G.ko : G.ok)(`cm6_arb_${k}`, plain(LABEL[k]), tErr[k] ? "Un détour avant de réussir : pas grave, on s'y habitue." : "");
+        (tErr[k] ? G.ko : G.ok)(`cm6_arb_${k}`, plain(LABEL[k]), tErr[k] ? "Réussi après un détour (autre dossier ou autre bouton). Avant de cliquer, lisez le nom du dossier et le geste demandés : +, double-clic, ← Précédent ou ↑ Parent." : "");
         T.note(good("✅ Très bien !"));
         if (T.all) later(ctx, end, 900);
       };
@@ -357,7 +357,7 @@
           const node = findNode(TREE, tog.dataset.tog), was = expanded.has(node);
           if (was) expanded.delete(node); else expanded.add(node);
           if (!was && node.n === "Documents") complete("plus");
-          else if (!was && T.next?.k === "plus") miss("plus", "Cherchez le <b>+</b> à côté de <b>Documents</b>.");
+          else if (!was && T.next?.k === "plus") miss("plus", "Vous avez déplié un autre dossier. La consigne demande <b>Documents</b> : cliquez sur le <b>+</b> juste à gauche de son nom, dans l'arbre.");
           return draw();
         }
         if (nav) return go(findNode(TREE, nav.dataset.nav));
@@ -366,7 +366,7 @@
           if (!hist.length) return;
           cur = hist.pop();
           if (cur.n === "Maison") complete("back");
-          else if (T.next?.k === "back") miss("back", "Vous n'êtes pas dans <b>Maison</b>. Le bouton <b>←</b> revient pas à pas aux endroits d'avant.");
+          else if (T.next?.k === "back") miss("back", "Vous n'êtes pas dans <b>Maison</b> : <b>← Précédent</b> recule d'un seul endroit à chaque clic. Regardez le chemin en haut de la fenêtre, puis rejoignez Maison.");
           return draw();
         }
         if (up) {
@@ -374,7 +374,7 @@
           if (!p) return;
           cur = p;
           if (cur.n === "Documents") complete("up");
-          else if (T.next?.k === "up") miss("up", "Vous n'êtes pas dans <b>Documents</b>. Le bouton <b>↑</b> remonte d'un seul niveau.");
+          else if (T.next?.k === "up") miss("up", "Vous n'êtes pas dans <b>Documents</b> : <b>↑ Parent</b> remonte d'un seul niveau à chaque clic. Regardez le chemin en haut de la fenêtre, puis rejoignez Documents.");
           return draw();
         }
       });
@@ -383,8 +383,8 @@
         if (!item) return;
         const node = findNode(TREE, item.dataset.item);
         if (node.f) return;
-        if (T.next?.k === "open" && node.n !== "Documents") return miss("open", "Ce n'est pas le bon dossier : double-cliquez sur <b>Documents</b>.");
-        if (T.next?.k === "deep" && node.n !== "Maison" && node.n !== "Factures") return miss("deep", "Cherchez <b>Maison</b>, puis <b>Factures</b>.");
+        if (T.next?.k === "open" && node.n !== "Documents") return miss("open", "Ce dossier n'est pas Documents. La consigne demande d'ouvrir <b>Documents</b> : double-cliquez sur son nom, dans la partie droite de la fenêtre.");
+        if (T.next?.k === "deep" && node.n !== "Maison" && node.n !== "Factures") return miss("deep", "Ce dossier n'est ni Maison ni Factures. <b>Factures</b> est rangé dans <b>Maison</b> : double-cliquez d'abord sur Maison, puis sur Factures.");
         go(node);
       });
 
@@ -425,7 +425,7 @@
       const miss = (k, msg) => { tErr[k] = (tErr[k] || 0) + 1; T.note(kindly(msg)); };
       const complete = k => {
         if (T.next?.k !== k || !T.done(k)) return;
-        (tErr[k] ? G.ko : G.ok)(`cm6_cor_${k}`, plain(LABEL[k]), tErr[k] ? "Un détour avant de réussir : on relit le menu et les icônes." : "");
+        (tErr[k] ? G.ko : G.ok)(`cm6_cor_${k}`, plain(LABEL[k]), tErr[k] ? "Réussi après un détour (autre fichier, autre ligne du menu ou autre bouton). Avant de cliquer, relisez le nom du fichier et la ligne du menu demandés." : "");
         T.note(good("✅ Très bien !"));
         if (T.all) later(ctx, end, 900);
         else draw();
@@ -433,11 +433,11 @@
       const deleteFile = name => {
         if (T.is("del")) return;
         if (name === COPIE) { docs = docs.filter(x => x !== name); trash.push(name); complete("del"); return; }
-        miss("del", `Ce n'est pas le doublon. On ne supprime que « ${COPIE} », celui qui a « (copie) » dans son nom.`);
+        miss("del", `Ce fichier n'est pas le doublon : on le garde. Supprimez seulement « ${COPIE} », celui qui a « (copie) » dans son nom.`);
       };
       const restore = () => {
-        if (!sel) return miss("restore", "Cliquez d'abord sur le fichier de la corbeille, puis sur <b>Restaurer</b>.");
-        if (sel !== COPIE) return miss("restore", `Ce n'est pas le doublon. Restaurez « ${COPIE} ».`);
+        if (!sel) return miss("restore", `Aucun fichier n'est choisi dans la corbeille : Restaurer ne sait pas lequel ramener. Cliquez d'abord sur « ${COPIE} », puis sur <b>Restaurer</b>.`);
+        if (sel !== COPIE) return miss("restore", `Vous avez choisi « ${sel} », qui n'est pas le doublon supprimé tout à l'heure. Cliquez sur « ${COPIE} », puis sur <b>Restaurer</b>.`);
         trash = trash.filter(x => x !== sel); docs.push(sel); sel = null;
         complete("restore");
       };
@@ -463,7 +463,7 @@
           ctxMenu(ctx, stage, e, ["📂 Ouvrir", "✏️ Renommer", "🗑️ Supprimer"], idx => {
             if (idx == null) return;
             if (idx === 2) return deleteFile(name);
-            if (!T.is("del")) miss("del", "Pour supprimer, choisissez la <b>troisième</b> ligne du menu : 🗑️ Supprimer.");
+            if (!T.is("del")) miss("del", "Vous avez choisi une autre ligne du menu (Ouvrir ou Renommer). Pour supprimer, c'est la <b>troisième</b> : 🗑️ Supprimer.");
           });
         } else if (tr && !dialog) {
           e.preventDefault();
@@ -484,7 +484,7 @@
           dialog = false;
           if (dlg.dataset.dlg === "cancel") { complete("empty"); return draw(); }
           if (T.is("empty")) return draw();
-          miss("empty", "Vider, c'est définitif : ici, on annule. Cliquez sur <b>Annuler</b>.");
+          miss("empty", "Vous avez cliqué sur Vider : en vrai, tout serait effacé pour toujours (ici, rien n'a bougé). Refaites un clic droit sur la Corbeille, « Vider la corbeille », puis <b>Annuler</b>.");
           return draw();
         }
       });
@@ -510,10 +510,10 @@
   const diag = (exp, typed) => {
     const t = clean(typed);
     if (t === exp) return null;
-    if (noAcc(t) === noAcc(exp)) return "Il manque un ou plusieurs accents (é, è, ç…).";
-    if (t.toLowerCase() === exp.toLowerCase()) return "Presque ! Il y a une majuscule à revoir.";
-    if (t.replace(/ /g, "") === exp.replace(/ /g, "")) return "Les espaces ne sont pas au bon endroit : un espace entre les mots, et un avant le « ? ».";
-    return "Quelque chose est différent : comparez lettre par lettre avec le modèle.";
+    if (noAcc(t) === noAcc(exp)) return "Les lettres sont là, mais un accent manque ou diffère du modèle. Vérifiez chaque accent : é = 2, è = 7, à = 0, ç = 9, ù à droite du m.";
+    if (t.toLowerCase() === exp.toLowerCase()) return "Presque ! Une lettre est en majuscule au lieu de minuscule, ou l'inverse. Comparez avec le modèle : la majuscule se fait avec Maj + la lettre.";
+    if (t.replace(/ /g, "") === exp.replace(/ /g, "")) return "Toutes les lettres sont là, mais les espaces diffèrent du modèle. Il faut un espace entre les mots, et un avant le « ? » : ajoutez-les avec la barre d'Espace.";
+    return "Une ou plusieurs lettres diffèrent du modèle. Comparez mot par mot, en suivant le modèle du doigt, puis corrigez.";
   };
 
   R("cm_dictees", {

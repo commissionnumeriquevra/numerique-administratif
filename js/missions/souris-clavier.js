@@ -114,9 +114,9 @@
           S.innerHTML = pos.map(([x, y], i) => `<span class="sc-bub b${i}" style="left:${x}%;top:${y}%" data-b="${i}"><span>😴</span></span>`).join("") + `<div class="sc-stage-note">💤 Passez simplement la flèche dessus…</div>`;
           S.querySelectorAll("[data-b]").forEach(b => b.addEventListener("pointerenter", () => {
             if (b.classList.contains("awake")) return; b.classList.add("awake"); b.firstChild.textContent = "😊";
-            if (++awake === 5 && T.done("wake")) { (early > 2 ? G.ko : G.ok)("wake", "Viser sans cliquer", "Pour viser, on déplace seulement la souris : pas besoin de cliquer."); T.note(good("✅ Toutes les bulles sont réveillées ! La flèche suit votre main.")); later(ctx, next, 1100); }
+            if (++awake === 5 && T.done("wake")) { (early > 2 ? G.ko : G.ok)("wake", "Viser sans cliquer", "Des clics ont été faits pendant la visée. Les bulles se réveillent rien qu'en passant la flèche dessus : faites seulement glisser la souris, sans cliquer."); T.note(good("✅ Toutes les bulles sont réveillées ! La flèche suit votre main.")); later(ctx, next, 1100); }
           }));
-          S.onclick = () => { if (T.is("wake")) return; early++; if (early === 2) T.note(kindly("Pas besoin de cliquer pour l'instant : on <b>vise</b> seulement, en faisant glisser la souris sur la table.")); };
+          S.onclick = () => { if (T.is("wake")) return; early++; if (early === 2) T.note(kindly("Vous avez cliqué. Ici, les bulles se réveillent rien qu'en passant la flèche dessus : faites seulement <b>glisser</b> la souris sur la table, sans cliquer.")); };
         },
         pop() {
           S.onclick = null;
@@ -125,16 +125,16 @@
           const show = () => {
             if (k >= n) {
               S.innerHTML = `<div class="sc-stage-msg">🎉 ${n} bulles éclatées${miss ? ` (${miss} clic${miss > 1 ? "s" : ""} à côté)` : ", sans un clic à côté"} !</div>`;
-              if (T.done("pop")) (miss <= Math.ceil(n / 3) ? G.ok : G.ko)("pop", "Cliquer sur une cible", "Je vise d'abord, je clique ensuite, sans bouger la souris pendant le clic.");
+              if (T.done("pop")) (miss <= Math.ceil(n / 3) ? G.ok : G.ko)("pop", "Cliquer sur une cible", "Plusieurs clics sont tombés à côté des bulles. Si la souris bouge pendant le clic, on rate la cible : posez d'abord la flèche sur la bulle, puis cliquez sans bouger.");
               return later(ctx, next, 1300);
             }
             const s = Math.round(120 - (120 - min) * (k / (n - 1)));
             S.innerHTML = `<button type="button" class="sc-bub awake pop b${k % 5}" style="left:${10 + Math.random() * 80}%;top:${18 + Math.random() * 64}%;width:${s}px;height:${s}px" aria-label="Bulle ${k + 1} sur ${n}"><span>😊</span></button><div class="sc-stage-note">Bulle ${k + 1} / ${n}</div>`;
           };
           S.onpointerdown = e => {
-            if (e.button !== 0) { if (e.button === 2) T.note(kindly("Ça, c'était le bouton de <b>droite</b>. Pour éclater la bulle, c'est le bouton de <b>gauche</b>, sous l'index.")); return; }
+            if (e.button !== 0) { if (e.button === 2) T.note(kindly("Vous avez appuyé sur le bouton de <b>droite</b> : il sert à ouvrir un menu. Pour éclater la bulle, c'est le bouton de <b>gauche</b>, sous l'index.")); return; }
             if (e.target.closest(".sc-bub")) { k++; show(); }
-            else { miss++; if (miss === 3) T.note(kindly("Prenez le temps de <b>poser la flèche sur la bulle</b> avant de cliquer. Et on ne bouge plus la souris pendant le clic.")); }
+            else { miss++; if (miss === 3) T.note(kindly("Trois clics sont tombés à côté de la bulle, qui rapetisse peu à peu. Prenez le temps de <b>poser la flèche dessus</b>, puis cliquez sans bouger la souris.")); }
           };
           S.oncontextmenu = e => e.preventDefault();
           show();
@@ -144,12 +144,12 @@
           const rounds = [["Suivant", ["Annuler", "Suivant", "Fermer"]], ["Non", ["Oui", "Non", "Plus tard"]], ["Valider", ["Valider", "Effacer", "Retour"]]];
           let i = 0, err = 0;
           const show = () => {
-            if (i >= rounds.length) { S.innerHTML = `<div class="sc-stage-msg">👀 Bien lu !</div>`; if (T.done("read")) (err ? G.ko : G.ok)("read", "Lire le bouton avant de cliquer", "Avant chaque clic, on lit le mot écrit sur le bouton."); return later(ctx, next, 900); }
+            if (i >= rounds.length) { S.innerHTML = `<div class="sc-stage-msg">👀 Bien lu !</div>`; if (T.done("read")) (err ? G.ko : G.ok)("read", "Lire le bouton avant de cliquer", "Un bouton voisin a été cliqué. Les boutons changent de place à chaque fois : lisez le mot écrit dessus, puis cliquez."); return later(ctx, next, 900); }
             const [want, list] = rounds[i];
             S.innerHTML = `<div class="sc-ask">Cliquez sur le bouton <b>« ${want} »</b></div><div class="sc-btns">${shuffle(list).map(x => `<button type="button" class="sc-btn" data-v="${x}">${x}</button>`).join("")}</div>`;
             S.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
               if (b.dataset.v === want) { i++; T.note(""); show(); }
-              else { err++; b.classList.add("ko"); T.note(kindly(`Vous avez cliqué sur « ${esc(b.dataset.v)} ». Avant de cliquer, on <b>lit</b> le mot écrit sur le bouton.`)); }
+              else { err++; b.classList.add("ko"); T.note(kindly(`Vous avez cliqué sur « ${esc(b.dataset.v)} », mais la consigne demande « ${want} ». <b>Lisez</b> le mot écrit sur chaque bouton, puis cliquez sur celui-là.`)); }
             }));
           };
           show();
@@ -203,16 +203,16 @@
       };
       const act = (o, what) => { // ce qui se passe vraiment
         const cur = T.next?.k;
-        if (o === "door" && what === "open") { st.door = true; O("door").querySelector(".sc-ico").textContent = "🚪✨"; say("🚪 La porte s'ouvre… il y a un joli jardin 🌷"); if (cur === "door") done("door", "Agir avec le clic gauche", "Le clic gauche agit : il ouvre, il valide."); return; }
-        if (o === "box" && what === "shake") { O("box").classList.remove("shake"); void O("box").offsetWidth; O("box").classList.add("shake"); say("🫨 Gling-gling… On dirait quelque chose de fragile !"); if (cur === "shake") done("shake", "Trouver une action dans le menu du clic droit", "« Secouer » n'existe que dans le menu du clic droit : il montre toutes les options."); return; }
+        if (o === "door" && what === "open") { st.door = true; O("door").querySelector(".sc-ico").textContent = "🚪✨"; say("🚪 La porte s'ouvre… il y a un joli jardin 🌷"); if (cur === "door") done("door", "Agir avec le clic gauche", "Un autre objet a été cliqué avant la porte. Le clic gauche agit tout de suite : on suit l'étape marquée « 👉 », puis un clic gauche sur le bon objet."); return; }
+        if (o === "box" && what === "shake") { O("box").classList.remove("shake"); void O("box").offsetWidth; O("box").classList.add("shake"); say("🫨 Gling-gling… On dirait quelque chose de fragile !"); if (cur === "shake") done("shake", "Trouver une action dans le menu du clic droit", "Le colis a reçu un clic gauche, qui agit sans montrer les options. « Secouer » se trouve dans le menu : clic droit sur le colis, puis « Secouer »."); return; }
         if (o === "box" && what === "open") {
-          if (cur !== "open") { err(cur); say("📦 Pas encore ! Le colis s'ouvrira à la fin. Suivez l'étape marquée « 👉 À vous »"); return; }
-          st.box = true; O("box").querySelector(".sc-ico").textContent = "🎁"; say("🎁 Surprise : un livre de la médiathèque, et un mot : « Bravo ! »"); done("open", "Agir avec le clic gauche", "Le clic gauche agit : il ouvre, il valide."); return;
+          if (cur !== "open") { err(cur); say("📦 Pas encore ! Le colis s'ouvre à la dernière étape. Faites d'abord l'étape marquée « 👉 » dans la liste."); return; }
+          st.box = true; O("box").querySelector(".sc-ico").textContent = "🎁"; say("🎁 Surprise : un livre de la médiathèque, et un mot : « Bravo ! »"); done("open", "Agir avec le clic gauche", "Le colis s'est ouvert après un détour. Le clic gauche agit directement : un seul clic gauche sur le colis suffit."); return;
         }
         if (o === "photo" && (what === "right" || what === "left")) {
           st.rot += what === "right" ? 90 : -90; O("photo").querySelector(".sc-ico").style.setProperty("--r", st.rot + "deg");
           if (cur !== "rotate") return say("↻ La photo a tourné.");
-          if (st.rot % 360 === 0) { say("🙂 Mamie est à l'endroit !"); done("rotate", "Faire pivoter une photo (clic droit)", "Clic droit sur la photo › Faire pivoter : on la redresse."); }
+          if (st.rot % 360 === 0) { say("🙂 Mamie est à l'endroit !"); done("rotate", "Faire pivoter une photo (clic droit)", "La photo a reçu un clic gauche, qui l'ouvre seulement. Pour la tourner : clic droit sur la photo, puis « Faire pivoter à droite », jusqu'à ce qu'elle soit à l'endroit."); }
           else say("↻ Elle a tourné d'un quart de tour… pas encore à l'endroit : encore une fois !");
           return;
         }
@@ -228,7 +228,7 @@
         el.addEventListener("click", () => {
           const cur = T.next?.k;
           if (cur === "shake" && o === "box" || cur === "rotate" && o === "photo" || cur === "esc" && o === "door") {
-            err(cur); T.note(kindly("Le clic <b>gauche</b> agit tout de suite. Pour voir les <b>options</b>, c'est le bouton de <b>droite</b>, sous le majeur 🖱️➡️"));
+            err(cur); T.note(kindly("Vous avez fait un clic <b>gauche</b> : il agit tout de suite, sans montrer les options. Pour voir le menu, faites un clic <b>droit</b>, avec le bouton sous le majeur 🖱️➡️"));
             if (o === "photo") return act("photo", "open");
             if (o === "door") return say("🚪 La porte est déjà ouverte.");
             return;
@@ -240,11 +240,11 @@
         el.addEventListener("contextmenu", e => {
           e.preventDefault();
           const cur = T.next?.k;
-          if (cur === "door" || cur === "open") { T.note(kindly(`Ici, on veut simplement <b>agir</b> : un clic <b>gauche</b> suffit. Mais le menu ne casse rien : choisissez « Ouvrir », ou fermez-le avec Échap.`)); }
+          if (cur === "door" || cur === "open") { T.note(kindly(`Vous avez ouvert le menu du clic droit. Cette étape demande seulement d'<b>agir</b> : un clic <b>gauche</b> suffit. Le menu ne casse rien : choisissez « Ouvrir », ou fermez-le avec Échap.`)); }
           ctxMenu(ctx, S, e, MENUS[o], (i, how) => {
-            if (i == null) { if (T.next?.k === "esc") { T.note(good(`✅ Menu refermé ${how === "esc" ? "avec Échap" : "d'un clic à côté"} : rien n'a changé.`)); done("esc", "Refermer un menu sans rien choisir", "La touche Échap (ou un clic à côté) referme un menu sans rien faire."); } return; }
+            if (i == null) { if (T.next?.k === "esc") { T.note(good(`✅ Menu refermé ${how === "esc" ? "avec Échap" : "d'un clic à côté"} : rien n'a changé.`)); done("esc", "Refermer un menu sans rien choisir", "Une action a été choisie au lieu de refermer le menu. Échap (ou un clic à côté) referme un menu sans rien changer : c'est la sortie de secours."); } return; }
             const what = KEYS[o][i];
-            if (T.next?.k === "esc") { err("esc"); T.note(kindly("Vous avez choisi une action. Cette fois, on referme le menu <b>sans rien choisir</b> : touche <b>Échap</b>, ou un clic à côté du menu.")); }
+            if (T.next?.k === "esc") { err("esc"); T.note(kindly("Vous avez choisi une action dans le menu. Cette étape demande de le refermer <b>sans rien choisir</b> : refaites un clic droit sur la porte, puis touche <b>Échap</b> ou un clic à côté du menu.")); }
             if (what === "open" && o === "door") { act("door", "open"); return; }
             act(o, what);
           });
@@ -292,11 +292,11 @@
           let n = 0, slow = 0, lastClick = 0;
           S.innerHTML = `<div class="sc-star" tabindex="0" role="button" aria-label="Étoile"><span>⭐</span></div><div class="sc-stage-note"><b class="sc-n">0</b> / 3 double-clics</div>`;
           const star = S.querySelector(".sc-star");
-          star.addEventListener("click", () => { const now = Date.now(), gap = now - lastClick; lastClick = now; if (gap > 550 && gap < 1600) { slow++; T.note(kindly("Presque ! Les deux clics doivent être <b>plus rapprochés</b> : toc-toc, sans pause entre les deux.")); } });
+          star.addEventListener("click", () => { const now = Date.now(), gap = now - lastClick; lastClick = now; if (gap > 550 && gap < 1600) { slow++; T.note(kindly("Presque ! Il y a eu une pause entre vos deux clics : l'ordinateur a compté deux clics simples. Enchaînez-les <b>plus vite</b> : toc-toc.")); } });
           star.addEventListener("dblclick", () => {
             n++; S.querySelector(".sc-n").textContent = n;
             const ring = document.createElement("span"); ring.className = "sc-ring"; star.appendChild(ring); setTimeout(() => ring.remove(), 700);
-            if (n === 3 && T.done("rhythm")) { (slow > 2 ? G.ko : G.ok)("rhythm", "Faire un double-clic", "Deux clics très rapprochés, sans bouger la souris : toc-toc."); T.note(good("✅ Trois double-clics réussis : vous avez le rythme !")); later(ctx, next, 1000); }
+            if (n === 3 && T.done("rhythm")) { (slow > 2 ? G.ko : G.ok)("rhythm", "Faire un double-clic", "Plusieurs double-clics étaient trop lents. L'ordinateur ne compte un double-clic que si les deux clics se suivent vite : toc-toc, sans bouger la souris."); T.note(good("✅ Trois double-clics réussis : vous avez le rythme !")); later(ctx, next, 1000); }
           });
         },
         folders() {
@@ -308,20 +308,20 @@
             S.querySelector(".sc-back").addEventListener("click", () => { path.pop(); draw(); });
             S.querySelectorAll("[data-i]").forEach(el => {
               const k = cur.kids[Number(el.dataset.i)];
-              el.addEventListener("click", () => { S.querySelectorAll(".sc-item").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); if (sel === el && ++singles === 3) T.note(kindly("Un clic <b>sélectionne</b> (l'objet devient bleu). Pour <b>ouvrir</b>, deux clics très rapprochés : toc-toc !")); sel = el; });
+              el.addEventListener("click", () => { S.querySelectorAll(".sc-item").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); if (sel === el && ++singles === 3) T.note(kindly("Vous faites un seul clic : il <b>sélectionne</b> (l'objet devient bleu), mais n'ouvre pas. Pour <b>ouvrir</b>, deux clics très rapprochés : toc-toc !")); sel = el; });
               el.addEventListener("dblclick", () => {
                 if (k.kids) {
                   const want = ["Mes documents", "Photos"][path.length - 1];
-                  if (k.name !== want) { wrong++; T.note(kindly(`Vous avez ouvert « ${esc(k.name)} ». Ce n'est pas le bon dossier : cliquez sur <b>⬅ Retour</b>, et ouvrez <b>${want}</b>.`)); }
+                  if (k.name !== want) { wrong++; T.note(kindly(`Vous avez ouvert « ${esc(k.name)} », qui n'est pas sur le chemin de la photo. Cliquez sur <b>⬅ Retour</b>, puis double-cliquez sur <b>${want}</b>.`)); }
                   else T.note("");
                   path.push(k); draw(); return;
                 }
                 if (k.goal) {
                   S.innerHTML = `<div class="sc-viewer"><div class="sc-viewer-bar">🖼️ anniversaire.jpg</div><div class="sc-viewer-img">🎂🎈🥳</div></div>`;
-                  if (T.done("folders")) (wrong ? G.ko : G.ok)("folders", "Ouvrir des dossiers avec le double-clic", "On lit le nom du dossier avant de l'ouvrir. Erreur ? Le bouton ⬅ Retour.");
+                  if (T.done("folders")) (wrong ? G.ko : G.ok)("folders", "Ouvrir des dossiers avec le double-clic", "Un mauvais dossier ou fichier a été ouvert en chemin. On lit le nom avant de double-cliquer ; en cas d'erreur, ⬅ Retour ramène au dossier précédent.");
                   T.note(good("✅ La photo s'ouvre ! Joyeux anniversaire 🎉")); later(ctx, next, 1400); return;
                 }
-                wrong++; T.note(kindly(`« ${esc(k.name)} » n'est pas la photo demandée. On cherche <b>anniversaire.jpg</b>.`));
+                wrong++; T.note(kindly(`« ${esc(k.name)} » n'est pas la photo demandée. On cherche <b>anniversaire.jpg</b>, rangée dans <b>Mes documents › Photos</b> : au besoin, revenez avec <b>⬅ Retour</b>.`));
               });
             });
           };
@@ -334,7 +334,7 @@
           S.querySelectorAll("[data-l]").forEach(a => {
             a.addEventListener("click", e => {
               e.preventDefault();
-              if (a.dataset.l !== "h") { T.note(kindly("Ce lien-là mène ailleurs. On cherche <b>Horaires</b>.")); return; }
+              if (a.dataset.l !== "h") { T.note(kindly("Ce lien-là mène à une autre page. La consigne demande les horaires : faites un seul clic sur <b>🕑 Horaires</b>.")); return; }
               clearTimeout(t); t = setTimeout(open, 450);
             });
             a.addEventListener("dblclick", e => { e.preventDefault(); if (a.dataset.l === "h") dbl = true; });
@@ -343,8 +343,8 @@
           function open() {
             if (!alive(ctx) || T.is("web")) return;
             S.querySelector(".sc-site-body").innerHTML = `<h3>🕑 Horaires</h3><p>Mardi, jeudi, vendredi : 10 h – 18 h<br>Mercredi, samedi : 10 h – 17 h</p>${dbl ? `<div class="sc-dup">📄📄 La page s'est ouverte <b>deux fois</b> !</div>` : ""}`;
-            T.done("web"); (dbl ? G.ko : G.ok)("web", "Un seul clic sur un lien Internet", "Sur Internet, un seul clic suffit. Un double-clic peut ouvrir deux fois la page, ou valider deux fois un paiement.");
-            T.note(dbl ? kindly("Sur Internet, <b>un seul clic</b> suffit ! Le double-clic peut ouvrir deux fois la page… ou payer deux fois.") : good("✅ Un seul clic : parfait. Sur Internet, les liens et les boutons s'ouvrent d'un simple clic."));
+            T.done("web"); (dbl ? G.ko : G.ok)("web", "Un seul clic sur un lien Internet", "La page a été ouverte avec un double-clic. Sur Internet, un seul clic suffit : un double-clic peut ouvrir deux fois la page, ou valider deux fois un paiement.");
+            T.note(dbl ? kindly("La page s'est ouverte deux fois, à cause du double-clic. Sur Internet, <b>un seul clic</b> suffit : sinon, on risque aussi de payer deux fois.") : good("✅ Un seul clic : parfait. Sur Internet, les liens et les boutons s'ouvrent d'un simple clic."));
             later(ctx, end, 900);
           }
         }
@@ -381,7 +381,7 @@
       const S = f.panel.querySelector(".sc-stage");
       const next = () => { const k = T.next?.k; if (!k) return end(); stages[k](); };
       let miss = 0;
-      const missed = () => { miss++; T.note(kindly("L'objet est revenu : il faut <b>garder le bouton enfoncé</b> jusqu'à être au-dessus de l'arrivée, puis lâcher.")); };
+      const missed = () => { miss++; T.note(kindly("L'objet est revenu à sa place : le bouton a été lâché avant l'arrivée. <b>Gardez le bouton gauche enfoncé</b> jusqu'au-dessus de l'arrivée (elle devient bleue), puis lâchez.")); };
       const stages = {
         sort() {
           const items = [["vacances.jpg", "🏖️", "photos"], ["facture_edf.pdf", "📄", "papiers"], ["brouillon_vieux.docx", "📝", "trash"], ["mamie_noel.jpg", "🎄", "photos"], ["lettre_caf.pdf", "📕", "papiers"], ["ticket_2019.pdf", "🧾", "trash"]];
@@ -398,14 +398,14 @@
             onDrop(z, el) {
               if (z.dataset.zone !== el.dataset.z) {
                 wrong++;
-                const why = { photos: "Le dossier Photos, c'est pour les images (.jpg).", papiers: "Papiers, c'est pour les factures et les lettres (.pdf).", trash: "La Corbeille, c'est pour ce qui ne sert plus." }[z.dataset.zone];
-                T.note(kindly(`« ${esc(el.textContent.trim().slice(2).trim())} » ne va pas dans ${names[z.dataset.zone]}. ${why}`)); return;
+                const why = { photos: "Photos, c'est pour les images (.jpg).", papiers: "Papiers, c'est pour les factures et les lettres à garder.", trash: "La Corbeille, c'est pour ce qui ne sert plus : vieux brouillon, vieux ticket." }[z.dataset.zone];
+                T.note(kindly(`« ${esc(el.textContent.trim().slice(2).trim())} » ne va pas dans ${names[z.dataset.zone]}. ${why} Relisez le nom du fichier, puis glissez-le dans un autre dossier.`)); return;
               }
               z.querySelector(".sc-zin").appendChild(el); el.classList.add("placed"); el.replaceWith(el.cloneNode(true));
               T.note(good(`✅ Rangé dans ${names[z.dataset.zone]} !`));
               if (--left === 0 && T.done("sort")) {
-                (wrong ? G.ko : G.ok)("sort", "Ranger au bon endroit", "Je lis le nom du fichier, puis je choisis son dossier.");
-                (miss > 2 ? G.ko : G.ok)("drag", "Glisser-déposer", "Bouton gauche enfoncé pendant tout le trajet, on lâche au-dessus de l'arrivée.");
+                (wrong ? G.ko : G.ok)("sort", "Ranger au bon endroit", "Un fichier a été déposé dans le mauvais dossier. Son nom indique sa place : photo (.jpg) dans Photos, facture ou lettre dans Papiers, vieux fichier à la Corbeille.");
+                (miss > 2 ? G.ko : G.ok)("drag", "Glisser-déposer", "Plusieurs fichiers sont revenus à leur place : le bouton était lâché trop tôt. Gardez le bouton gauche enfoncé pendant tout le trajet, et lâchez au-dessus de l'arrivée.");
                 later(ctx, next, 1100);
               }
             }
@@ -418,8 +418,8 @@
           const rec = S.querySelector(".sc-recipe");
           rec.addEventListener("wheel", () => { wheeled = true; }, { passive: true });
           S.querySelector("[data-read]").addEventListener("click", () => {
-            if (T.done("wheel")) (wheeled ? G.ok : G.ko)("wheel", "Faire défiler avec la molette", "La petite roue entre les deux boutons fait défiler la page, sans viser la barre sur le côté.");
-            T.note(wheeled ? good("✅ Bien défilé ! Retenez l'ordre : 🌿, 💎, 🍯.") : kindly("Vous êtes arrivé(e) en bas : bravo ! Essayez aussi la <b>molette</b>, la petite roue entre les deux boutons : c'est plus facile que la barre sur le côté."));
+            if (T.done("wheel")) (wheeled ? G.ok : G.ko)("wheel", "Faire défiler avec la molette", "La recette a été lue sans la molette. La petite roue entre les deux boutons fait défiler la page : posez la flèche sur le texte, puis tournez-la vers vous.");
+            T.note(wheeled ? good("✅ Bien défilé ! Retenez l'ordre : 🌿, 💎, 🍯.") : kindly("Vous êtes arrivé(e) en bas : bravo ! Mais sans la <b>molette</b>, plus facile que la barre sur le côté. La prochaine fois, posez la flèche sur le texte et tournez la petite roue entre les deux boutons."));
             later(ctx, next, 1200);
           });
         },
@@ -433,11 +433,11 @@
             zones: () => [...S.querySelectorAll("[data-zone]")], onMiss: missed,
             onDrop(z, el) {
               const k = el.dataset.ing;
-              if (k !== want[i]) { wrong++; z.classList.add("puff"); setTimeout(() => z.classList.remove("puff"), 600); T.note(kindly(want.includes(k) ? `💨 Pas encore ! Relisez la recette : maintenant, c'est <b>${ING[want[i]]}</b>.` : `💨 Pouah ! ${ING[k]} ne va pas dans la potion. L'ingrédient est renvoyé.`)); return; }
+              if (k !== want[i]) { wrong++; z.classList.add("puff"); setTimeout(() => z.classList.remove("puff"), 600); T.note(kindly(want.includes(k) ? `💨 Pas encore ! ${ING[k]} vient plus tard dans la recette. Maintenant, c'est <b>${ING[want[i]]}</b>.` : `💨 Pouah ! ${ING[k]} ne va pas dans la potion : la recette dit de ne pas en mettre. Il est renvoyé ; prenez <b>${ING[want[i]]}</b>.`)); return; }
               i++; z.querySelector(".sc-zin").insertAdjacentHTML("beforeend", `<span>${ING[k].split(" ")[0]}</span>`); el.remove();
               if (i === want.length) {
                 z.classList.add("magic"); z.querySelector("b").textContent = "✨ La potion est prête ! ✨";
-                if (T.done("potion")) (wrong ? G.ko : G.ok)("potion", "Suivre une consigne dans l'ordre", "On relit la consigne avant d'agir : l'ordre compte.");
+                if (T.done("potion")) (wrong ? G.ko : G.ok)("potion", "Suivre une consigne dans l'ordre", "Un ingrédient a été mis trop tôt, ou n'était pas dans la recette. L'ordre compte : 🌿, puis 💎, puis 🍯, sans 🍄 ni 🧂.");
                 later(ctx, end, 1200);
               } else T.note(good(`✅ ${ING[k]} : c'est dans le chaudron !`));
             }
@@ -491,16 +491,16 @@
     const wrongTry = (it, got, extra) => {
       tries++; errs[it.fam] = (errs[it.fam] || 0) + 1;
       kb?.hint(it.hint || []);
-      fb.innerHTML = `<div class="alert sc-kind">${got != null ? `Vous avez tapé <b class="mono">${esc(show(got))}</b>. ` : ""}${extra || it.tip || "Regardez bien la consigne, et réessayez."}</div>`;
+      fb.innerHTML = `<div class="alert sc-kind">${got != null ? `Vous avez tapé <b class="mono">${esc(show(got))}</b>. ` : ""}${extra || it.tip || "Ce n'est pas la touche demandée. Relisez la consigne, puis cherchez la touche qui clignote sur le clavier dessiné."}</div>`;
       inp.classList.add("bad"); setTimeout(() => inp.classList.remove("bad"), 400);
     };
     function judgeChar(v) {
       const it = items[i]; if (!it || busy) return;
       if (v === it.want) return right(it);
       let extra = it.tip;
-      if (it.want.length === 1 && v === it.want.toLowerCase() && it.want !== it.want.toLowerCase()) extra = "C'est la bonne lettre, mais en <b>minuscule</b>. Pour une majuscule : on garde <b>⇧ Maj</b> enfoncée, et on appuie sur la lettre.";
-      else if (it.want.length === 1 && v === it.want.toUpperCase() && it.want !== it.want.toUpperCase()) extra = "C'est une <b>majuscule</b> ! Le <b>Verr. Maj</b> est peut-être allumé (voyant vert) : appuyez une fois dessus pour l'éteindre.";
-      else if (it.trap && v === it.trap) extra = it.trapTip || "Attention au piège : <b>relisez toute la consigne</b> avant d'appuyer.";
+      if (it.want.length === 1 && v === it.want.toLowerCase() && it.want !== it.want.toLowerCase()) extra = "C'est la bonne lettre, mais en <b>minuscule</b>, alors que la consigne demande une majuscule. Gardez <b>⇧ Maj</b> enfoncée, puis appuyez sur la lettre.";
+      else if (it.want.length === 1 && v === it.want.toUpperCase() && it.want !== it.want.toUpperCase()) extra = "C'est une <b>majuscule</b>, alors que la consigne demande une minuscule. Le <b>Verr. Maj</b> est peut-être allumé (voyant vert) : appuyez une fois dessus pour l'éteindre.";
+      else if (it.trap && v === it.trap) extra = it.trapTip || "C'est la lettre du piège : la consigne continuait après. <b>Relisez-la jusqu'au bout</b>, puis tapez la lettre demandée.";
       wrongTry(it, v, extra);
       setTimeout(() => { if (alive(ctx) && items[i] === it) inp.value = it.start || ""; }, 500);
     }
@@ -509,7 +509,7 @@
       const v = inp.value;
       if (it.want instanceof RegExp ? it.want.test(v) : v === it.want) return right(it);
       const cat = AN.live?.engines?.type?.classify?.(it.want, v);
-      wrongTry(it, null, `${cat && cat !== "Une lettre différente" && cat !== "Exact" ? `<b>${cat}</b>. ` : ""}${it.tip || "Comparez lettre par lettre avec le modèle."}`);
+      wrongTry(it, null, `${cat && cat !== "Une lettre différente" && cat !== "Exact" ? `<b>${cat}</b>. ` : ""}${it.tip || "Votre texte est différent du modèle. Comparez lettre par lettre, corrigez, puis appuyez sur Entrée."}`);
     }
     listen(ctx, inp, "keydown", e => {
       const it = items[i]; if (!it || busy) return;
@@ -518,9 +518,9 @@
         if (it.mode === "text") return judgeText();
         if (it.want === "Enter") return right(it);
         if (it.mode === "seq" && inp.value) return judgeChar(inp.value);
-        return wrongTry(it, "Enter", "Ce n'est pas la touche demandée. " + (it.tip || ""));
+        return wrongTry(it, "Enter", "Ce n'est pas la touche demandée. " + (it.tip || "Relisez la consigne, puis cherchez la touche qui clignote sur le clavier dessiné."));
       }
-      if (e.key === " " && it.mode === "char") { e.preventDefault(); if (it.want === " ") return right(it); return wrongTry(it, " ", "Ce n'est pas la touche demandée. " + (it.tip || "")); }
+      if (e.key === " " && it.mode === "char") { e.preventDefault(); if (it.want === " ") return right(it); return wrongTry(it, " ", "Ce n'est pas la touche demandée. " + (it.tip || "Relisez la consigne, puis cherchez la touche qui clignote sur le clavier dessiné.")); }
       if (e.key === "Backspace" && it.mode === "char") { e.preventDefault(); if (it.want === "Backspace") return right(it); }
     });
     const onInput = () => { const it = items[i]; if (!it || busy) return; if (it.mode === "char" && inp.value) judgeChar(inp.value.slice(-1)); else if (it.mode === "seq" && inp.value.length >= it.want.length) judgeChar(inp.value); };
@@ -552,22 +552,22 @@
       const L1 = ctx.byLevel({ beginner: ["a", "l", "p", "m", "d"], intermediate: ["a", "l", "p", "m", "d", "j", "u"], expert: ["k", "b", "u", "j", "t", "m", "w"] });
       const M = ctx.byLevel({ beginner: ["A", "M", "L"], intermediate: ["A", "M", "L", "R"], expert: ["A", "M", "Q", "R", "Z"] });
       const items = [
-        ...L1.map(c => ({ fam: "lettres", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b>`, hint: [letterCode(c)], tip: `Cherchez la touche <b>${c.toUpperCase()}</b> sur le clavier (les lettres y sont écrites en majuscule).` })),
-        ...M.map(c => ({ fam: "maj", mode: "char", want: c, p: `Tapez la majuscule <b class="sc-big">${c}</b>`, hint: [...H.maj, letterCode(c.toLowerCase())], tip: "On garde <b>⇧ Maj</b> enfoncée (la touche avec la flèche vers le haut), et on appuie sur la lettre." })),
-        { fam: "lire", mode: "char", want: "e", trap: "a", p: `Tapez la lettre <b>a</b>…<br><span class="sc-warn">⚠️ Attention : ne tapez <b>PAS</b> la lettre a. Tapez la lettre <b>e</b>.</span>`, hint: ["KeyE"], trapTip: "C'était un piège ! La suite de la consigne disait : tapez <b>e</b>. On lit <b>jusqu'au bout</b> avant d'agir." },
-        { fam: "lire", mode: "char", want: "a", trap: "e", p: `<b>Si le rond est ROUGE</b>, tapez <b>e</b>.<br><b>Si le rond est BLEU</b>, tapez <b>a</b>.`, scene: `<span class="sc-dot blue" aria-label="Rond bleu"></span>`, hint: ["KeyQ"], trapTip: "Regardez bien la couleur du rond : il est <b>BLEU</b>, donc on tape <b>a</b>." },
-        { fam: "lire", mode: "char", want: "p", trap: "o", p: `Tapez la <b>première lettre</b> du mot <b>pomme</b>.`, hint: ["KeyP"] },
-        { fam: "lire", mode: "seq", want: "aba", p: `Tapez <b>trois lettres</b> dans cet ordre : <b>a</b>, puis <b>b</b>, puis <b>a</b>.`, hint: ["KeyQ", "KeyB"], tip: "Trois lettres à la suite : a, b, a." },
-        { fam: "touches", mode: "char", want: " ", p: `Appuyez sur la grande barre d'<b>Espace</b>, tout en bas du clavier.`, hint: ["Space"], tip: "L'Espace est la très grande touche en bas, sous les lettres." },
-        { fam: "touches", mode: "char", want: "Enter", p: `Appuyez sur la touche <b>Entrée</b> ↵ (à droite, en forme de L à l'envers).`, hint: ["Enter"], tip: "Entrée est la grande touche à droite, avec la flèche ↵." }
+        ...L1.map(c => ({ fam: "lettres", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b>`, hint: [letterCode(c)], tip: `Ce n'est pas la lettre ${c}. Sur le clavier, les lettres sont écrites en majuscule : cherchez la touche <b>${c.toUpperCase()}</b>, elle clignote en bleu.` })),
+        ...M.map(c => ({ fam: "maj", mode: "char", want: c, p: `Tapez la majuscule <b class="sc-big">${c}</b>`, hint: [...H.maj, letterCode(c.toLowerCase())], tip: "Ce n'est pas la majuscule demandée. Elle se fait avec deux touches : gardez <b>⇧ Maj</b> enfoncée (la flèche vers le haut), puis appuyez sur la lettre." })),
+        { fam: "lire", mode: "char", want: "e", trap: "a", p: `Tapez la lettre <b>a</b>…<br><span class="sc-warn">⚠️ Attention : ne tapez <b>PAS</b> la lettre a. Tapez la lettre <b>e</b>.</span>`, hint: ["KeyE"], tip: "Ce n'est pas la lettre demandée. La fin de la consigne dit de taper <b>e</b> : cherchez la touche E, sur la première ligne.", trapTip: "C'était un piège ! La suite de la consigne disait : tapez <b>e</b>. On lit <b>jusqu'au bout</b>, puis on appuie sur e." },
+        { fam: "lire", mode: "char", want: "a", trap: "e", p: `<b>Si le rond est ROUGE</b>, tapez <b>e</b>.<br><b>Si le rond est BLEU</b>, tapez <b>a</b>.`, scene: `<span class="sc-dot blue" aria-label="Rond bleu"></span>`, hint: ["KeyQ"], tip: "Ce n'est pas la lettre demandée. Le rond est <b>BLEU</b> : la consigne dit alors de taper <b>a</b>.", trapTip: "C'est la lettre du rond rouge, mais ici le rond est <b>BLEU</b>. Tapez donc <b>a</b>." },
+        { fam: "lire", mode: "char", want: "p", trap: "o", p: `Tapez la <b>première lettre</b> du mot <b>pomme</b>.`, hint: ["KeyP"], tip: "La première lettre de « pomme », c'est <b>p</b>. Cherchez la touche P, au bout de la première ligne.", trapTip: "Le o est la deuxième lettre de « pomme ». La consigne demande la <b>première</b> : tapez <b>p</b>." },
+        { fam: "lire", mode: "seq", want: "aba", p: `Tapez <b>trois lettres</b> dans cet ordre : <b>a</b>, puis <b>b</b>, puis <b>a</b>.`, hint: ["KeyQ", "KeyB"], tip: "Ce n'est pas la suite demandée. La consigne veut trois lettres dans cet ordre : <b>a</b>, puis <b>b</b>, puis <b>a</b>." },
+        { fam: "touches", mode: "char", want: " ", p: `Appuyez sur la grande barre d'<b>Espace</b>, tout en bas du clavier.`, hint: ["Space"], tip: "L'Espace, c'est la très grande barre tout en bas du clavier, sous les lettres : appuyez une fois dessus." },
+        { fam: "touches", mode: "char", want: "Enter", p: `Appuyez sur la touche <b>Entrée</b> ↵ (à droite, en forme de L à l'envers).`, hint: ["Enter"], tip: "Entrée, c'est la grande touche à droite des lettres, avec la flèche ↵ : appuyez une fois dessus." }
       ];
-      if (!ctx.isBeginner()) items.splice(items.length - 2, 0, { fam: "lire", mode: "char", want: "S", p: `Tapez la <b>dernière lettre</b> du mot <b>BUS</b>, en <b>majuscule</b>.`, hint: [...H.maj, "KeyS"], tip: "La dernière lettre de BUS, c'est S. En majuscule : ⇧ Maj + s." });
+      if (!ctx.isBeginner()) items.splice(items.length - 2, 0, { fam: "lire", mode: "char", want: "S", p: `Tapez la <b>dernière lettre</b> du mot <b>BUS</b>, en <b>majuscule</b>.`, hint: [...H.maj, "KeyS"], tip: "La dernière lettre de BUS est S, et la consigne la veut en majuscule. Gardez ⇧ Maj enfoncée, puis appuyez sur s." });
       keyDrill(ctx, f, { items,
         fams: {
-          lettres: { title: "⌨️ Les lettres", label: "Trouver les lettres sur le clavier", tip: "Le clavier AZERTY : A Z E R T Y sur la première ligne.", allow: 1 },
-          maj: { title: "🔠 Les majuscules", label: "Faire une majuscule avec ⇧ Maj", tip: "On garde ⇧ Maj enfoncée, et on appuie sur la lettre.", allow: 0 },
-          lire: { title: "👀 Lire avant d'agir", label: "Lire toute la consigne avant d'agir", tip: "On lit jusqu'au bout : il peut y avoir un « attention » ou un « sauf si ».", allow: 0 },
-          touches: { title: "␣ Espace et ↵ Entrée", label: "Trouver Espace et Entrée", tip: "Espace : la grande barre en bas. Entrée : la grande touche à droite.", allow: 0 }
+          lettres: { title: "⌨️ Les lettres", label: "Trouver les lettres sur le clavier", tip: "Plusieurs lettres tapées n'étaient pas les bonnes. Sur un clavier français, elles ne suivent pas l'alphabet : repérez A Z E R T Y sur la première ligne.", allow: 1 },
+          maj: { title: "🔠 Les majuscules", label: "Faire une majuscule avec ⇧ Maj", tip: "Une majuscule n'est pas sortie du premier coup. Elle demande deux touches : gardez ⇧ Maj enfoncée, puis appuyez sur la lettre.", allow: 0 },
+          lire: { title: "👀 Lire avant d'agir", label: "Lire toute la consigne avant d'agir", tip: "Une réponse ne suivait pas toute la consigne. Elle peut contenir un « ne… pas », un « si » ou un ordre : lisez-la jusqu'au bout avant de taper.", allow: 0 },
+          touches: { title: "␣ Espace et ↵ Entrée", label: "Trouver Espace et Entrée", tip: "Espace ou Entrée n'a pas été trouvée du premier coup. Espace : la grande barre tout en bas. Entrée : la grande touche à droite, avec la flèche ↵.", allow: 0 }
         },
         onEnd: (G, slot) => quiz(slot, { G, key: "q5", questions: [
           { q: "Comment faire <b>une</b> majuscule ?", choices: ["Je garde ⇧ Maj enfoncée et j'appuie sur la lettre", "J'appuie deux fois sur la lettre"], ok: 0, why: "⇧ Maj + la lettre. Pour TOUT écrire en majuscules, il y a Verr. Maj… qu'on pense à éteindre ensuite !" },
@@ -596,18 +596,18 @@
         expert: ["La clé est à côté du café.", "Il a reçu un colis.", "Le gâteau est prêt, à tout à l'heure !"]
       });
       const items = [
-        ...ACC.slice(0, ctx.isBeginner() ? 4 : 5).map(([c, code, where]) => ({ fam: "acc", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b>`, hint: [code], tip: `${c} : ${where}.` })),
-        ...CIRC.map(c => ({ fam: "circ", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b> <small>(avec le chapeau)</small>`, hint: ["BracketLeft", letterCode(c.normalize("NFD")[0])], tip: `En deux temps : j'appuie sur <b>^</b> et je lâche (rien ne s'affiche, c'est normal), puis j'appuie sur <b>${c.normalize("NFD")[0]}</b>.` })),
-        { fam: "at", mode: "char", want: "@", p: `Tapez l'arobase <b class="sc-big">@</b>`, hint: ["AltRight", "Digit0"], tip: "On garde <b>Alt Gr</b> enfoncée (à droite de l'Espace), et on appuie sur la touche <b>à 0</b>." },
-        { fam: "at", mode: "text", want: "marie.dupont@exemple.fr", p: `Recopiez l'adresse e-mail, puis appuyez sur Entrée :<div class="sc-model">marie.dupont@exemple.fr</div>`, hint: ["AltRight", "Digit0", ...H.maj, "Comma"], tip: "Tout en minuscules, sans espace. Le point : ⇧ Maj + la touche <b>; .</b> L'arobase : Alt Gr + à." },
-        ...WORDS.map(w => ({ fam: "mots", mode: "text", want: w, p: `Recopiez, puis appuyez sur Entrée :<div class="sc-model">${esc(w)}</div>`, hint: [], tip: "Comparez lettre par lettre : majuscule au début, accents, espaces, point final." }))
+        ...ACC.slice(0, ctx.isBeginner() ? 4 : 5).map(([c, code, where]) => ({ fam: "acc", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b>`, hint: [code], tip: `Ce n'est pas le ${c}. Il a sa propre touche : ${where}.` })),
+        ...CIRC.map(c => ({ fam: "circ", mode: "char", want: c, p: `Tapez la lettre <b class="sc-big">${c}</b> <small>(avec le chapeau)</small>`, hint: ["BracketLeft", letterCode(c.normalize("NFD")[0])], tip: `Ce n'est pas le ${c} : il se fait en deux temps. Appuyez sur <b>^</b> et lâchez (rien ne s'affiche, c'est normal), puis sur <b>${c.normalize("NFD")[0]}</b>.` })),
+        { fam: "at", mode: "char", want: "@", p: `Tapez l'arobase <b class="sc-big">@</b>`, hint: ["AltRight", "Digit0"], tip: "Ce n'est pas l'arobase : elle demande deux touches. Gardez <b>Alt Gr</b> enfoncée (à droite de l'Espace), puis appuyez sur la touche <b>à 0</b>." },
+        { fam: "at", mode: "text", want: "marie.dupont@exemple.fr", p: `Recopiez l'adresse e-mail, puis appuyez sur Entrée :<div class="sc-model">marie.dupont@exemple.fr</div>`, hint: ["AltRight", "Digit0", ...H.maj, "Comma"], tip: "L'adresse diffère du modèle. Elle s'écrit tout en minuscules, sans espace : le point avec ⇧ Maj + la touche <b>; .</b>, l'arobase avec Alt Gr + à." },
+        ...WORDS.map(w => ({ fam: "mots", mode: "text", want: w, p: `Recopiez, puis appuyez sur Entrée :<div class="sc-model">${esc(w)}</div>`, hint: [], tip: "Votre phrase diffère du modèle. Comparez lettre par lettre : majuscule au début, accents, espaces et point final, puis appuyez sur Entrée." }))
       ];
       keyDrill(ctx, f, { items,
         fams: {
-          acc: { title: "é è à ç : les accents", label: "Taper é, è, à, ç, ù", tip: "é = 2, è = 7, ç = 9, à = 0 (sans Maj) ; ù a sa touche à droite du M.", allow: 1 },
-          circ: { title: "^ Le circonflexe", label: "Taper un circonflexe (â, ê, ô…)", tip: "^ puis la lettre : en deux temps.", allow: 1 },
-          at: { title: "@ L'arobase", label: "Taper l'arobase @ (Alt Gr + à)", tip: "Alt Gr enfoncée + la touche à 0.", allow: 0 },
-          mots: { title: "✍️ Des mots entiers", label: "Recopier une phrase avec accents", tip: "On relit avant de valider : majuscule, accents, point.", allow: 1 }
+          acc: { title: "é è à ç : les accents", label: "Taper é, è, à, ç, ù", tip: "Plusieurs lettres accentuées n'étaient pas les bonnes. Chacune a sa touche, sans Maj : é = 2, è = 7, ç = 9, à = 0, et ù à droite du M.", allow: 1 },
+          circ: { title: "^ Le circonflexe", label: "Taper un circonflexe (â, ê, ô…)", tip: "Le chapeau n'est pas sorti du premier coup. Il se fait en deux temps : ^ puis on lâche (rien ne s'affiche), puis la voyelle.", allow: 1 },
+          at: { title: "@ L'arobase", label: "Taper l'arobase @ (Alt Gr + à)", tip: "L'arobase n'est pas sortie du premier coup. Elle demande deux touches : Alt Gr enfoncée, puis la touche à 0.", allow: 0 },
+          mots: { title: "✍️ Des mots entiers", label: "Recopier une phrase avec accents", tip: "Des phrases recopiées différaient du modèle. Avant d'appuyer sur Entrée, on relit : majuscule au début, accents, espaces, point final.", allow: 1 }
         },
         onEnd: (G, slot) => quiz(slot, { G, key: "q6", questions: [
           { q: "Comment écrire <b>ê</b> ?", choices: ["^ puis e", "e puis ^", "Alt Gr + e"], ok: 0, why: "D'abord le chapeau ^ (rien ne s'affiche), puis la lettre." },
@@ -659,40 +659,40 @@
         if (ta.selectionStart !== ta.selectionEnd) return;
         if (at === want) {
           mi++; HL.innerHTML = `<span class="ok">✅ Juste après « ${marks[mi - 1]} » !</span>`;
-          if (mi >= marks.length) { T.note(good("✅ Le curseur est bien placé à chaque fois.")); return done("cur", "Placer le curseur dans un texte", "Un clic dans le texte place le curseur ; les flèches ← → l'ajustent."); }
+          if (mi >= marks.length) { T.note(good("✅ Le curseur est bien placé à chaque fois.")); return done("cur", "Placer le curseur dans un texte", "Le trait a été placé à côté plusieurs fois. Il se pose exactement là où on clique : visez juste après la dernière lettre, puis ajustez avec les flèches ← →."); }
           later(ctx, () => { if (stage === "cur") S.cur(); }, 700);
         } else {
           err("cur");
           const before = SENT.slice(Math.max(0, at - 8), at), after = SENT.slice(at, at + 8);
-          HL.innerHTML = `Le trait est ici : « …${esc(before)}<b class="sc-caret">|</b>${esc(after)}… ». ${at < want ? "Un peu plus à droite ➡️" : "Un peu plus à gauche ⬅️"} (les flèches ← → aident !)`;
+          HL.innerHTML = `Le trait est ici : « …${esc(before)}<b class="sc-caret">|</b>${esc(after)}… », pas juste après « ${marks[mi]} ». ${at < want ? "Cliquez un peu plus à droite ➡️" : "Cliquez un peu plus à gauche ⬅️"} (ou utilisez les flèches ← →).`;
         }
       };
       listen(ctx, ta, "click", () => setTimeout(checkCaret, 0));
       listen(ctx, ta, "keyup", e => { if (/^Arrow/.test(e.key)) checkCaret(); });
       listen(ctx, ta, "keydown", e => {
-        if (stage === "cur" && !/^Arrow|^Home|^End|^Tab/.test(e.key)) { e.preventDefault(); if (e.key.length === 1 || e.key === "Backspace") HL.innerHTML = "Pour cet exercice, on ne tape rien : on <b>clique</b> seulement pour placer le trait."; }
+        if (stage === "cur" && !/^Arrow|^Home|^End|^Tab/.test(e.key)) { e.preventDefault(); if (e.key.length === 1 || e.key === "Backspace") HL.innerHTML = "Vous avez appuyé sur une touche, mais ici on ne tape rien : on place seulement le trait. <b>Cliquez</b> dans le texte, ou utilisez les flèches ← →."; }
         if (e.key === "Backspace") bsUsed++;
-        if (stage === "enter" && e.key === "Enter" && ta.selectionStart !== ta.value.length) { e.preventDefault(); err("enter"); HL.innerHTML = "Le curseur n'est pas à la fin : cliquez tout au bout du texte (ou appuyez sur la touche <b>Fin</b>), puis Entrée."; }
+        if (stage === "enter" && e.key === "Enter" && ta.selectionStart !== ta.value.length) { e.preventDefault(); err("enter"); HL.innerHTML = "Le curseur n'est pas à la fin : Entrée couperait la ligne au milieu. Cliquez tout au bout du texte (ou appuyez sur la touche <b>Fin</b>), puis Entrée."; }
       });
       listen(ctx, ta, "input", e => {
         const v = ta.value;
         if (stage === "bs") {
-          if (v === "Bonjour Madame,") { if (!bsUsed) { err("bs"); HL.innerHTML = "C'est juste… mais essayez avec <b>⌫ Effacer</b> : c'est la touche qu'on utilise pour corriger."; set("Bonjoru Madame,", 7); return; } T.note(good("✅ Corrigé !")); return done("bs", "Corriger avec ⌫ Effacer", "⌫ Effacer efface à gauche du curseur."); }
-          if (!/^Bonjo/.test(v) || v.length < 10) { err("bs"); HL.innerHTML = "Oups, trop effacé ? Pas de panique : le texte va revenir. Recommencez."; later(ctx, () => { if (stage === "bs") set("Bonjoru Madame,", 7); }, 1500); }
+          if (v === "Bonjour Madame,") { if (!bsUsed) { err("bs"); HL.innerHTML = "Le mot est juste, mais sans <b>⌫ Effacer</b>, la touche que l'exercice fait pratiquer. Le texte est remis : effacez « ru » avec ⌫, puis tapez ur."; set("Bonjoru Madame,", 7); return; } T.note(good("✅ Corrigé !")); return done("bs", "Corriger avec ⌫ Effacer", "La correction a demandé plusieurs essais. ⌫ Effacer efface la lettre à gauche du trait : placez-le juste après la faute, puis appuyez une fois par lettre à effacer."); }
+          if (!/^Bonjo/.test(v) || v.length < 10) { err("bs"); HL.innerHTML = "Oups, il manque trop de lettres : ⌫ a sans doute été appuyée trop de fois. Pas de panique, le texte revient : effacez seulement 2 lettres, puis tapez ur."; later(ctx, () => { if (stage === "bs") set("Bonjoru Madame,", 7); }, 1500); }
         }
         if (stage === "space") {
-          if (v === "Je suis à la médiathèque.") { T.note(good("✅ L'espace est revenu !")); return done("space", "Ajouter un espace au bon endroit", "On place le curseur, puis la barre d'Espace."); }
-          if (v.length > 26 || v.length < 24) { err("space"); HL.innerHTML = "Le texte a changé ailleurs. Il est remis : cliquez <b>entre « suis » et « à »</b>, puis Espace."; later(ctx, () => { if (stage === "space") set("Je suisà la médiathèque.", 0); }, 1200); }
-          else if (v !== "Je suisà la médiathèque.") { err("space"); HL.innerHTML = "L'espace n'est pas au bon endroit. Le texte est remis : on clique juste <b>avant le « à »</b>."; later(ctx, () => { if (stage === "space") set("Je suisà la médiathèque.", 0); }, 1200); }
+          if (v === "Je suis à la médiathèque.") { T.note(good("✅ L'espace est revenu !")); return done("space", "Ajouter un espace au bon endroit", "L'espace n'a pas été mis au bon endroit du premier coup. On place d'abord le trait d'un clic entre les deux mots, puis on appuie une fois sur Espace."); }
+          if (v.length > 26 || v.length < 24) { err("space"); HL.innerHTML = "Le texte a trop changé : plusieurs touches ont été appuyées. Il est remis : cliquez <b>entre « suis » et « à »</b>, puis appuyez une seule fois sur Espace."; later(ctx, () => { if (stage === "space") set("Je suisà la médiathèque.", 0); }, 1200); }
+          else if (v !== "Je suisà la médiathèque.") { err("space"); HL.innerHTML = "Le texte a changé, mais pas entre « suis » et « à ». Il est remis : cliquez juste <b>avant le « à »</b>, puis appuyez sur Espace."; later(ctx, () => { if (stage === "space") set("Je suisà la médiathèque.", 0); }, 1200); }
         }
         if (stage === "enter") {
-          if (/^Bonjour Madame,\nJe vous remercie\.\s*$/.test(v)) { T.note(good("✅ Deux lignes : comme dans une vraie lettre.")); done("enter", "Aller à la ligne avec Entrée", "Dans un texte, Entrée passe à la ligne suivante."); }
-          else if (/^Bonjour Madame,\nJe vous remercie\s*$/.test(v)) HL.innerHTML = "Presque ! N'oubliez pas le <b>point final</b> : ⇧ Maj + la touche <b>; .</b>";
-          else if (/^Bonjour Madame,Je/.test(v)) { err("enter"); HL.innerHTML = "Le texte est resté sur la même ligne : effacez « Je… » avec ⌫, puis appuyez d'abord sur <b>Entrée</b>."; }
+          if (/^Bonjour Madame,\nJe vous remercie\.\s*$/.test(v)) { T.note(good("✅ Deux lignes : comme dans une vraie lettre.")); done("enter", "Aller à la ligne avec Entrée", "Entrée a été appuyée au mauvais endroit, ou oubliée. Pour aller à la ligne : trait tout au bout du texte, Entrée, puis on tape la suite."); }
+          else if (/^Bonjour Madame,\nJe vous remercie\s*$/.test(v)) HL.innerHTML = "Presque ! Il manque le <b>point final</b> après « remercie ». Tapez-le avec ⇧ Maj + la touche <b>; .</b>";
+          else if (/^Bonjour Madame,Je/.test(v)) { err("enter"); HL.innerHTML = "Le texte est resté sur la même ligne : Entrée n'a pas été appuyée avant. Effacez « Je… » avec ⌫, appuyez sur <b>Entrée</b>, puis retapez la phrase."; }
         }
         if (stage === "undo") {
           if (!v.trim()) { erased = true; T.note(`<div class="alert">😱 Tout est effacé ! Vite : <b>Ctrl + Z</b>.</div>`); }
-          else if (erased && v.includes("Je vous remercie")) { T.note(good("🪄 Le texte est revenu ! Ctrl + Z annule la dernière action, presque partout.")); done("undo", "Annuler une erreur avec Ctrl + Z", "Ctrl + Z annule la dernière action."); }
+          else if (erased && v.includes("Je vous remercie")) { T.note(good("🪄 Le texte est revenu ! Ctrl + Z annule la dernière action, presque partout.")); done("undo", "Annuler une erreur avec Ctrl + Z", "Le texte n'est pas revenu du premier coup. Ctrl + Z annule la dernière action : gardez Ctrl enfoncée, puis appuyez sur Z."); }
         }
       });
       function end() {
@@ -750,20 +750,20 @@
         $f("[data-back]").addEventListener("click", () => ctx.go(0));
         $f("[data-send]").addEventListener("click", async () => {
           const dic = $f('[data-f="dictee"]').value.trim(), note = $f('[data-f="note"]').value.trim(), feel = f.panel.querySelector('[name="feel"]:checked')?.value || "";
-          if (!dic) { $f(".mk-fb").innerHTML = `<div class="alert bad">Recopiez d'abord la phrase de la dictée 🙂</div>`; return; }
-          if (!feel) { $f(".mk-fb").innerHTML = `<div class="alert bad">Dites comment vous vous sentez avec la souris et le clavier 🙂</div>`; return; }
+          if (!dic) { $f(".mk-fb").innerHTML = `<div class="alert bad">La case de la dictée est vide 🙂 Elle est nécessaire pour l'envoi : recopiez la phrase du modèle, puis cliquez sur 📤 Envoyer au formateur.</div>`; return; }
+          if (!feel) { $f(".mk-fb").innerHTML = `<div class="alert bad">Aucune réponse n'est cochée pour « je me sens… » 🙂 Le formateur en a besoin : cochez celle qui vous ressemble, puis cliquez sur 📤 Envoyer au formateur.</div>`; return; }
           const c = k => $f(`[data-c="${k}"]`).checked;
           $f("[data-send]").disabled = true;
           const cat = dic === DICTEE ? "Exact" : AN.live?.engines?.type?.classify?.(DICTEE, dic) || "Une lettre différente";
-          (dic === DICTEE ? G.ok : G.ko)("dictee", "La dictée finale", `Le modèle : « ${DICTEE} » (${cat}).`);
-          (c("right") ? G.ok : G.ko)("right", "Le clic droit sur le vrai bureau", "Clic droit dans un espace vide du bureau, puis Échap.");
-          (c("dbl") ? G.ok : G.ko)("dbl", "Le double-clic sur la Corbeille", "Double-clic pour ouvrir, ✕ pour fermer.");
-          (c("notes") ? G.ok : G.ko)("notes", "Écrire dans le Bloc-notes", "⊞ Windows, « bloc », Entrée : le Bloc-notes s'ouvre.");
-          (c("at") ? G.ok : G.ko)("at", "Taper l'arobase @", "Alt Gr + à.");
-          (c("undo") ? G.ok : G.ko)("undo", "Annuler avec Ctrl + Z", "Ctrl + Z fait revenir ce qu'on vient d'effacer.");
+          (dic === DICTEE ? G.ok : G.ko)("dictee", "La dictée finale", `La phrase recopiée différait du modèle (${cat}). Le modèle : « ${DICTEE} ». Pour le ë de Noël : ⇧ Maj + ^ (on lâche), puis e.`);
+          (c("right") ? G.ok : G.ko)("right", "Le clic droit sur le vrai bureau", "Case non cochée : le clic droit reste à essayer en vrai. Faites un clic droit dans un espace vide du bureau, puis refermez le menu avec Échap.");
+          (c("dbl") ? G.ok : G.ko)("dbl", "Le double-clic sur la Corbeille", "Case non cochée : la Corbeille reste à ouvrir en vrai. Double-cliquez sur son icône, regardez, puis fermez avec la croix ✕ en haut à droite.");
+          (c("notes") ? G.ok : G.ko)("notes", "Écrire dans le Bloc-notes", "Case non cochée : le Bloc-notes reste à essayer. Appuyez sur ⊞ Windows, tapez « bloc », puis Entrée : il s'ouvre, et vous écrivez vos 3 lignes.");
+          (c("at") ? G.ok : G.ko)("at", "Taper l'arobase @", "Case non cochée : l'arobase reste à essayer en vrai. Gardez Alt Gr enfoncée, puis appuyez sur la touche à 0.");
+          (c("undo") ? G.ok : G.ko)("undo", "Annuler avec Ctrl + Z", "Case non cochée : Ctrl + Z reste à essayer. Effacez un mot avec ⌫, puis gardez Ctrl enfoncée et appuyez sur Z : le mot revient.");
           const text = `🖱️ Mission réelle Souris et clavier\n✍️ Dictée : « ${dic} » → ${cat}\n${["right:clic droit", "dbl:double-clic", "notes:Bloc-notes", "at:@", "undo:Ctrl + Z"].map(x => { const [k, l] = x.split(":"); return `${c(k) ? "✅" : "⬜"} ${l}`; }).join(" · ")}\n😊 ${feel}${note ? `\n💬 ${note}` : ""}`;
           try { await ctx.api.sendToTeacher?.("🖱️ Mission réelle : souris et clavier", text.slice(0, 1900)); }
-          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir : ${esc(e.message)}. Réessayez.</div>`; $f("[data-send]").disabled = false; return; }
+          catch (e) { $f(".mk-fb").innerHTML = `<div class="alert bad">La réponse n'a pas pu partir (${esc(e.message)}). Ce n'est pas de votre faute, et vos réponses sont toujours là : cliquez à nouveau sur 📤 Envoyer au formateur.</div>`; $f("[data-send]").disabled = false; return; }
           finish(ctx, G, { key: "sc_real", label: "J'utilise la souris et le clavier sur le vrai ordinateur", intro: `${ctx.demo ? "En projection, la réponse n'est pas envoyée." : "📤 Vos observations sont parties chez le formateur : il vous répondra dans votre <b>messagerie</b>."}<br>Dictée : <b>${esc(cat === "Exact" ? "parfaite ✨" : cat)}</b>` });
         });
         return;

@@ -74,7 +74,7 @@
         ctx.act("dl", el => {
           const id = el.dataset.doc, d = docs.find(x => x.id === id);
           if (id !== target) {
-            ctx.box.querySelector("#dlFeedback").innerHTML = `<div class="alert bad">Ce n'est pas le document demandé. Relisez la consigne : ${consigne}</div>`;
+            ctx.box.querySelector("#dlFeedback").innerHTML = `<div class="alert bad">Vous avez choisi « ${esc(d.label)} », mais ce n'est pas le document demandé : rien n'a été téléchargé. ${consigne}</div>`;
             return;
           }
           L.file = pdfFor(ctx, id, d.label, ["Situation : droits ouverts (exercice)"]);
@@ -199,11 +199,11 @@
         if (el && el.dataset.name) L.sel = el.dataset.name;
         const f = findSel(); if (!f) return;
         if (f.folder) { L.cur = f.folder; L.sel = null; L.msg = ""; return ctx.render(); }
-        if (f.type === "Application") return say("⚠ C'est un <b>programme</b> (.exe), pas un document. On ne l'ouvre pas sans savoir d'où il vient.", "bad");
+        if (f.type === "Application") return say("⚠ Ce fichier est un <b>programme</b> (.exe), pas un document : on ne l'ouvre pas sans savoir d'où il vient. Votre avis d'impôt est un fichier PDF 📕 : cherchez-le dans la liste.", "bad");
         if (f.type !== "PDF") { L.viewer = { name: f.name, content: f.type === "Image" ? "Une image" : "Un document" }; L.msg = ""; return ctx.render(); }
         L.viewer = { name: f.name, content: f.target ? `Avis d'impôt ${year} sur les revenus ${year - 1} (fictif)` : f.content || "Document" };
         if (f.target) { L.opened = true; L.msg = `<div class="alert good">C'est bien votre avis d'impôt ${year} !</div>`; }
-        else L.msg = `<div class="alert warn">Ce n'est pas le bon fichier. ${ctx.level !== "beginner" ? "Astuce : triez par date pour voir le plus récent en premier." : ""}</div>`;
+        else L.msg = `<div class="alert warn">Ce document n'est pas votre avis d'impôt. ${ctx.level !== "beginner" ? "Fermez-le, puis cliquez sur « ⇅ Trier par date » : le dernier fichier téléchargé apparaîtra en premier." : `Fermez-le, puis ouvrez <b>${esc(goalName)}</b> dans Téléchargements.`}</div>`;
         ctx.render();
       };
       ctx.act("open", () => open());
@@ -216,11 +216,11 @@
         const f = findSel(); const v = ctx.box.querySelector("#renameInput").value.trim();
         if (!v) return;
         if (!/\.pdf$/i.test(v) && /\.pdf$/i.test(f.name)) { L.renaming = false; return say("⚠ Attention : vous avez effacé l'extension <b>.pdf</b>. Sans elle, l'ordinateur ne sait plus ouvrir le fichier. Recommencez en gardant « .pdf » à la fin.", "bad"); }
-        if (L.fs[L.cur].some(x => x !== f && x.name.toLowerCase() === v.toLowerCase())) { L.renaming = false; return say("Un fichier porte déjà ce nom dans ce dossier."); }
+        if (L.fs[L.cur].some(x => x !== f && x.name.toLowerCase() === v.toLowerCase())) { L.renaming = false; return say("Un autre fichier porte déjà ce nom dans ce dossier, et deux fichiers ne peuvent pas avoir le même. Cliquez à nouveau sur « ✎ Renommer » et choisissez un autre nom."); }
         f.name = v; L.sel = v; L.renaming = false;
         if (f.target && v.toLowerCase() === goalName) { L.renamed = true; L.msg = `<div class="alert good">Fichier renommé. Il sera bien plus facile à retrouver !</div>`; }
-        else if (f.target) L.msg = `<div class="alert warn">Le fichier est renommé, mais le nom attendu est <b>${esc(goalName)}</b>.</div>`;
-        else L.msg = `<div class="alert warn">Vous avez renommé un autre fichier que l'avis d'impôt.</div>`;
+        else if (f.target) L.msg = `<div class="alert warn">Le fichier est renommé, mais pas avec le nom demandé. Cliquez à nouveau sur « ✎ Renommer » et écrivez exactement <b>${esc(goalName)}</b>.</div>`;
+        else L.msg = `<div class="alert warn">Vous avez renommé un autre fichier que l'avis d'impôt. Ce n'est pas grave : sélectionnez l'avis d'impôt (le dernier téléchargé), puis cliquez sur « ✎ Renommer ».</div>`;
         ctx.render();
       });
       ctx.act("move", () => { L.moving = true; L.renaming = false; ctx.render(); });
@@ -230,7 +230,7 @@
         L.fs[to].push(f);
         L.moving = false; L.sel = null;
         if (f.target && to === "demarches") { L.moved = true; L.msg = `<div class="alert good">Rangé dans « Mes démarches ». Il ne se perdra plus parmi les téléchargements.</div>`; }
-        else L.msg = `<div class="alert warn">Fichier déplacé vers ${{ bureau: "Bureau", documents: "Documents", demarches: "Mes démarches", images: "Images" }[to] || to}. ${f.target ? "Ce n'est pas le dossier demandé." : ""}</div>`;
+        else L.msg = `<div class="alert warn">Fichier déplacé vers ${{ bureau: "Bureau", documents: "Documents", demarches: "Mes démarches", images: "Images" }[to] || to}. ${f.target ? "Ce n'est pas le dossier demandé. Ouvrez ce dossier, sélectionnez le fichier, puis « ➜ Déplacer vers… » et choisissez « Documents › Mes démarches »." : ""}</div>`;
         ctx.render();
       });
       ctx.act("finish", () => ctx.complete({ key: "find_file", label: "J'ai retrouvé un fichier dans l'Explorateur", text: "Vous savez retrouver un fichier téléchargé" + (ctx.level !== "beginner" ? ", le renommer" : "") + (ctx.level === "expert" ? " et le ranger" : "") + "." }));
@@ -296,8 +296,8 @@
           const n = f.name.toLowerCase();
           if (!n.includes(required)) {
             const why = ctx.level === "expert" && n.includes("justificatif_domicile")
-              ? "C'est bien un justificatif de domicile… mais il date de plus de 3 mois. Regardez le mois dans le nom du fichier."
-              : `« ${esc(f.name)} » n'est pas la pièce demandée. Relisez le message puis choisissez un autre fichier.`;
+              ? "C'est bien un justificatif de domicile… mais il date de plus de 3 mois, donc le service le refuserait. Cliquez à nouveau sur « Choisir un fichier » et prenez celui du mois en cours."
+              : `« ${esc(f.name)} » n'est pas la pièce demandée : le service attend un justificatif de domicile. Cliquez à nouveau sur « Choisir un fichier » et prenez celui qui commence par « justificatif_domicile ».`;
             msg.innerHTML = `<div class="alert bad">${why}</div>`;
             if (!L.got || !Object.keys(L.got).length) msg.innerHTML += `<button type="button" class="ghost-btn" data-act="back0">Je n'ai pas les documents : revenir à l'étape 1</button>`;
             return;
