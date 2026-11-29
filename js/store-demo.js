@@ -23,12 +23,14 @@
         lastSeen: 0, activity: null, help: null, quizHistory: {}, createdAt: Date.now()
       };
     },
-    newMission({ workshopId, seatId, teacherUid, type, level, parcoursId = "", parcoursLabel = "", order = 0, custom = null }) {
+    newMission({ workshopId, seatId, teacherUid, type, level, parcoursId = "", parcoursLabel = "", order = 0, custom = null, locked = false, home = false }) {
       const now = Date.now();
       return {
         id: uid(), workshopId, seatId, teacherUid, type, level,
         status: "assigned", step: 0, createdAt: now + order, updatedAt: now,
-        parcoursId, parcoursLabel, order, custom, score: null
+        parcoursId, parcoursLabel, order, custom, score: null,
+        locked: !!locked, // verrou formateur : « à découvrir en atelier » (le participant ne peut pas le lever)
+        home: !!home      // mission à faire à la maison
       };
     },
     newMessage({ workshopId, seatId, teacherUid, from, subject, text }) {

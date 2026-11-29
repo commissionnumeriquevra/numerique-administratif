@@ -168,23 +168,27 @@
     const retrying = ok && m.status !== "done";
     const b = bestOf(m);
     const perfect = b && b.s >= b.t;
-    const status = locked ? `<span class="status-tag">🔒 Pas encore</span>`
+    const tlock = !!m.locked && !ok; // verrou formateur (mission pas encore vue en atelier)
+    const status = tlock ? `<span class="status-tag">🔒 À découvrir en atelier</span>`
+      : locked ? `<span class="status-tag">🔒 Pas encore</span>`
       : retrying ? `<span class="status-tag doing">↺ Nouvel essai en cours</span>`
       : ok ? (b && b.s / b.t < (AN.learning?.MASTERY || 0.7) ? `<span class="status-tag doing">✓ Terminée · à retravailler</span>` : `<span class="status-tag done">✓ Réussie</span>`)
       : m.status === "in_progress" ? `<span class="status-tag doing">En cours</span>` : `<span class="status-tag">À commencer</span>`;
     const quiz = m.score?.quiz ? ` <span class="status-tag">Quiz ${m.score.quiz.s}/${m.score.quiz.t}</span>` : "";
     let actions = "";
-    if (!locked) {
+    if (tlock) actions = "";
+    else if (!locked) {
       if (!ok) actions = `<button type="button" class="primary" data-open-mission="${m.id}">${m.status === "in_progress" ? "Continuer" : "Commencer"}</button>`;
       else if (retrying) actions = `<button type="button" class="primary" data-open-mission="${m.id}">Continuer l'essai</button>`;
       else actions = `${perfect ? "" : `<button type="button" class="${b && AN.scoreTone?.(b.s, b.t) !== "good" ? "primary" : "secondary"}" data-retry-mission="${m.id}">↺ Améliorer mon score</button>`}
         <button type="button" class="ghost-btn" data-open-mission="${m.id}">Voir mon résultat</button>`;
     }
-    return `<article class="mission-card ${!ok && !locked ? "active" : ""} ${ok ? "is-done" : ""} ${locked ? "locked" : ""}">
-      <div class="mission-card-icon" aria-hidden="true">${locked ? "🔒" : C.icon(m.type)}</div>
+    return `<article class="mission-card ${!ok && !locked && !tlock ? "active" : ""} ${tlock ? "locked" : ""} ${ok ? "is-done" : ""} ${locked ? "locked" : ""}">
+      <div class="mission-card-icon" aria-hidden="true">${locked || tlock ? "🔒" : C.icon(m.type)}</div>
       <div class="mission-card-main"><strong>${esc(label)}</strong>
-        <div><span class="level-tag">${esc(levelName(m.level))}</span> ${status}${quiz}</div>
+        <div><span class="level-tag">${esc(levelName(m.level))}</span> ${m.home ? `<span class="status-tag home">🏠 À faire à la maison</span> ` : ""}${status}${quiz}</div>
         ${locked ? `<small>Se débloque après : ${esc(prevLabel)}</small>` : ""}
+        ${tlock ? `<small>Votre formateur l'ouvrira pendant la séance. Ensuite, vous pourrez la refaire chez vous.</small>` : ""}
       </div>
       ${ok ? scoreBadge(m) : ""}
       <div class="mc-actions">${actions}</div>
@@ -296,7 +300,7 @@
 
   /** Recommencer une mission déjà réussie, depuis le tableau de bord. */
   function retryMission(id, level) {
-    const m = state.missions.find(x => x.id === id); if (!m) return;
+    const m = state.missions.find(x => x.id === id); if (!m || (m.locked && !succeeded(m))) return;
     openMission(id);
     AN.missions.restart(level ? { level } : {});
   }
@@ -418,6 +422,7 @@
     $("#studentLogoutBtn").addEventListener("click", leave);
     $("#studentMissions").addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) return retryMission(r.dataset.retryMission, r.dataset.retryLevel); const b = e.target.closest("[data-open-mission]"); if (b) openMission(b.dataset.openMission); });
     $("#studentReview")?.addEventListener("click", reviewClick);
+    $("#cycleBtn")?.addEventListener("click", () => AN.cycle.show({ name: state.seat?.displayName || "", group: state.workshop?.name || "", missions: state.missions, seat: state.seat }));
     $("#studentBilan")?.addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) retryMission(r.dataset.retryMission, r.dataset.retryLevel); });
     $("#openMessagesBtn").addEventListener("click", () => openMessages(false));
     $("#backStudentDash").addEventListener("click", backToDashboard);

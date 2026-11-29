@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧭%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css?v=20261113a">
   <link rel="stylesheet" href="css/missions.css?v=20261113a">
-  <link rel="stylesheet" href="css/teacher.css?v=20261129f">
+  <link rel="stylesheet" href="css/teacher.css?v=20261129g">
   <link rel="stylesheet" href="css/mail.css?v=20261113a">
   <link rel="stylesheet" href="css/browser.css?v=20261113a">
   <link rel="stylesheet" href="css/comptes.css?v=20261113a">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/clic-master.css?v=20261113a">
   <link rel="stylesheet" href="css/lesson.css?v=20261129a">
   <link rel="stylesheet" href="css/live.css?v=20261113a">
-  <link rel="stylesheet" href="css/exercise.css?v=20261129g">
+  <link rel="stylesheet" href="css/exercise.css?v=20261129h">
   <link rel="stylesheet" href="css/tablet.css?v=20261129a">
 </head>
 <body>
@@ -186,8 +186,14 @@
                 <label class="seat-check all"><input type="checkbox" id="assignAll"><span><b>Tout le groupe</b></span></label>
                 <div id="assignSeats" class="assign-seats"></div>
               </fieldset>
+              <fieldset class="assign-box"><legend>Où se fait-elle ?</legend>
+                <label class="seat-check"><input type="radio" name="assignWhere" value="class" checked><span><b>🔒 En atelier</b> <small>verrouillée jusqu'à ce que vous l'ouvriez en séance, puis ouverte à la maison</small></span></label>
+                <label class="seat-check"><input type="radio" name="assignWhere" value="open"><span><b>🔓 Ouverte tout de suite</b> <small>en atelier et à la maison</small></span></label>
+                <label class="seat-check"><input type="radio" name="assignWhere" value="home"><span><b>🏠 Mission maison</b> <small>ouverte, à faire chez soi pour s'entraîner</small></span></label>
+              </fieldset>
               <button id="assignMissionBtn" class="cyber-btn primary big" type="button">Attribuer la mission</button>
             </section>
+            <section class="cyber-panel"><p class="terminal-kicker">// EN_SEANCE</p><h2>🔓 Ouvrir en séance</h2><p>Les missions « en atelier » restent verrouillées (🔒) jusqu'à ce que vous les ouvriez. Une fois ouvertes, chacun peut les faire et les refaire à la maison.</p><div id="unlockList"></div></section>
             <section class="cyber-panel"><p class="terminal-kicker">// ASSIGNED</p><h2>Missions du groupe</h2><div id="assignedList" class="assigned-list"></div></section>
             <section class="cyber-panel">
               <div class="panel-head"><div><p class="terminal-kicker">// CUSTOM_MISSIONS</p><h2>Mes missions personnalisées</h2><p>Créez vos propres exercices sans coder : une consigne, un message automatique et un petit quiz.</p></div><button id="newTemplateBtn" class="cyber-btn secondary" type="button">+ Nouvelle mission</button></div>
@@ -306,7 +312,7 @@
         </section>
       </div>
       <section class="content-card bilan-card hidden">
-        <div class="section-title"><div><p class="eyebrow">Mon bilan</p><h2>Où j'en suis, et comment progresser</h2></div></div>
+        <div class="section-title"><div><p class="eyebrow">Mon bilan</p><h2>Où j'en suis, et comment progresser</h2></div><button id="cycleBtn" class="secondary" type="button">📜 Mon bilan de fin de cycle</button></div>
         <div id="studentBilan" aria-live="polite"></div>
       </section>
       <section class="content-card">
@@ -363,7 +369,7 @@
 
   <script src="firebase-config.js?v=20261113a"></script>
   <script src="js/core.js?v=20261113a"></script>
-  <script src="js/store-demo.js?v=20261113a"></script>
+  <script src="js/store-demo.js?v=20261129g"></script>
   <script src="js/store-firebase.js?v=20261113a"></script>
   <script src="js/quick-replies.js?v=20261113a"></script>
   <script src="js/catalog.js?v=20261113a"></script>
@@ -371,9 +377,10 @@
   <script src="js/quiz-banks-new.js?v=20261113a"></script>
   <script src="js/quiz.js?v=20261113a"></script>
   <script src="js/a11y.js?v=20261113a"></script>
+  <script src="js/cycle.js?v=20261129b"></script>
   <script src="js/review.js?v=20261129a"></script>
-  <script src="js/learning.js?v=20261129f"></script>
-  <script src="js/missions/runtime.js?v=20261129f"></script>
+  <script src="js/learning.js?v=20261129g"></script>
+  <script src="js/missions/runtime.js?v=20261129g"></script>
   <script src="js/missions/basics.js?v=20261129d"></script>
   <script src="js/missions/documents.js?v=20261129d"></script>
   <script src="js/missions/demarches.js?v=20261129d"></script>
@@ -412,8 +419,8 @@
   <script src="js/games/peripheriques-games.js?v=20261113a"></script>
   <script src="js/games/franceconnect-games.js?v=20261113a"></script>
   <script src="js/games/souris-clavier-games.js?v=20261113a"></script>
-  <script src="js/student.js?v=20261129f"></script>
-  <script src="js/teacher.js?v=20261129f"></script>
+  <script src="js/student.js?v=20261129h"></script>
+  <script src="js/teacher.js?v=20261129g"></script>
   <script src="js/app.js?v=20261113a"></script>
 </body>
 </html>

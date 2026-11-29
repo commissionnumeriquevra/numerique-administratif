@@ -300,6 +300,11 @@
       el.innerHTML = `<div class="alert bad">Cette mission n'est pas disponible dans cette version.</div>`;
       return;
     }
+    if (mission.locked && mission.status !== "done" && !mission.completedAt) {
+      box().innerHTML = `<div class="alert info"><strong>🔒 Cette mission sera ouverte pendant l'atelier.</strong><br>Votre formateur la débloquera en séance. Ensuite, vous pourrez la refaire à la maison autant de fois que vous voulez.</div>
+        <button type="button" class="secondary" onclick="AN.student.backToDashboard()">← Mes missions</button>`;
+      return;
+    }
     const ctx = makeCtx({ ...mission }, def);
     current = { ctx, def };
     el.__an = current;

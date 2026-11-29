@@ -333,9 +333,31 @@
 
     // missions en cours du groupe
     $("#assignedList").innerHTML = w ? w.seats.filter(s => missionsOf(s.id).length).map(s => `
-      <div class="assigned-row"><strong>${esc(seatName(s))}</strong><div class="assigned-chips">${missionsOf(s.id).sort((a, b) => a.createdAt - b.createdAt).map(m => `<span class="chip ${m.status}">${C.icon(m.type)} ${esc(m.type === "custom" ? missionLabel(m) : C.missions[m.type]?.short || m.type)} · ${m.status === "done" ? "✓" : m.status === "in_progress" ? "en cours" : "à faire"}<button class="chip-x" data-del-mission="${m.id}" data-seat="${s.id}" aria-label="Retirer la mission">✕</button></span>`).join("")}</div></div>`).join("") || '<div class="empty-state">Aucune mission attribuée dans ce groupe.</div>' : "";
+      <div class="assigned-row"><strong>${esc(seatName(s))}</strong><div class="assigned-chips">${missionsOf(s.id).sort((a, b) => a.createdAt - b.createdAt).map(m => `<span class="chip ${m.status} ${m.locked ? "is-locked" : ""}">${m.locked ? "🔒 " : m.home ? "🏠 " : ""}${C.icon(m.type)} ${esc(m.type === "custom" ? missionLabel(m) : C.missions[m.type]?.short || m.type)} · ${m.status === "done" ? "✓" : m.status === "in_progress" ? "en cours" : "à faire"}<button class="chip-x" data-lock-mission="${m.id}" data-seat="${s.id}" aria-label="${m.locked ? "Ouvrir cette mission" : "Verrouiller cette mission (en atelier)"}" title="${m.locked ? "Ouvrir" : "Verrouiller"}">${m.locked ? "🔓" : "🔒"}</button><button class="chip-x" data-del-mission="${m.id}" data-seat="${s.id}" aria-label="Retirer la mission">✕</button></span>`).join("")}</div></div>`).join("") || '<div class="empty-state">Aucune mission attribuée dans ce groupe.</div>' : "";
 
+    renderUnlock();
     renderTemplates();
+  }
+  /* ---------- verrou formateur : ouvrir en séance ---------- */
+  const missionKey = m => (m.type === "custom" ? "c:" + (m.custom?.templateId || m.custom?.title || m.id) : "m:" + m.type);
+  function lockedByType(w) {
+    const out = {};
+    (w?.seats || []).forEach(s => missionsOf(s.id).filter(m => m.locked).forEach(m => { const k = missionKey(m); (out[k] ||= { k, m, list: [] }).list.push({ m, s }); }));
+    return Object.values(out);
+  }
+  function renderUnlock() {
+    const el = $("#unlockList"); if (!el) return;
+    const w = active(); const rows = lockedByType(w);
+    el.innerHTML = rows.length ? `<ul class="unlock-list">${rows.map(r => `<li><span>${C.icon(r.m.type)} <b>${esc(r.m.type === "custom" ? missionLabel(r.m) : C.label(r.m.type))}</b> <small>· verrouillée pour ${r.list.length} participant(s)</small></span>
+        <button type="button" class="cyber-btn primary" data-open-key="${esc(r.k)}">🔓 Ouvrir pour le groupe</button></li>`).join("")}</ul>`
+      : `<p class="muted">Aucune mission verrouillée dans ce groupe : tout ce qui est attribué est ouvert, en atelier comme à la maison.</p>`;
+  }
+  async function openKey(k) {
+    const w = active(); const r = lockedByType(w).find(x => x.k === k); if (!r) return;
+    try {
+      await Promise.all(r.list.map(({ m, s }) => T.store.updateMission(w.id, s.id, m.id, { locked: false })));
+      toast(`Ouverte pour ${r.list.length} participant(s) : ils peuvent la faire maintenant, et la refaire à la maison.`, "good", 5000);
+    } catch (e) { toast(e.message, "bad"); }
   }
   function describeChoice() {
     const v = $("#missionTemplate").value || "";
@@ -359,11 +381,13 @@
     if (!seatIds.length) return toast("Cochez au moins un participant.", "bad");
     const [k, id] = $("#missionTemplate").value.split(":");
     const levelMode = $("#missionLevel").value;
+    const where = $('input[name="assignWhere"]:checked')?.value || "class";
+    const gate = { locked: where === "class", home: where === "home" };
     const list = [];
     seatIds.forEach(sid => {
       const s = w.seats.find(x => x.id === sid);
       const level = levelMode === "seat" ? (s.level || "beginner") : levelMode;
-      const base = { workshopId: w.id, seatId: sid, teacherUid: w.teacherUid, level };
+      const base = { workshopId: w.id, seatId: sid, teacherUid: w.teacherUid, level, ...gate };
       if (k === "m") list.push(AN.model.newMission({ ...base, type: id }));
       else if (k === "p") { const p = C.parcours[id]; const pid = uid().slice(0, 12); p.steps.forEach((t, i) => list.push(AN.model.newMission({ ...base, type: t, parcoursId: pid, parcoursLabel: p.label, order: i }))); }
       else if (k === "t") {
@@ -374,7 +398,7 @@
     try {
       await T.store.assignMissions(list);
       const label = k === "p" ? C.parcours[id].label : k === "t" ? T.data.templates.find(x => x.id === id)?.title : C.label(id);
-      await Promise.all(seatIds.map(sid => T.store.sendMessage(w.id, sid, AN.model.newMessage({ workshopId: w.id, seatId: sid, teacherUid: w.teacherUid, from: "system", subject: "Nouvelle mission", text: `Une nouvelle mission vous attend : ${label}. Ouvrez « Mes missions ».` }))));
+      await Promise.all(seatIds.map(sid => T.store.sendMessage(w.id, sid, AN.model.newMessage({ workshopId: w.id, seatId: sid, teacherUid: w.teacherUid, from: "system", subject: "Nouvelle mission", text: `${gate.home ? "🏠 Une mission à faire à la maison vous attend" : gate.locked ? "Une nouvelle mission vous attend (nous la découvrirons ensemble en atelier)" : "Une nouvelle mission vous attend"} : ${label}.` }))));
       toast(`Mission attribuée à ${seatIds.length} participant${seatIds.length > 1 ? "s" : ""}.`, "good");
     } catch (e) { console.error(e); toast(e.message, "bad", 7000); }
   }
@@ -394,7 +418,7 @@
       return `<article class="chapter-card" style="--ch:${ch.color}">
         <div class="chapter-icon" aria-hidden="true">${ch.icon}</div>
         <div class="chapter-main"><h3>${esc(ch.title)} <small>${esc(ch.duration || "")}</small></h3><p>${esc(ch.summary)}</p>
-          <ol class="chapter-levels">${p.steps.map(t => `<li>${C.icon(t)} ${esc(C.missions[t].short)}</li>`).join("")}</ol>
+          <ol class="chapter-levels">${p.steps.map(t => { const r = lockedByType(active()).find(x => x.k === "m:" + t); return `<li>${C.icon(t)} ${esc(C.missions[t].short)}${r ? ` <button type="button" class="mini-open" data-open-key="m:${t}" title="Ouvrir ce niveau pour le groupe">🔓 Ouvrir (${r.list.length} 🔒)</button>` : ""}</li>`; }).join("")}</ol>
           ${st ? `<div class="chapter-progress">${st.started ? `▸ ${st.started} / ${st.seats} participant(s) ont ce chapitre · ${st.finished} l'ont terminé${st.per.length ? `<div class="chapter-people">${st.per.map(x => `<span class="chip ${x.done === x.total ? "done" : ""}">${esc(seatName(x.s))} ${x.done}/${x.total}</span>`).join("")}</div>` : ""}` : "Pas encore donné à ce groupe."}</div>` : ""}
           <div class="chapter-actions">
             ${(ch.lessons || [{ id: "", title: "Projeter la leçon", icon: "📽" }]).map((l, k) => `<button class="cyber-btn ${k ? "secondary" : "primary"}" data-ch="lesson" data-id="${ch.id}" data-lesson="${l.id}" type="button">${l.icon || "📽"} ${esc(l.title)}</button>`).join("")}
@@ -412,11 +436,11 @@
     const already = new Set(seats.filter(s => missionsOf(s.id).some(m => m.parcoursLabel === p.label)).map(s => s.id));
     const targets = seats.filter(s => !already.has(s.id));
     if (!targets.length) return toast("Tous les participants ont déjà ce chapitre.", "info");
-    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux, au niveau de difficulté de chacun. Chaque niveau se débloque quand le précédent est terminé.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
+    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux, au niveau de difficulté de chacun. Les niveaux sont verrouillés « en atelier » : vous les ouvrirez en séance, un par un (bouton 🔓 Ouvrir sur la carte du chapitre). Une fois ouverts, ils restent accessibles à la maison.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
     const list = [];
     targets.forEach(s => {
       const pid = uid().slice(0, 12);
-      p.steps.forEach((t, i) => list.push(AN.model.newMission({ workshopId: w.id, seatId: s.id, teacherUid: w.teacherUid, level: s.level || "beginner", type: t, parcoursId: pid, parcoursLabel: p.label, order: i })));
+      p.steps.forEach((t, i) => list.push(AN.model.newMission({ workshopId: w.id, seatId: s.id, teacherUid: w.teacherUid, level: s.level || "beginner", type: t, parcoursId: pid, parcoursLabel: p.label, order: i, locked: true })));
     });
     try {
       await T.store.assignMissions(list);
@@ -624,6 +648,7 @@
     const confs = attempts.filter(a => a.conf != null);
     box.innerHTML = `
       <div class="lg-head"><h3>${esc(p.name)} <small>${esc(p.group)} · niveau ${esc(levelName(p.seat.level || "beginner"))}</small></h3>
+        <button type="button" class="cyber-btn secondary lg-cycle-btn" data-lg-cycle="${p.id}">📜 Bilan de fin de cycle</button>
         <p class="lg-status st-${ov.status}">${L.STATUS[ov.status].icon} <b>${esc(L.STATUS[ov.status].label)}</b> — ${esc(ov.why.join(" · "))}<br><small>${esc(L.STATUS[ov.status].hint)}</small></p>
         <div class="lg-kpis">
           <span><b>${prof.filter(x => x.stage >= 4).length}</b> compétence(s) réussie(s) sans aide</span>
@@ -683,6 +708,9 @@
     return `<section class="lg-next"><h3>🗓 Préparer le prochain atelier</h3><div class="lg-next-grid">
       <div class="lg-col c-hard"><h4>🔴 À reprendre à côté de vous</h4>${hardHTML}</div>
       <div class="lg-col c-ready"><h4>➡️ Prêts pour l'étape suivante</h4>${readyHTML}</div>
+      <div class="lg-col c-home"><h4>🏠 Pour s'entraîner à la maison</h4>
+        <p>Envoyer à chaque participant, dans sa messagerie, ses conseils personnels : quelle mission refaire, sans indice ou de mémoire, et sa révision express.</p>
+        <button type="button" class="cyber-btn secondary" data-lg-homeadvice>✉️ Envoyer à chacun ses conseils pour la maison</button></div>
       <div class="lg-col c-calm"><h4>🔁 Rappels et confiance</h4>
         ${due.length ? `<p><b>${due.length}</b> rappel(s) à faire : la révision express leur est proposée dans leur espace.</p><ul class="lg-list">${due.slice(0, 6).map(y => `<li>${esc(y.r.pp.name)} — ${esc(y.x.sk.label)}</li>`).join("")}</ul>` : `<p class="muted">Aucun rappel en retard.</p>`}
         ${reassure.length ? `<p><b>À rassurer</b> (réussissent seuls mais ne s'en sentent pas capables) :</p><ul class="lg-list">${reassure.map(y => `<li>${esc(y.r.pp.name)} — ${esc(y.x.sk.label)}</li>`).join("")}</ul>` : ""}
@@ -732,7 +760,30 @@
       ${rows.map(r => `<tr><td><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button></td>${used.map(sk => { const p = r.prof.find(x => x.sk.id === sk.id); return `<td>${p && p.stage >= 3 ? `<span class="lg-dot t-${LG_TONE[p.stage]}" title="${esc(L.STAGES[p.stage].short)}">${p.stage}</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table><p class="muted">3 = avec aide · 4 = sans aide · 5 = plusieurs fois · 6 = retenu · 7 = réutilisé · 8 = autonomie réelle</p></div>`;
   }
+  function homeAdvice(r) {
+    const L = AN.learning, lines = [];
+    const order = { simplify: 0, fade: 1, repeat: 2, recall: 3, transfer: 4, real: 5 };
+    r.prof.map(x => ({ x, d: L.decide(x) })).filter(y => y.d && ["simplify", "fade", "repeat", "recall"].includes(y.d.kind))
+      .filter(y => { const m = r.ms.find(mm => mm.id === y.d.missionId); return m && !(m.locked && !m.completedAt); })
+      .sort((a, b) => order[a.d.kind] - order[b.d.kind]).slice(0, 3).forEach(y => lines.push(`• ${y.x.sk.icon} ${y.x.sk.label} : ${y.d.me}`));
+    if (r.prof.some(x => x.due)) lines.push("• Une révision express de 3 minutes vous attend en haut de « Mon espace ».");
+    if (!lines.length) return null;
+    return `Bonjour ${r.pp.name},\n\nPour vous entraîner à la maison d'ici le prochain atelier :\n${lines.join("\n")}\n\nUn peu, mais souvent : 10 minutes deux ou trois fois dans la semaine valent mieux qu'une longue séance. Si une étape bloque, demandez un indice 💡, ou notez votre question pour l'atelier.`;
+  }
   async function lgAction(e) {
+    const cy = e.target.closest("[data-lg-cycle]");
+    if (cy) { const p = lgParticipants().find(x => x.id === cy.dataset.lgCycle); if (p) AN.cycle.show({ name: p.name, group: p.group, missions: missionsOf(p.id), seat: p.seat, forTeacher: true }); return; }
+    if (e.target.closest("[data-lg-homeadvice]")) {
+      const rows = lgParticipants().map(pp => { const ms = missionsOf(pp.id); return { pp, ms, prof: AN.learning.profile(ms, pp.seat.validated || {}, Date.now(), pp.seat.quizHistory) }; })
+        .map(r => ({ r, text: homeAdvice(r) })).filter(x => x.text);
+      if (!rows.length) return toast("Pas encore de conseil à envoyer : il faut au moins une mission notée.", "info");
+      if (!(await AN.util.confirmBox({ title: `Envoyer les conseils maison à ${rows.length} participant(s) ?`, text: `Exemple pour ${rows[0].r.pp.name} : ${rows[0].text.replace(/\n+/g, " ").slice(0, 260)}…`, ok: "Envoyer" }))) return;
+      try {
+        for (const x of rows) await T.store.sendMessage(x.r.pp.wid, x.r.pp.id, AN.model.newMessage({ workshopId: x.r.pp.wid, seatId: x.r.pp.id, teacherUid: x.r.pp.w.teacherUid, from: "teacher", subject: "🏠 Pour vous entraîner à la maison", text: x.text }));
+        toast(`Conseils envoyés à ${rows.length} participant(s).`, "good");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
     if (e.target.closest("[data-lg-bulk]")) {
       const list = (lgNextWorkshop.ready || []).filter((y, i) => $(`[data-lg-pick="${i}"]`)?.checked);
       if (!list.length) return toast("Cochez au moins une mission.", "bad");
@@ -845,6 +896,9 @@
       const t = e.target.closest(".conversation-item[data-thread]"); if (t) { T.thread = t.dataset.thread; return renderMessages(); }
       const qr = e.target.closest("[data-qr]"); if (qr) { const r = quickReplies()[qr.dataset.qr]; const ta = $("#teacherReplyText"); ta.value = AN.quickReplies.fill(r.text); T.qrPicked = r.cat; ta.focus(); return; }
       if (e.target.closest("#sendTeacherReply")) return sendReply();
+      const ok = e.target.closest("[data-open-key]"); if (ok) return openKey(ok.dataset.openKey);
+      const lk = e.target.closest("[data-lock-mission]");
+      if (lk) { const w = active(); const m = missionsOf(lk.dataset.seat).find(x => x.id === lk.dataset.lockMission); if (m) return T.store.updateMission(w.id, lk.dataset.seat, m.id, { locked: !m.locked }).catch(er => toast(er.message, "bad")); return; }
       const dm = e.target.closest("[data-del-mission]");
       if (dm) {
         const w = active();

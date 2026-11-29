@@ -190,3 +190,25 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 .rv-done.todo .rv-score{background:#fffbeb;border-color:#fcd34d;color:#92400e}
 @media (max-width:760px){.rv-intro,.rv-done{flex-direction:column;align-items:flex-start}}
 .review-card{margin-bottom:18px}
+
+/* ---------- bilan de fin de cycle (page à lire, participant et formateur) ---------- */
+.cy-overlay{position:fixed;inset:0;z-index:2000;overflow:auto;background:#f8fafc;color:#0f172a;font-size:1.08rem}
+.cy-bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 16px;background:rgba(248,250,252,.92);backdrop-filter:blur(4px);z-index:1}
+.cy-page{max-width:860px;margin:0 auto 40px;padding:0 18px}
+.cy-head{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:20px;padding:20px 24px;margin-bottom:16px}
+.cy-head h1{margin:4px 0;font-size:2rem;color:#fff}.cy-head p{margin:2px 0;opacity:.95}
+.cy-kicker{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.cy-intro{margin-top:10px!important;font-size:1.12rem;line-height:1.5}
+.cy-sec{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.cy-sec h2{margin:0 0 4px;font-size:1.3rem}
+.cy-lead{margin:0 0 8px;color:#475569}
+.cy-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cy-list > li{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border-radius:12px;padding:8px 12px;line-height:1.4}
+.cy-ic{font-size:1.4rem}
+.cy-miss{margin:6px 0 0;padding-left:18px;font-size:.95rem;color:#78350f}
+.cy-next{border:2px solid #bfdbfe;background:#f8fbff}
+.cy-steps{margin:6px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.45}
+.cy-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.cy-tags span{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;font-size:.92rem}
+.cy-tips ul{margin:6px 0 0;padding-left:20px;line-height:1.55}
+.status-tag.home{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc}
+.lg-cycle-btn{float:right}

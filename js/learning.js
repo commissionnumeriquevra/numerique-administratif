@@ -165,6 +165,12 @@
       me: `La révision a montré que « ${shortName(lastM)} » est un peu loin. Refaites la mission : ça revient vite.`,
       pro: `Révision express ratée (${st.lastRev.s}/${st.lastRev.t}) : la compétence s'efface. Refaire la mission, éventuellement à ses côtés.`
     };
+    // PRESQUE : entre 10 et 13/20, sous le seuil de maîtrise
+    if (st.stage === 0) return {
+      kind: "simplify", missionId: lastM?.id, type: lastM?.type,
+      me: `Vous y êtes presque sur « ${shortName(lastM)} » (${Math.round(L.pct * 20)}/20). Refaites-la en regardant bien les points manqués : c'est souvent un détail.`,
+      pro: `Presque : ${Math.round(L.pct * 20)}/20, sous le seuil de maîtrise (14/20). Refaire en revoyant les points manqués.`
+    };
     // RETIRER L'AIDE (fading) : réussi, mais seulement avec aide
     if (st.stage === 3) return {
       kind: "fade", missionId: lastM?.id, type: lastM?.type,
