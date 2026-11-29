@@ -147,22 +147,102 @@
     ms.filter(m => m.parcoursId).forEach(m => (groups[m.parcoursId] ||= []).push(m));
     Object.values(groups).forEach(g => g.sort((a, b) => a.order - b.order));
     const locked = new Set();
-    Object.values(groups).forEach(g => g.forEach((m, i) => { if (g.slice(0, i).some(x => x.status !== "done")) locked.add(m.id); }));
-    const solo = ms.filter(m => !m.parcoursId).sort((a, b) => (a.status === "done") - (b.status === "done") || b.createdAt - a.createdAt);
+    Object.values(groups).forEach(g => g.forEach((m, i) => { if (g.slice(0, i).some(x => !succeeded(x))) locked.add(m.id); }));
+    const solo = ms.filter(m => !m.parcoursId).sort((a, b) => succeeded(a) - succeeded(b) || b.createdAt - a.createdAt);
     return { groups, solo, locked };
   }
+  /** Une mission réussie une fois reste réussie, même si on la recommence pour améliorer son score. */
+  const succeeded = m => m.status === "done" || !!m.completedAt;
+  const missionLabel = m => m.type === "custom" ? (m.custom?.title || C.label("custom")) : C.label(m.type);
+  const on20 = (s, t) => (t ? Math.round((20 * s) / t) : 0);
+  const bestOf = m => { const sc = m.score; if (!sc?.total) return null; return sc.best || { s: sc.score, t: sc.total }; };
+
+  function scoreBadge(m) {
+    const b = bestOf(m); if (!b) return "";
+    const n = m.score.attempts || 1;
+    return `<div class="mc-score ${AN.scoreTone ? AN.scoreTone(b.s, b.t) : ""}" title="Meilleur score"><b>${b.s}</b><span>/${b.t}</span><small>${n > 1 ? `${n} essais` : "1 essai"}</small></div>`;
+  }
   function missionCard(m, locked, prevLabel) {
-    const label = m.type === "custom" ? (m.custom?.title || C.label("custom")) : C.label(m.type);
-    const status = m.status === "done" ? `<span class="status-tag done">✓ Terminée</span>` : m.status === "in_progress" ? `<span class="status-tag doing">En cours</span>` : `<span class="status-tag">À commencer</span>`;
-    return `<article class="mission-card ${m.status !== "done" && !locked ? "active" : ""} ${locked ? "locked" : ""}">
+    const label = missionLabel(m);
+    const ok = succeeded(m);
+    const retrying = ok && m.status !== "done";
+    const b = bestOf(m);
+    const perfect = b && b.s >= b.t;
+    const status = locked ? `<span class="status-tag">🔒 Pas encore</span>`
+      : retrying ? `<span class="status-tag doing">↺ Nouvel essai en cours</span>`
+      : ok ? `<span class="status-tag done">✓ Réussie</span>`
+      : m.status === "in_progress" ? `<span class="status-tag doing">En cours</span>` : `<span class="status-tag">À commencer</span>`;
+    const quiz = m.score?.quiz ? ` <span class="status-tag">Quiz ${m.score.quiz.s}/${m.score.quiz.t}</span>` : "";
+    let actions = "";
+    if (!locked) {
+      if (!ok) actions = `<button type="button" class="primary" data-open-mission="${m.id}">${m.status === "in_progress" ? "Continuer" : "Commencer"}</button>`;
+      else if (retrying) actions = `<button type="button" class="primary" data-open-mission="${m.id}">Continuer l'essai</button>`;
+      else actions = `${perfect ? "" : `<button type="button" class="${b && AN.scoreTone?.(b.s, b.t) !== "good" ? "primary" : "secondary"}" data-retry-mission="${m.id}">↺ Améliorer mon score</button>`}
+        <button type="button" class="ghost-btn" data-open-mission="${m.id}">Voir mon résultat</button>`;
+    }
+    return `<article class="mission-card ${!ok && !locked ? "active" : ""} ${ok ? "is-done" : ""} ${locked ? "locked" : ""}">
       <div class="mission-card-icon" aria-hidden="true">${locked ? "🔒" : C.icon(m.type)}</div>
       <div class="mission-card-main"><strong>${esc(label)}</strong>
-        <div><span class="level-tag">${esc(levelName(m.level))}</span> ${status}${m.score?.total ? ` <span class="status-tag">Quiz ${m.score.score}/${m.score.total}</span>` : ""}</div>
+        <div><span class="level-tag">${esc(levelName(m.level))}</span> ${status}${quiz}</div>
         ${locked ? `<small>Se débloque après : ${esc(prevLabel)}</small>` : ""}
       </div>
-      ${locked ? "" : `<button type="button" class="${m.status === "done" ? "secondary" : "primary"}" data-open-mission="${m.id}">${m.status === "done" ? "Revoir" : m.status === "in_progress" ? "Continuer" : "Commencer"}</button>`}
+      ${ok ? scoreBadge(m) : ""}
+      <div class="mc-actions">${actions}</div>
     </article>`;
   }
+
+  /* ---------- bilan personnel et pistes de progrès ---------- */
+  function renderBilan() {
+    const el = $("#studentBilan"); if (!el) return;
+    const ms = state.missions;
+    const done = ms.filter(succeeded);
+    if (!ms.length) { el.innerHTML = ""; el.closest("section")?.classList.add("hidden"); return; }
+    el.closest("section")?.classList.remove("hidden");
+    if (!done.length) {
+      el.innerHTML = `<div class="bilan-lead">🌱 Terminez votre première mission : votre bilan et vos conseils apparaîtront ici.</div>`;
+      return;
+    }
+    const scored = done.filter(m => bestOf(m)).map(m => ({ m, b: bestOf(m), n20: on20(bestOf(m).s, bestOf(m).t) }));
+    const avg = scored.length ? Math.round(scored.reduce((a, x) => a + x.n20, 0) / scored.length) : null;
+    const fam = m => C.missions[m.type]?.family || "Missions";
+    const parts = [];
+    // 1. où j'en suis
+    const mood = avg == null ? "" : avg >= 16 ? "Très beau travail : vous êtes à l'aise." : avg >= 12 ? "Bon travail : encore quelques points à consolider." : "Vous avancez. Refaire une mission, c'est la meilleure façon de progresser.";
+    parts.push(`<div class="bilan-lead"><b>Vous avez réussi ${done.length} mission${done.length > 1 ? "s" : ""} sur ${ms.length}.</b>${avg != null ? ` Votre moyenne : <b>${avg}/20</b>. ${mood}` : ""}</div>`);
+    // 2. mes progrès (essais répétés)
+    const ups = scored.map(x => { const h = x.m.score.history || []; if (h.length < 2) return null; const first = on20(h[0].s, h[0].t); return x.n20 > first ? { x, first } : null; }).filter(Boolean);
+    if (ups.length) parts.push(`<div class="bilan-item up">📈 <span><b>Vous progressez !</b> ${ups.slice(0, 3).map(u => `« ${esc(missionLabel(u.x.m))} » : de ${u.first} à ${u.x.n20}/20`).join(" · ")}</span></div>`);
+    // 3. points forts
+    const byFam = {};
+    scored.forEach(x => (byFam[fam(x.m)] ||= []).push(x.n20));
+    const strong = Object.entries(byFam).filter(([, v]) => v.reduce((a, b) => a + b, 0) / v.length >= 16).map(([k]) => k);
+    if (strong.length) parts.push(`<div class="bilan-item good">💪 <span><b>Vos points forts :</b> ${strong.map(esc).join(", ")}.</span></div>`);
+    // 4. pistes de progrès : missions sous 14/20, avec les points précis manqués
+    const weak = scored.filter(x => x.n20 < 14).sort((a, b) => a.n20 - b.n20).slice(0, 3);
+    weak.forEach(x => {
+      const miss = (x.m.score.missed || []).slice(0, 3);
+      parts.push(`<div class="bilan-item todo">🎯 <span><b>À retravailler : « ${esc(missionLabel(x.m))} »</b> (meilleur score ${x.n20}/20).
+        ${miss.length ? `<ul>${miss.map(i => `<li>${esc(i.label)}${i.why ? ` — <i>${esc(i.why)}</i>` : ""}</li>`).join("")}</ul>` : ""}
+        <button type="button" class="secondary small" data-retry-mission="${x.m.id}">↺ Refaire cette mission</button></span></div>`);
+    });
+    // 5. quiz de fin faible : relire la fiche-mémo
+    const lowQuiz = done.filter(m => m.score?.quiz && m.score.quiz.s / m.score.quiz.t < 0.6).slice(0, 2);
+    if (lowQuiz.length) parts.push(`<div class="bilan-item todo">📖 <span><b>Relisez la fiche-mémo de</b> ${lowQuiz.map(m => `« ${esc(missionLabel(m))} »`).join(" et ")} : quelques réponses du quiz étaient à revoir.</span></div>`);
+    // 6. prochaine étape
+    const next = orderedMissions();
+    const nextM = [...Object.values(next.groups).flat(), ...next.solo].find(m => !succeeded(m) && !next.locked.has(m.id));
+    if (!weak.length && nextM) parts.push(`<div class="bilan-item next">➡️ <span><b>Prochaine étape :</b> « ${esc(missionLabel(nextM))} ».</span></div>`);
+    if (!weak.length && !nextM) parts.push(`<div class="bilan-item good">🌟 <span><b>Toutes vos missions sont réussies.</b> Pour aller plus loin, essayez d'obtenir 20/20 partout, ou demandez une nouvelle mission au formateur.</span></div>`);
+    el.innerHTML = parts.join("");
+  }
+
+  /** Recommencer une mission déjà réussie, depuis le tableau de bord. */
+  function retryMission(id) {
+    const m = state.missions.find(x => x.id === id); if (!m) return;
+    openMission(id);
+    AN.missions.restart();
+  }
+
   function renderDashboard() {
     if (!state.seat) return;
     document.querySelectorAll("[data-student-name]").forEach(e => e.textContent = state.seat.displayName || "");
@@ -188,7 +268,8 @@
     $("#studentAchievements").innerHTML = a.length
       ? a.sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => `<div class="achievement done"><b>✓ ${esc(x.label)}</b><span>${x.at ? new Date(x.at).toLocaleDateString("fr-FR") : "Réussi"}</span></div>`).join("")
       : '<div class="achievement"><b>Votre carnet est vide</b><span>Vos réussites apparaîtront ici.</span></div>';
-    $("#printCarnetBtn").classList.toggle("hidden", !state.missions.some(m => m.status === "done"));
+    $("#printCarnetBtn").classList.toggle("hidden", !state.missions.some(succeeded));
+    renderBilan();
   }
 
   function refreshVisible() {
@@ -277,7 +358,8 @@
     $("#studentDisplayName").addEventListener("keydown", e => { if (e.key === "Enter") saveName(); });
 
     $("#studentLogoutBtn").addEventListener("click", leave);
-    $("#studentMissions").addEventListener("click", e => { const b = e.target.closest("[data-open-mission]"); if (b) openMission(b.dataset.openMission); });
+    $("#studentMissions").addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) return retryMission(r.dataset.retryMission); const b = e.target.closest("[data-open-mission]"); if (b) openMission(b.dataset.openMission); });
+    $("#studentBilan")?.addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) retryMission(r.dataset.retryMission); });
     $("#openMessagesBtn").addEventListener("click", () => openMessages(false));
     $("#backStudentDash").addEventListener("click", backToDashboard);
     $("#missionRestart").addEventListener("click", async () => { if (await AN.util.confirmBox({ title: "Recommencer la mission ?", text: "Vous repartirez de la première étape.", ok: "Recommencer" })) AN.missions.restart(); });
@@ -289,7 +371,7 @@
     $("#sendStudentReply").addEventListener("click", sendStudentMessage);
     $("#studentReplyText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendStudentMessage(); });
     $("#helpBtn").addEventListener("click", toggleHelp);
-    $("#printCarnetBtn").addEventListener("click", () => printMemo(state.missions.filter(m => m.status === "done")));
+    $("#printCarnetBtn").addEventListener("click", () => printMemo(state.missions.filter(succeeded)));
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.seat) state.store.updateMySeat(...W(), { lastSeen: Date.now() }).catch(() => {}); });
   }
 

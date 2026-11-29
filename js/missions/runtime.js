@@ -100,7 +100,8 @@
       async go(step) {
         ctx.m.step = step;
         if (ctx.m.status !== "done") ctx.m.status = "in_progress";
-        const patch = { step, status: ctx.m.status };
+        // Une mission déjà réussie reste « terminée » pour le formateur pendant un nouvel essai.
+        const patch = ctx.m.completedAt ? { step } : { step, status: ctx.m.status };
         if (!ctx.m.startedAt) { ctx.m.startedAt = Date.now(); patch.startedAt = ctx.m.startedAt; }
         S.reportActivity(ctx.m, step, def.steps || 3);
         if (!demo) AN.Analytics.recordStep(`step_${step}`, "enter");
@@ -120,11 +121,14 @@
         if (!demo) AN.Analytics.endMission(ctx.m);
         ctx.finalScreen({ text, theme: theme === null ? null : (theme || def.theme) });
       },
-      /** Note sur 20 : enregistrée comme score de la mission (visible formateur et analytics). */
-      async saveGrade(points, max) {
+      /** Note sur 20 : enregistrée comme score de la mission (visible formateur et analytics).
+          On garde aussi le meilleur score, le nombre d'essais, l'historique et les points manqués. */
+      async saveGrade(points, max, items) {
         const score = max ? Math.round((20 * points) / max) : 20;
-        ctx.m.score = { score, total: 20 };
-        await S.updateMission(ctx.m.id, { score: { score, total: 20 } }).catch(() => {});
+        const missed = (items || []).filter(i => !i.ok).slice(0, 8).map(i => ({ label: String(i.label || "").replace(/<[^>]+>/g, "").slice(0, 140), why: String(i.why || "").replace(/<[^>]+>/g, "").slice(0, 200) }));
+        ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed });
+        ctx._graded = true;
+        await S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
         if (!demo) AN.Analytics.recordQuizAttempt(`grade_${ctx.m.id}`, score, 20, score >= 14, Date.now());
         return score;
       },
@@ -135,12 +139,15 @@
           <h1>Bravo ${esc(ctx.name)} 🎉</h1>
           ${ctx.progress(total, total)}
           <div class="alert good" data-speak>${text || "Vous avez terminé cette mission."}</div>
+          ${demo ? "" : scoreSummary(ctx.m.score)}
           <section class="quiz" id="missionQuiz" aria-live="polite"></section>
           <div class="final-actions">
+            ${demo ? "" : `<button type="button" class="secondary" data-act="retry">↺ Recommencer pour améliorer mon score</button>`}
             ${demo ? "" : `<button type="button" class="secondary" data-act="memo">🖨 Imprimer ma fiche-mémo</button>`}
             <button type="button" class="primary" data-act="back">${demo ? "Terminer la projection" : "Retour à mon espace →"}</button>
           </div>`);
         ctx.act("memo", () => S.printMemo([ctx.m]));
+        ctx.act("retry", () => restart());
         ctx.act("back", () => S.backToDashboard());
         const qs = questions || (ctx.m.type === "custom" ? ctx.m.custom?.questions : null);
         if (theme || (qs && qs.length)) {
@@ -150,7 +157,11 @@
             onHistory: h => S.saveQuizHistory(h),
             onDone: (score, total) => {
               if (total) {
-                S.updateMission(ctx.m.id, { score: { score, total } }).catch(() => {});
+                // Mission notée : le quiz de fin est rangé à part. Sinon, le quiz est le score de la mission.
+                ctx.m.score = (ctx._graded || ctx.m.score?.graded)
+                  ? { ...ctx.m.score, quiz: { s: score, t: total } }
+                  : mergeScore(ctx.m.score, score, total, { graded: false, missed: [] });
+                S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
                 if (!demo) AN.Analytics.recordQuizAttempt(`quiz_${ctx.m.id}`, score, total, score >= (total * 0.7), Date.now());
               }
             }
@@ -162,6 +173,29 @@
     };
     return ctx;
   }
+
+  /* ---------- scores : meilleur score, essais, historique ---------- */
+  const pct = (s, t) => (t ? s / t : 0);
+  function mergeScore(prev, score, total, { graded, missed }) {
+    const p = prev || {};
+    const bestPrev = p.best || (p.total ? { s: p.score, t: p.total } : null);
+    const best = !bestPrev || pct(score, total) >= pct(bestPrev.s, bestPrev.t) ? { s: score, t: total } : bestPrev;
+    const history = [...(p.history || (p.total ? [{ s: p.score, t: p.total, at: p.at || 0 }] : [])), { s: score, t: total, at: Date.now() }].slice(-10);
+    // score/total = le MEILLEUR score (c'est ce que voit le formateur) ; last = le dernier essai.
+    const keepMissed = best.s === score && best.t === total ? (missed || []) : (p.missed || []);
+    return { ...p, score: best.s, total: best.t, last: { s: score, t: total }, graded: !!graded || !!p.graded, best, attempts: history.length, history, missed: keepMissed, lastMissed: missed || [], at: Date.now() };
+  }
+  function scoreSummary(sc) {
+    if (!sc?.total) return "";
+    const best = sc.best || { s: sc.score, t: sc.total };
+    const n = sc.attempts || 1;
+    const hist = (sc.history || []).length > 1 ? sc.history.map(h => `${h.s}`).join(" → ") : "";
+    return `<div class="score-summary"><div class="score-big ${AN.scoreTone(best.s, best.t)}"><b>${best.s}</b><span>/${best.t}</span></div>
+      <div><strong>${n > 1 ? "Votre meilleur score" : "Votre score"}</strong><br><span class="muted">${n} essai${n > 1 ? "s" : ""}${hist ? ` : ${hist}` : ""}${n > 1 && sc.last && sc.last.s !== best.s ? ` · dernier essai ${sc.last.s}/${sc.last.t}` : ""}</span>
+      ${best.s < best.t ? `<br><small>Vous pouvez recommencer pour améliorer votre score : seul le meilleur compte.</small>` : `<br><small>Score parfait ! 🌟</small>`}</div></div>`;
+  }
+  AN.scoreTone = (s, t) => { const r = pct(s, t); return r >= 0.7 ? "good" : r >= 0.5 ? "mid" : "low"; };
+  AN.mergeScore = mergeScore;
 
   function open(mission) {
     close();
@@ -176,7 +210,7 @@
     current = { ctx, def };
     el.__an = current;
     AN.student.reportActivity(ctx.m, ctx.m.step || 0, def.steps || 3);
-    if (mission.status === "done") ctx.finalScreen({ text: "Vous avez déjà réussi cette mission. Vous pouvez la recommencer avec le bouton « ↺ Recommencer », ou imprimer votre fiche-mémo.", theme: def.theme });
+    if (mission.status === "done") ctx.finalScreen({ text: "Vous avez déjà réussi cette mission. Vous pouvez la recommencer pour améliorer votre score, ou imprimer votre fiche-mémo.", theme: def.theme });
     else def.render(ctx);
   }
 
@@ -201,7 +235,7 @@
   function restart() {
     if (!current) return;
     const m = { ...current.ctx.m, step: 0, status: "in_progress" };
-    AN.student.updateMission(m.id, { step: 0, status: "in_progress" }).catch(() => {});
+    AN.student.updateMission(m.id, m.completedAt ? { step: 0 } : { step: 0, status: "in_progress" }).catch(() => {});
     open(m);
   }
 

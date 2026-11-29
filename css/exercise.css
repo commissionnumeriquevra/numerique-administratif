@@ -103,3 +103,34 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 /* écran final : le quiz de fin dans la même carte violette */
 #missionQuiz:not(:empty){background:#faf5ff;border:2px solid #a78bfa;border-left:8px solid #7c3aed;border-radius:14px;padding:14px 18px;margin:14px 0}
 #missionQuiz h2::before{content:"❓ "}
+
+/* =========================================================
+   Mon espace : score à côté de chaque mission, bilan personnel
+   ========================================================= */
+.mission-card{align-items:center;grid-template-columns:52px minmax(0,1fr) auto auto}
+.mc-actions .primary,.mc-actions .secondary{width:100%}
+.mission-card.is-done{background:#fbfefc;border-color:#d1fae5}
+.mc-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:190px}
+.mc-actions .ghost-btn{font-size:.9rem}
+.mc-score{flex:0 0 auto;display:grid;grid-template-columns:auto auto;align-items:baseline;justify-content:center;column-gap:1px;min-width:78px;padding:6px 10px;border-radius:14px;border:2px solid;text-align:center;line-height:1}
+.mc-score b{font-size:1.7rem;font-weight:900}.mc-score span{font-weight:800;opacity:.75}
+.mc-score small{grid-column:1 / -1;font-size:.72rem;font-weight:700;margin-top:4px;opacity:.8}
+.mc-score.good,.score-big.good{background:#f0fdf4;border-color:#86efac;color:#166534}
+.mc-score.mid,.score-big.mid{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.mc-score.low,.score-big.low{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+@media (max-width:760px){.mission-card{grid-template-columns:44px 1fr auto}.mc-actions{grid-column:1/-1;min-width:0;width:100%}}
+
+.score-summary{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin:12px 0}
+.score-big{display:flex;align-items:baseline;gap:2px;border:2px solid;border-radius:16px;padding:8px 14px}
+.score-big b{font-size:2.3rem;font-weight:900;line-height:1}.score-big span{font-weight:800}
+
+.bilan-card #studentBilan{display:grid;gap:10px}
+.bilan-lead{font-size:1.1rem;line-height:1.45;background:#eff6ff;border:1px solid #bfdbfe;border-left:6px solid #1d4ed8;border-radius:12px;padding:12px 16px}
+.bilan-item{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 14px;line-height:1.45;border:1px solid #e5e7eb;background:#fff}
+.bilan-item > span{flex:1}
+.bilan-item ul{margin:6px 0 8px;padding-left:20px}.bilan-item li{margin:3px 0}
+.bilan-item.good{background:#f0fdf4;border-color:#bbf7d0}
+.bilan-item.up{background:#f5f3ff;border-color:#ddd6fe}
+.bilan-item.todo{background:#fffbeb;border-color:#fde68a}
+.bilan-item.next{background:#eff6ff;border-color:#bfdbfe}
+.bilan-item button.small{font-size:.92rem;padding:6px 12px}

@@ -281,6 +281,7 @@
       has: key => store.items.some(i => i.key === key),
       get points() { return store.items.filter(i => i.ok).length; },
       get max() { return store.items.length; },
+      get items() { return store.items; },
       recap() {
         const score = store.items.length ? Math.round((20 * this.points) / this.max) : 20;
         const mention = score >= 18 ? "Excellent !" : score >= 14 ? "Très bien !" : score >= 10 ? "C'est en bonne voie." : "On reprendra ensemble, ce n'est pas grave.";

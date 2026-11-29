@@ -82,7 +82,7 @@
   async function finish(ctx, G, { key, label, intro }) {
     clearInterval(ctx.local.liveTimer);
     ctx.local.client?.destroy();
-    await ctx.saveGrade(G.points, G.max);
+    await ctx.saveGrade(G.points, G.max, G.items);
     ctx.complete({ key, label, theme: null, text: `${intro}${G.recap()}` });
   }
 
