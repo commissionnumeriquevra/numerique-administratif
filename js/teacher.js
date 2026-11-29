@@ -574,7 +574,8 @@
     prof.forEach(p => {
       const d = AN.learning.decide(p);
       if (p.last?.spin) sig.push({ k: "spin", p, txt: `Blocage répété sur « ${p.sk.label} » au dernier essai` });
-      if (d?.kind === "simplify" && !p.last?.spin) sig.push({ k: "low", p, txt: `Réussite faible sur « ${p.sk.label} »` });
+      if (p.reviewWeak) sig.push({ k: "low", p, txt: `Révision express ratée sur « ${p.sk.label} » (${p.lastRev.s}/${p.lastRev.t}) : la compétence s'efface` });
+      else if (d?.kind === "simplify" && !p.last?.spin) sig.push({ k: "low", p, txt: `Réussite faible sur « ${p.sk.label} »` });
       if (p.calib === "under") sig.push({ k: "under", p, txt: `Réussit seul(e) « ${p.sk.label} » mais ne s'en sent pas capable : à rassurer` });
       if (p.calib === "over") sig.push({ k: "over", p, txt: `Se dit autonome sur « ${p.sk.label} », réussite encore fragile : proposer une vérification` });
       if (p.due) sig.push({ k: "due", p, txt: `Rappel espacé à faire : « ${p.sk.label} »` });
@@ -591,36 +592,39 @@
       : `<option value="">Aucun participant</option>`;
     if (selected && people.some(p => p.id === selected)) sel.value = selected;
     $("#lgLegend").innerHTML = `<ol class="lg-stages">${[3, 4, 5, 6, 7, 8].map(k => `<li class="t-${LG_TONE[k]}"><b>${esc(L.STAGES[k].short)}</b></li>`).join("")}</ol>
-      <p><b>Avec aide</b> = astuces affichées (niveau Débutant) ou formateur appelé pendant l'essai. <b>Réussi</b> = au moins 70 % des critères réussis du premier coup (14/20).
+      <p><b>Avec aide</b> = au moins un indice 💡 demandé, ou le formateur appelé pendant l'essai (pour les essais faits avant le 29/11/2026 : niveau Débutant, où l'astuce était toujours affichée). <b>Réussi</b> = au moins 70 % des critères réussis du premier coup (14/20).
       <b>Retenu</b> = réussi sans aide au moins 7 jours après une réussite précédente. <b>Réutilisé</b> = réussi sans aide sur au moins 2 missions différentes de la compétence.
       <b>Autonomie réelle</b> : vous seul pouvez la valider, après l'avoir observée sur une vraie démarche.</p>
       <p><b>Règles de suggestion</b> (dossier, section 9) : blocage ou réussite faible → <i>simplifier</i> ; réussi seulement avec aide → <i>retirer l'aide</i> (niveau Intermédiaire) ; 1 réussite sans aide → <i>répéter</i> ; plusieurs réussites → <i>vérifier à 7 jours</i> ; retenu → <i>autre situation</i> (transfert proche). Rappels espacés : 3 j, puis 7, 14, 30 j selon la solidité.</p>
+      <p><b>États</b> (6 derniers essais notés) : <b>🔴 En difficulté</b> = réussite moyenne sous 10/20, ou 2 blocages répétés ou plus · <b>🌟 Très à l'aise</b> = au moins 17/20 en moyenne, au moins 60 % réussis sans aide, sans blocage, et au moins 1 compétence retenue (ou 3 réussies seul) · <b>🟢 Progresse bien</b> = au moins 14/20, au moins 30 % sans aide, sans blocage ni révision ratée · <b>🟠 À accompagner</b> = les autres cas · <b>⚪</b> = moins de 2 essais notés. Le temps passé n'entre jamais dans le calcul.</p>
       <p class="muted">Les mesures portent sur les simulations de l'application. Elles ne remplacent pas votre observation, et un seul essai ne dit pas tout.</p>`;
 
-    // Vue groupe : signaux à regarder en priorité
-    const rows = people.map(pp => ({ pp, prof: L.profile(missionsOf(pp.id), pp.seat.validated || {}) })).map(x => ({ ...x, sig: lgSignals(x.prof) }));
-    const prio = { spin: 0, low: 1, over: 2, under: 3, due: 4 };
-    const flagged = rows.filter(r => r.sig.length).sort((a, b) => Math.min(...a.sig.map(x => prio[x.k])) - Math.min(...b.sig.map(x => prio[x.k])));
-    $("#lgGroup").innerHTML = `<h3>À regarder en priorité</h3>${flagged.length ? `<div class="lg-flags">${flagged.map(r => `<button type="button" class="lg-flag" data-lg-open="${r.pp.id}">
-        <strong>${esc(r.pp.name)}</strong><small>${esc(r.pp.group)}</small>
-        <ul>${r.sig.sort((a, b) => prio[a.k] - prio[b.k]).slice(0, 3).map(x => `<li class="k-${x.k}">${esc(x.txt)}</li>`).join("")}</ul></button>`).join("")}</div>`
-      : `<p class="muted">Aucun signal particulier pour le moment.</p>`}
-      ${rows.length ? `<details class="lg-matrix-wrap"><summary>Tableau du groupe (stade par compétence)</summary>${lgMatrix(rows)}</details>` : ""}`;
+    // Vue groupe : préparer le prochain atelier, état de chacun, tableau détaillé
+    const rows = people.map(pp => {
+      const ms = missionsOf(pp.id);
+      const ov = L.overview(ms, pp.seat);
+      return { pp, ms, ov, prof: ov.prof, sig: lgSignals(ov.prof) };
+    });
+    $("#lgGroup").innerHTML = rows.length ? lgNextWorkshop(rows) + lgStatusBoard(rows) + lgGroupTable(rows)
+      + `<details class="lg-matrix-wrap"><summary>Stade par compétence, pour tout le groupe</summary>${lgMatrix(rows)}</details>`
+      : `<p class="muted">Aucun participant pour le moment.</p>`;
 
     const p = people.find(x => x.id === sel.value);
     if (!p) { $("#analyticsContent").classList.add("hidden"); $("#analyticsNotAvailable").classList.remove("hidden"); $("#analyticsNotAvailable").textContent = "Choisissez un participant pour voir son suivi détaillé."; return; }
     const missions = missionsOf(p.id);
-    const prof = L.profile(missions, p.seat.validated || {});
+    const prof = L.profile(missions, p.seat.validated || {}, Date.now(), p.seat.quizHistory);
     $("#analyticsNotAvailable").classList.add("hidden");
     const box = $("#analyticsContent"); box.classList.remove("hidden");
     if (!prof.some(x => x.att.length)) { box.innerHTML = `<p class="muted">${esc(p.name)} n'a encore terminé aucune mission notée. Le suivi apparaîtra après la première.</p>`; return; }
 
+    const ov = L.overview(missions, p.seat);
     const attempts = prof.flatMap(x => x.att);
     const helpN = attempts.filter(a => a.help > 0).length, spinN = attempts.filter(a => a.spin > 0).length;
     const autoTraj = attempts.slice(-6).map(a => a.aided ? "avec aide" : "seul(e)").join(" → ");
     const confs = attempts.filter(a => a.conf != null);
     box.innerHTML = `
       <div class="lg-head"><h3>${esc(p.name)} <small>${esc(p.group)} · niveau ${esc(levelName(p.seat.level || "beginner"))}</small></h3>
+        <p class="lg-status st-${ov.status}">${L.STATUS[ov.status].icon} <b>${esc(L.STATUS[ov.status].label)}</b> — ${esc(ov.why.join(" · "))}<br><small>${esc(L.STATUS[ov.status].hint)}</small></p>
         <div class="lg-kpis">
           <span><b>${prof.filter(x => x.stage >= 4).length}</b> compétence(s) réussie(s) sans aide</span>
           <span><b>${prof.filter(x => x.stage >= 6).length}</b> retenue(s) dans le temps</span>
@@ -648,7 +652,77 @@
             ${assignType && !already ? `<button type="button" class="cyber-btn secondary" data-lg-assign="${p.id}" data-type="${assignType}" data-level="${assignLvl}">＋ Attribuer ${esc(AN.catalog.missions[assignType]?.short || assignType)}${d.kind === "fade" ? " (Intermédiaire)" : ""}</button>` : ""}
             <button type="button" class="cyber-btn ${x.stage === 8 ? "primary" : "secondary"}" data-lg-real="${p.id}" data-skill="${x.sk.id}">${x.stage === 8 ? "✓ Autonomie réelle validée" : "Valider l'autonomie réelle"}</button>
           </td></tr>`;
-      }).join("")}</tbody></table>`;
+      }).join("")}</tbody></table>
+      ${lgHistory(prof)}`;
+  }
+  const pct20 = x => (x == null ? "—" : `${Math.round(x * 20)}/20`);
+  const pctN = x => (x == null ? "—" : `${Math.round(x * 100)} %`);
+  const dateFR = t => (t ? new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—");
+  function lgNextWorkshop(rows) {
+    const L = AN.learning;
+    const hard = rows.filter(r => r.ov.status === "hard");
+    const ready = [], reassure = [], due = [];
+    rows.forEach(r => r.prof.forEach(x => {
+      const d = L.decide(x);
+      if (d && (d.kind === "fade" || d.kind === "transfer") && d.type) {
+        const lvl = d.kind === "fade" ? "intermediate" : (r.pp.seat.level || "beginner");
+        const already = r.ms.some(m => m.type === d.type && (d.kind !== "fade" || m.level !== "beginner"));
+        if (!already) ready.push({ r, x, d, lvl });
+      }
+      if (x.calib === "under") reassure.push({ r, x });
+      if (x.due) due.push({ r, x });
+    }));
+    const hardHTML = hard.length ? `<ul class="lg-list">${hard.map(r => {
+      const x = r.prof.find(y => L.decide(y)?.kind === "simplify");
+      return `<li><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button> — ${esc(r.ov.why[0] || "")}${x ? ` · revoir <b>${esc(x.sk.label)}</b> à ses côtés` : ""}</li>`;
+    }).join("")}</ul>` : `<p class="muted">Personne en difficulté repérée.</p>`;
+    const readyHTML = ready.length ? `<ul class="lg-list">${ready.map((y, i) => `<li><label><input type="checkbox" data-lg-pick="${i}" checked>
+        <b>${esc(y.r.pp.name)}</b> : ${esc(AN.catalog.label(y.d.type))} ${y.d.kind === "fade" ? "<small>(niveau Intermédiaire : sans l'astuce)</small>" : "<small>(autre situation)</small>"}</label></li>`).join("")}</ul>
+        <button type="button" class="cyber-btn primary" data-lg-bulk>＋ Attribuer la sélection</button>` : `<p class="muted">Aucune nouvelle mission à proposer pour l'instant.</p>`;
+    lgNextWorkshop.ready = ready;
+    return `<section class="lg-next"><h3>🗓 Préparer le prochain atelier</h3><div class="lg-next-grid">
+      <div class="lg-col c-hard"><h4>🔴 À reprendre à côté de vous</h4>${hardHTML}</div>
+      <div class="lg-col c-ready"><h4>➡️ Prêts pour l'étape suivante</h4>${readyHTML}</div>
+      <div class="lg-col c-calm"><h4>🔁 Rappels et confiance</h4>
+        ${due.length ? `<p><b>${due.length}</b> rappel(s) à faire : la révision express leur est proposée dans leur espace.</p><ul class="lg-list">${due.slice(0, 6).map(y => `<li>${esc(y.r.pp.name)} — ${esc(y.x.sk.label)}</li>`).join("")}</ul>` : `<p class="muted">Aucun rappel en retard.</p>`}
+        ${reassure.length ? `<p><b>À rassurer</b> (réussissent seuls mais ne s'en sentent pas capables) :</p><ul class="lg-list">${reassure.map(y => `<li>${esc(y.r.pp.name)} — ${esc(y.x.sk.label)}</li>`).join("")}</ul>` : ""}
+      </div></div></section>`;
+  }
+  function lgStatusBoard(rows) {
+    const L = AN.learning;
+    const order = ["hard", "support", "good", "great", "new"];
+    return `<section class="lg-board"><h3>Où en est chacun ?</h3><div class="lg-board-grid">${order.map(k => {
+      const rs = rows.filter(r => r.ov.status === k);
+      return `<div class="lg-bcol st-${k}"><h4>${L.STATUS[k].icon} ${esc(L.STATUS[k].label)} <span>${rs.length}</span></h4>
+        ${rs.map(r => `<button type="button" class="lg-chip" data-lg-open="${r.pp.id}"><b>${esc(r.pp.name)}</b><small>${esc(r.ov.why.slice(0, 2).join(" · "))}</small></button>`).join("") || `<p class="muted">—</p>`}</div>`;
+    }).join("")}</div><p class="muted">Classement calculé sur les 6 derniers essais notés et les compétences (règles dans « Comment lire ce suivi ? »). Ce n'est qu'un repère : votre regard décide.</p></section>`;
+  }
+  function lgGroupTable(rows) {
+    const L = AN.learning;
+    const rank = { hard: 0, support: 1, new: 2, good: 3, great: 4 };
+    const sorted = rows.slice().sort((a, b) => rank[a.ov.status] - rank[b.ov.status] || a.pp.name.localeCompare(b.pp.name));
+    return `<section class="lg-gtable"><h3>Tableau détaillé du groupe</h3><div class="lg-matrix"><table class="cyber-table"><thead><tr>
+      <th>Participant</th><th>État</th><th title="Missions terminées / attribuées">Missions</th><th title="Moyenne au premier essai, 6 derniers essais">Réussite récente</th>
+      <th title="Part des derniers essais réussis sans indice ni appel">Sans aide</th><th title="Indices demandés par essai (derniers essais)">Indices / essai</th>
+      <th>Appels formateur</th><th title="Derniers essais avec blocage répété">Blocages</th><th title="Compétences réussies sans aide / retenues dans le temps">Compétences seul(e) / retenues</th>
+      <th title="Évolution entre la 1re et la 2e moitié des essais">Tendance</th><th>Dernier essai</th></tr></thead><tbody>
+      ${sorted.map(r => { const m = r.ov.m; return `<tr><td><button type="button" class="link-btn" data-lg-open="${r.pp.id}">${esc(r.pp.name)}</button></td>
+        <td>${L.STATUS[r.ov.status].icon} ${esc(L.STATUS[r.ov.status].label)}</td><td>${m.done}/${m.assigned}</td><td>${pct20(m.recentRate)}</td><td>${pctN(m.autoShare)}</td>
+        <td>${m.hintsPer == null ? "—" : m.hintsPer.toFixed(1)}</td><td>${m.helpCalls}</td><td>${m.spins}</td><td>${m.acquired} / ${m.retained}</td>
+        <td>${m.trend == null ? "—" : m.trend > 0 ? `↗ +${m.trend}` : m.trend < 0 ? `↘ ${m.trend}` : "→"}</td><td>${dateFR(m.last)}</td></tr>`; }).join("")}
+      </tbody></table></div></section>`;
+  }
+  function lgHistory(prof) {
+    const att = prof.flatMap(x => x.att.map(a => ({ ...a, sk: x.sk }))).sort((a, b) => b.at - a.at).slice(0, 15);
+    if (!att.length) return "";
+    const conf = ["« pas encore »", "« avec un mémo »", "« oui, seul(e) »"];
+    return `<details class="lg-hist" open><summary>Historique des essais (15 derniers)</summary><div class="lg-matrix"><table class="cyber-table"><thead><tr>
+      <th>Date</th><th>Mission</th><th>Compétence</th><th>Score</th><th>Aide</th><th>Corrections</th><th>Blocage</th><th>Confiance</th></tr></thead><tbody>
+      ${att.map(a => `<tr><td>${dateFR(a.at)}</td><td>${esc(AN.catalog.missions[a.type]?.short || AN.catalog.label(a.type))}</td><td>${a.sk.icon} ${esc(a.sk.label)}</td>
+        <td class="${a.ok ? "ok" : "ko"}">${Math.round(a.pct * 20)}/20</td>
+        <td>${a.aided ? `${a.hints ? `${a.hints} indice(s)` : ""}${a.hints && a.help ? " + " : ""}${a.help ? "formateur appelé" : ""}${!a.hints && !a.help ? "niveau Débutant" : ""}` : "sans aide"}</td>
+        <td>${a.corr || 0}</td><td>${a.spin ? "oui" : "—"}</td><td>${a.conf != null ? conf[a.conf] : "—"}</td></tr>`).join("")}
+      </tbody></table></div></details>`;
   }
   function lgMatrix(rows) {
     const L = AN.learning;
@@ -659,6 +733,17 @@
       </tbody></table><p class="muted">3 = avec aide · 4 = sans aide · 5 = plusieurs fois · 6 = retenu · 7 = réutilisé · 8 = autonomie réelle</p></div>`;
   }
   async function lgAction(e) {
+    if (e.target.closest("[data-lg-bulk]")) {
+      const list = (lgNextWorkshop.ready || []).filter((y, i) => $(`[data-lg-pick="${i}"]`)?.checked);
+      if (!list.length) return toast("Cochez au moins une mission.", "bad");
+      if (!(await AN.util.confirmBox({ title: `Attribuer ${list.length} mission(s) ?`, text: list.map(y => `${y.r.pp.name} : ${C.label(y.d.type)}`).join(" · "), ok: "Attribuer" }))) return;
+      try {
+        await T.store.assignMissions(list.map(y => AN.model.newMission({ workshopId: y.r.pp.wid, seatId: y.r.pp.id, teacherUid: y.r.pp.w.teacherUid, type: y.d.type, level: y.lvl })));
+        for (const y of list) await T.store.sendMessage(y.r.pp.wid, y.r.pp.id, AN.model.newMessage({ workshopId: y.r.pp.wid, seatId: y.r.pp.id, teacherUid: y.r.pp.w.teacherUid, from: "system", subject: "Nouvelle mission", text: `Une nouvelle mission vous attend : ${C.label(y.d.type)}.` }));
+        toast(`${list.length} mission(s) attribuée(s).`, "good");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
     const open = e.target.closest("[data-lg-open]");
     if (open) { $("#analyticsParticipant").value = open.dataset.lgOpen; renderAnalytics(); $("#analyticsContent").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const as = e.target.closest("[data-lg-assign]");
@@ -685,7 +770,7 @@
   function exportAnalyticsCsv() {
     const L = AN.learning;
     const rows = [["Groupe", "Participant", "Compétence", "Repère CRCN", "Stade", "Essais notés", "Réussis", "Réussis sans aide", "Appels au formateur", "Blocages répétés", "Rappel prévu", "Ce qui coince", "Suggestion"]];
-    lgParticipants().forEach(p => L.profile(missionsOf(p.id), p.seat.validated || {}).filter(x => x.att.length).forEach(x => {
+    lgParticipants().forEach(p => L.profile(missionsOf(p.id), p.seat.validated || {}, Date.now(), p.seat.quizHistory).filter(x => x.att.length).forEach(x => {
       const d = L.decide(x);
       rows.push([p.group, p.name, x.sk.label, x.sk.ref, L.STAGES[x.stage].short, x.att.length, x.succN, x.autoN, x.help, x.spin, x.next ? new Date(x.next).toLocaleDateString("fr-FR") : "", x.missed.map(i => i.label).join(" | "), d ? d.pro : ""]);
     }));

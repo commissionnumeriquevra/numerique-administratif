@@ -33,7 +33,6 @@
     stopWatchers();
     const { store, workshop, seat } = state;
     // Initialize analytics
-    AN.Analytics.init(store, workshop.id, seat.id, state.uid);
     // Jeux en direct : la fenêtre de jeu s'ouvre toute seule quand le formateur lance un jeu
     AN.live.playerInit({ store, wid: workshop.id, sid: seat.id, name: () => state.seat?.displayName || "Participant" });
     if (store.watchGame) state.unsubs.push(store.watchGame(workshop.id, g => { if (state.seat?.displayName) AN.live.onGame(g); }));
@@ -200,7 +199,7 @@
     if (!ms.length) { el.innerHTML = ""; el.closest("section")?.classList.add("hidden"); return; }
     el.closest("section")?.classList.remove("hidden");
     const L = AN.learning;
-    const prof = L.profile(ms, state.seat?.validated || {});
+    const prof = L.profile(ms, state.seat?.validated || {}, Date.now(), state.seat?.quizHistory);
     const started = prof.filter(p => p.stage >= 3 || p.att.length);
     if (!started.length) {
       el.innerHTML = `<div class="bilan-lead">🌱 Terminez votre première mission : vous verrez ici ce que vous savez faire, et vos prochains pas.</div>`;
@@ -230,8 +229,8 @@
     const top = acts[0];
     if (top) {
       const d = top.d;
-      const btn = d.kind === "simplify" && d.missionId ? `<button type="button" class="secondary small" data-retry-mission="${d.missionId}">↺ Refaire avec les astuces</button>`
-        : d.kind === "fade" && d.missionId ? `<button type="button" class="primary small" data-retry-mission="${d.missionId}" data-retry-level="intermediate">↺ Refaire sans les astuces</button>`
+      const btn = d.kind === "simplify" && d.missionId ? `<button type="button" class="secondary small" data-retry-mission="${d.missionId}">↺ La refaire</button>`
+        : d.kind === "fade" && d.missionId ? `<button type="button" class="primary small" data-retry-mission="${d.missionId}" data-retry-level="intermediate">↺ La refaire sans indice</button>`
         : d.kind === "repeat" && d.missionId ? `<button type="button" class="secondary small" data-retry-mission="${d.missionId}" data-retry-level="intermediate">↺ La refaire seul(e)</button>`
         : d.kind === "transfer" && d.type ? (ms.some(m => m.type === d.type) ? "" : `<small class="muted">Demandez cette mission au formateur.</small>`) : "";
       parts.push(`<div class="bilan-item next">➡️ <span><b>Votre prochaine étape :</b> ${esc(d.me)} ${btn}</span></div>`);
@@ -244,6 +243,55 @@
     const ups = ms.map(m => { const h = m.score?.history || []; return h.length >= 2 && h[h.length - 1].s / h[h.length - 1].t > h[0].s / h[0].t ? m : null; }).filter(Boolean).slice(0, 2);
     if (ups.length) parts.push(`<div class="bilan-item up">📈 <span><b>Vous progressez :</b> ${ups.map(m => { const h = m.score.history; return `« ${esc(missionLabel(m))} » de ${on20(h[0].s, h[0].t)} à ${on20(h[h.length - 1].s, h[h.length - 1].t)}/20`; }).join(" · ")}</span></div>`);
     el.innerHTML = parts.join("");
+  }
+
+  /* ---------- révision express (≈ 3 min, sans indice) ---------- */
+  let RV = null; // révision en cours : { sk, qs, i, ans, score }
+  function renderReview() {
+    const el = $("#studentReview"); if (!el) return;
+    const card = el.closest("section");
+    if (RV) return drawReview();
+    const prof = AN.learning.profile(state.missions, state.seat?.validated || {}, Date.now(), state.seat?.quizHistory);
+    const p = AN.review.todaySkill(prof);
+    if (!p) { card?.classList.add("hidden"); el.innerHTML = ""; return; }
+    card?.classList.remove("hidden");
+    el.innerHTML = `<div class="rv-intro"><div class="rv-ic" aria-hidden="true">🔁</div>
+      <div><strong>Révision express · 3 minutes</strong><br>Aujourd'hui : <b>${esc(p.sk.label)}</b>. ${AN.review.N} questions, sans indice : on cherche dans sa mémoire, c'est ce qui fait retenir.</div>
+      <button type="button" class="primary" data-rv-start="${p.sk.id}">Commencer</button></div>`;
+  }
+  function drawReview() {
+    const el = $("#studentReview"); const r = RV;
+    if (r.i >= r.qs.length) {
+      const ok = r.score / r.qs.length >= 0.75;
+      el.innerHTML = `<div class="rv-done ${ok ? "good" : "todo"}"><div class="rv-score">${r.score}/${r.qs.length}</div>
+        <div><strong>${ok ? "C'est bien retenu 👏" : "C'est un peu loin, et c'est normal."}</strong><br>${ok
+          ? "Le prochain rappel sera plus espacé. Continuez comme ça !"
+          : "Refaire la mission remet tout en place. Elle est proposée dans votre bilan, juste en dessous."}</div>
+        <button type="button" class="secondary" data-rv-close>Fermer</button></div>`;
+      return;
+    }
+    const q = r.qs[r.i];
+    el.innerHTML = `<div class="rv-q"><div class="rv-head"><span>🔁 Révision : ${esc(r.sk.label)}</span><b>Question ${r.i + 1} sur ${r.qs.length}</b></div>
+      <div class="rv-prompt">${q.q}</div>
+      <div class="rv-choices">${q.choices.map((c, i) => `<button type="button" class="secondary ${r.ans != null ? (i === q.ok ? "right" : i === r.ans ? "wrong" : "") : ""}" data-rv-ans="${i}" ${r.ans != null ? "disabled" : ""}>${c}</button>`).join("")}</div>
+      ${r.ans != null ? `<div class="alert ${r.ans === q.ok ? "good" : "bad"}">${r.ans === q.ok ? "✅ Bonne réponse ! " : "❌ Pas tout à fait : la bonne réponse est en vert. "}${q.why || ""}</div>
+        <button type="button" class="primary" data-rv-next>${r.i + 1 < r.qs.length ? "Question suivante →" : "Voir mon résultat"}</button>` : ""}</div>`;
+  }
+  async function saveReview() {
+    const r = RV, id = "rev_" + r.sk.id;
+    const h = { ...(state.seat.quizHistory || {}) };
+    const prev = h[id]?.hist || [];
+    h[id] = { hist: [...prev, { s: r.score, t: r.qs.length, at: Date.now() }].slice(-6) };
+    state.seat.quizHistory = h;
+    await state.store.updateMySeat(...W(), { quizHistory: h }).catch(() => {});
+  }
+  function reviewClick(e) {
+    const st = e.target.closest("[data-rv-start]");
+    if (st) { const sk = AN.learning.skill(st.dataset.rvStart); const qs = AN.review.pick(sk.id); if (qs.length < 2) return; RV = { sk, qs, i: 0, ans: null, score: 0 }; return drawReview(); }
+    const a = e.target.closest("[data-rv-ans]");
+    if (a && RV && RV.ans == null) { RV.ans = +a.dataset.rvAns; if (RV.ans === RV.qs[RV.i].ok) RV.score++; return drawReview(); }
+    if (e.target.closest("[data-rv-next]") && RV) { RV.i++; RV.ans = null; drawReview(); if (RV.i >= RV.qs.length) { saveReview().then(renderBilan); } return; }
+    if (e.target.closest("[data-rv-close]")) { RV = null; renderReview(); renderBilan(); }
   }
 
   /** Recommencer une mission déjà réussie, depuis le tableau de bord. */
@@ -279,6 +327,7 @@
       ? a.sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => `<div class="achievement done"><b>✓ ${esc(x.label)}</b><span>${x.at ? new Date(x.at).toLocaleDateString("fr-FR") : "Réussi"}</span></div>`).join("")
       : '<div class="achievement"><b>Votre carnet est vide</b><span>Vos réussites apparaîtront ici.</span></div>';
     $("#printCarnetBtn").classList.toggle("hidden", !state.missions.some(succeeded));
+    renderReview();
     renderBilan();
   }
 
@@ -295,7 +344,6 @@
     state.currentMissionId = id;
     show("missionScreen");
     // Start analytics tracking for this mission
-    AN.Analytics.startMission({ id: m.id, type: m.type, level: m.level || "beginner" });
     AN.missions.open(m);
   }
   function backToDashboard() {
@@ -369,6 +417,7 @@
 
     $("#studentLogoutBtn").addEventListener("click", leave);
     $("#studentMissions").addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) return retryMission(r.dataset.retryMission, r.dataset.retryLevel); const b = e.target.closest("[data-open-mission]"); if (b) openMission(b.dataset.openMission); });
+    $("#studentReview")?.addEventListener("click", reviewClick);
     $("#studentBilan")?.addEventListener("click", e => { const r = e.target.closest("[data-retry-mission]"); if (r) retryMission(r.dataset.retryMission, r.dataset.retryLevel); });
     $("#openMessagesBtn").addEventListener("click", () => openMessages(false));
     $("#backStudentDash").addEventListener("click", backToDashboard);

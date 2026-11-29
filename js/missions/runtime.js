@@ -69,10 +69,11 @@
       local: {},
       _acts: {}, _dbls: {}, _changes: {}, _inputs: {}, _cleanups: [],
       // Observables de l'essai (jamais le temps ni la vitesse) : aide demandée, corrections, blocages.
-      _obs: { help: 0, corr: 0, spin: 0, run: 0, lastFix: "", lastAt: 0, spinAt: 0 },
+      _obs: { help: 0, hints: 0, hintMax: 0, corr: 0, spin: 0, run: 0, lastFix: "", lastAt: 0, spinAt: 0 },
       attemptMeta() {
         const o = ctx._obs;
-        return { lvl: ctx.level, aided: ctx.level === "beginner" || o.help > 0, help: o.help, corr: o.corr, spin: o.spin };
+        // « Avec aide » = indice demandé ou formateur appelé pendant l'essai (aide réellement utilisée).
+        return { lvl: ctx.level, aided: o.hints > 0 || o.help > 0, hints: o.hints, hintMax: o.hintMax, help: o.help, corr: o.corr, spin: o.spin, v: 2 };
       },
 
       act(name, fn) { ctx._acts[name] = fn; },
@@ -89,9 +90,12 @@
         if (total <= 1 && step < total) return "";
         return `<div class="mp-wrap"><span class="mp-label">${label}</span><div class="mission-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${step}" aria-label="Étape ${Math.min(step + 1, total)} sur ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < step ? "done" : i === step ? "current" : ""}"></i>`).join("")}</div></div>`;
       },
-      /** Aide affichée seulement au niveau Débutant (ou aux niveaux listés). */
+      /** Indices à la demande (3 niveaux, dossier P8) : 1. relire l'étape · 2. l'astuce de l'exercice · 3. le formateur.
+          L'astuce n'est proposée qu'aux niveaux listés (par défaut Débutant) ; aux autres niveaux : indices 1 et 3. */
       help(text, levels = ["beginner"]) {
-        return levels.includes(ctx.level) ? `<div class="alert help-tip" data-speak><span class="tip-label">💡 Astuce</span> ${text}</div>` : "";
+        const tip = levels.includes(ctx.level) ? text : "";
+        return `<div class="hint-box" data-hint-box><template data-hint-tip>${tip}</template>
+          <button type="button" class="hint-btn" data-hint-next>💡 Besoin d'un indice ?</button><div class="hint-out" aria-live="polite"></div></div>`;
       },
       header(eyebrow, title, step) {
         return `<div class="mx-head"><div class="mx-title"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1></div>${step != null ? ctx.progress(step) : ""}</div>`;
@@ -110,7 +114,6 @@
         const patch = ctx.m.completedAt ? { step } : { step, status: ctx.m.status };
         if (!ctx.m.startedAt) { ctx.m.startedAt = Date.now(); patch.startedAt = ctx.m.startedAt; }
         S.reportActivity(ctx.m, step, def.steps || 3);
-        if (!demo) AN.Analytics.recordStep(`step_${step}`, "enter");
         await S.updateMission(ctx.m.id, patch).catch(e => console.warn(e));
         def.render(ctx);
       },
@@ -124,7 +127,6 @@
         ctx.m.step = total; ctx.m.status = "done"; ctx.m.completedAt = Date.now();
         S.reportActivity(ctx.m, total, total);
         await S.updateMission(ctx.m.id, { step: total, status: "done", completedAt: ctx.m.completedAt }).catch(e => console.warn(e));
-        if (!demo) AN.Analytics.endMission(ctx.m);
         ctx.finalScreen({ text, theme: theme === null ? null : (theme || def.theme) });
       },
       /** Note sur 20 : enregistrée comme score de la mission (visible formateur et analytics).
@@ -135,7 +137,6 @@
         ctx.m.score = mergeScore(ctx.m.score, score, 20, { graded: true, missed, meta: ctx.attemptMeta() });
         ctx._graded = true;
         await S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
-        if (!demo) AN.Analytics.recordQuizAttempt(`grade_${ctx.m.id}`, score, 20, score >= 14, Date.now());
         return score;
       },
       finalScreen({ text, theme, questions }) {
@@ -178,7 +179,6 @@
                   ? { ...ctx.m.score, quiz: { s: score, t: total } }
                   : mergeScore(ctx.m.score, score, total, { graded: false, missed: [], meta: ctx.attemptMeta() });
                 S.updateMission(ctx.m.id, { score: ctx.m.score }).catch(() => {});
-                if (!demo) AN.Analytics.recordQuizAttempt(`quiz_${ctx.m.id}`, score, total, score >= (total * 0.7), Date.now());
               }
             }
           });
@@ -213,6 +213,41 @@
   AN.scoreTone = (s, t) => { const r = pct(s, t); return r >= 0.7 ? "good" : r >= 0.5 ? "mid" : "low"; };
   AN.mergeScore = mergeScore;
 
+  /* ---------- indices à la demande ---------- */
+  function showHint(ctx, box) {
+    const o = ctx._obs;
+    const tip = box.querySelector("[data-hint-tip]")?.innerHTML.trim() || "";
+    const out = box.querySelector(".hint-out"), btn = box.querySelector("[data-hint-next]");
+    const shown = +(box.dataset.shown || 0);
+    const steps = ["read", ...(tip ? ["tip"] : []), "call"];
+    const kind = steps[shown]; if (!kind) return;
+    box.dataset.shown = shown + 1;
+    o.hints++; o.hintMax = Math.max(o.hintMax, kind === "read" ? 1 : kind === "tip" ? 2 : 3);
+    if (kind === "read") {
+      const cur = ctx.box.querySelector(".mk-tasks li.current .mk-l") || ctx.box.querySelector(".mk-tasks li.current");
+      const step = cur?.textContent.replace("👉 À vous", "").replace(/^\d+\s*/, "").trim().replace(/[.!]$/, "");
+      const c = ctx.box.querySelector(".consigne");
+      c?.classList.add("flash"); setTimeout(() => c?.classList.remove("flash"), 1800);
+      out.insertAdjacentHTML("beforeend", `<div class="hint-item h1"><b>Indice 1 :</b> relisez ${step ? `l'étape en cours : « ${esc(step)} »` : "la consigne, éclairée en haut"}. Quel est le mot important ? Cherchez-le à l'écran.</div>`);
+    } else if (kind === "tip") {
+      out.insertAdjacentHTML("beforeend", `<div class="hint-item h2" data-speak><b>Indice 2 :</b> ${tip}</div>`);
+    } else {
+      const canCall = !!AN.student?.state?.seat && !ctx.demo;
+      out.insertAdjacentHTML("beforeend", `<div class="hint-item h3"><b>Toujours bloqué(e) ?</b> C'est normal, et ce n'est pas grave. ${canCall ? `Le formateur peut venir vous montrer. <button type="button" class="secondary small" data-hint-call>✋ Appeler le formateur</button>` : "Demandez au formateur de vous montrer."}</div>`);
+    }
+    const left = steps.length - (shown + 1);
+    if (btn) { if (left > 0) btn.textContent = "💡 Un autre indice"; else btn.remove(); }
+  }
+  function bindHints(ctx) {
+    const on = e => {
+      const nx = e.target.closest("[data-hint-next]");
+      if (nx) { const box = nx.closest("[data-hint-box]"); if (box) showHint(ctx, box); return; }
+      if (e.target.closest("[data-hint-call]")) { if (!AN.student.state.seat?.help?.requested) AN.student.toggleHelp?.(); e.target.closest("[data-hint-call]").disabled = true; }
+    };
+    ctx.box.addEventListener("click", on);
+    ctx.onCleanup(() => ctx.box.removeEventListener("click", on));
+  }
+
   /* ---------- patinage improductif (dossier : P20, indicateur 4) ----------
      3 messages de correction de suite, sans réussite entre-temps : on propose de l'aide, en douceur.
      On compte les messages affichés par l'exercice (rappels bienveillants, alertes) : aucune mesure de temps. */
@@ -241,13 +276,17 @@
     const d = document.createElement("div");
     d.className = "spin-help"; d.setAttribute("role", "status");
     d.innerHTML = `<strong>🤝 Cette étape demande souvent un second regard.</strong> C'est normal, et ce n'est pas grave.
-      <div class="spin-btns"><button type="button" class="primary" data-spin="call">✋ Appeler le formateur</button><button type="button" class="secondary" data-spin="tip">💡 Relire la consigne</button><button type="button" class="ghost-btn" data-spin="close">Je continue seul(e)</button></div>`;
+      <div class="spin-btns"><button type="button" class="primary" data-spin="call">✋ Appeler le formateur</button><button type="button" class="secondary" data-spin="tip">💡 Voir un indice</button><button type="button" class="ghost-btn" data-spin="close">Je continue seul(e)</button></div>`;
     const head = ctx.box.querySelector(".mx-head");
     head ? head.after(d) : ctx.box.prepend(d);
     d.addEventListener("click", e => {
       const b = e.target.closest("[data-spin]"); if (!b) return;
       if (b.dataset.spin === "call") { if (!AN.student.state.seat?.help?.requested) AN.student.toggleHelp?.(); }
-      if (b.dataset.spin === "tip") { const c = ctx.box.querySelector(".consigne"); c?.scrollIntoView({ behavior: "smooth", block: "center" }); c?.classList.add("flash"); setTimeout(() => c?.classList.remove("flash"), 1600); }
+      if (b.dataset.spin === "tip") {
+        const box = ctx.box.querySelector("[data-hint-box]");
+        if (box) { showHint(ctx, box); box.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else { const c = ctx.box.querySelector(".consigne"); c?.scrollIntoView({ behavior: "smooth", block: "center" }); c?.classList.add("flash"); setTimeout(() => c?.classList.remove("flash"), 1600); }
+      }
       d.remove();
     });
   }
@@ -265,6 +304,7 @@
     current = { ctx, def };
     el.__an = current;
     watchStruggle(ctx);
+    bindHints(ctx);
     AN.student.reportActivity(ctx.m, ctx.m.step || 0, def.steps || 3);
     if (mission.status === "done") ctx.finalScreen({ text: "Vous avez déjà réussi cette mission. Vous pouvez la recommencer pour améliorer votre score, ou imprimer votre fiche-mémo.", theme: def.theme });
     else def.render(ctx);
@@ -283,6 +323,7 @@
     if (!def) { el.innerHTML = `<div class="alert bad">Exercice indisponible.</div>`; return () => {}; }
     const ctx = makeCtx({ id: "demo_" + type, type, level, step: 0, status: "assigned" }, def, { box: el, demo: true, api: demoApi(onBack) });
     el.__an = { ctx, def };
+    bindHints(ctx);
     def.render(ctx);
     return () => { ctx._cleanups.forEach(fn => { try { fn(); } catch (e) {} }); el.__an = null; };
   }

@@ -1,0 +1,46 @@
+/* =========================================================
+   Tablette (iPad…) : exercices faits au doigt.
+   Uniquement des agrandissements de zones à toucher, sans changer
+   la mise en page sur ordinateur (pointer: coarse = écran tactile).
+   ========================================================= */
+@media (pointer:coarse){
+  /* pas de zoom au double-tap, pas de délai sur les boutons */
+  button,a,input,select,label,[role=button],[data-flip]{touch-action:manipulation}
+
+  /* 🔊 « lire la consigne » (36×27 px) */
+  .speak-btn{min-width:44px;min-height:38px;padding:4px 12px}
+
+  /* navigateur simulé : boutons de la barre */
+  .bk-nav,.bk-star{width:42px;height:42px}
+  .bk-tab-x{width:36px;height:36px}
+  .bk-tab-new{width:42px;height:40px}
+  .bk-lock{min-height:40px}
+
+  /* sites simulés : menus et liens « Se connecter », « Créer un compte »… */
+  .ws-nav a{padding:10px 12px}
+  .ws-card a{display:inline-block;padding:8px 0}
+  .fc-what{padding:8px 0}
+  .pulse-hint{display:inline-block;padding:8px 0}
+
+  /* comptes : bouton œil du mot de passe, mots de la phrase de passe, cases à cocher */
+  .af .eye{width:44px;height:44px}
+  .acc-words button{min-height:42px;min-width:42px}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px}
+
+  /* explorateur de fichiers : chemin cliquable (zone agrandie sans bouger la barre) */
+  .fx-crumb{position:relative}
+  .fx-crumb::after{content:"";position:absolute;inset:-5px 0}
+
+  /* Clic Master : arbre des dossiers */
+  .cm-tn,.cm-nav{min-height:42px}
+  .cm-tog{position:relative}
+  .cm-tog::after{content:"";position:absolute;inset:-9px}
+
+  /* Wi-Fi : icône de la barre des tâches */
+  .nk-tray{min-height:42px}
+}
+
+/* clavier dessiné (fenêtre étroite) : les touches larges (⌫ Effacer, ↵ Entrée) ne débordent plus */
+@media (max-width:820px){
+  .pk-key.word b{left:4px;right:4px;font-size:.78em;overflow:hidden;text-overflow:ellipsis}
+}

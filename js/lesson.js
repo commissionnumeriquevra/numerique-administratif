@@ -43,6 +43,57 @@
   }
   const toggleFull = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : document.documentElement.requestFullscreen?.().catch(() => {});
 
+  /* ---------------- diapositive ajustée à l'écran ----------------
+     Si la diapositive dépasse de l'écran (portable 1280×720, iPad…), on réduit
+     progressivement sa taille de texte (--fit, de 1 à FIT_MIN). Si ça ne suffit
+     toujours pas, on garde FIT_MIN (lisible) et la diapositive défile. */
+  const FIT_MIN = 0.75, FIT_STEP = 0.025;
+  function fitSlide(o) {
+    const sl = o?.querySelector(".lesson-slide"); if (!sl || !sl.isConnected) return;
+    const over = () => o.scrollHeight > o.clientHeight + 1 || o.scrollWidth > o.clientWidth + 1;
+    const set = f => sl.style.setProperty("--fit", String(f));
+    const keep = o.scrollTop;
+    set(1); sl.classList.remove("fit-scroll");
+    if (!over()) { sl.dataset.fit = "1"; return; }
+    // recherche dichotomique sur des pas de FIT_STEP (quelques mises en page synchrones, sans clignotement)
+    let lo = 0, hi = Math.round((1 - FIT_MIN) / FIT_STEP); // nombre de pas de réduction
+    set(FIT_MIN);
+    if (over()) { sl.dataset.fit = String(FIT_MIN); sl.classList.add("fit-scroll"); o.scrollTop = keep; return; }
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      set(+(1 - mid * FIT_STEP).toFixed(3));
+      if (over()) lo = mid; else hi = mid;
+    }
+    const f = +(1 - hi * FIT_STEP).toFixed(3);
+    set(f); sl.dataset.fit = String(f);
+  }
+  /** Ajuste au prochain affichage (une seule fois par image), puis une 2e fois après les animations de révélation. */
+  function fitLater(o) {
+    if (!o || o._fitRaf) return;
+    o._fitRaf = requestAnimationFrame(() => { o._fitRaf = 0; fitSlide(o); });
+    clearTimeout(o._fitT); o._fitT = setTimeout(() => fitSlide(o), 450);
+  }
+  function watchFit(o) {
+    const onResize = () => fitLater(o);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    document.addEventListener("fullscreenchange", onResize);
+    o.addEventListener("load", onResize, true); // images chargées après coup
+    o.addEventListener("an-refit", () => fitSlide(o));
+    // contenu qui change (simulateur projeté, jeu lancé dans la diapositive…)
+    const mo = typeof MutationObserver === "function" ? new MutationObserver(onResize) : null;
+    mo?.observe(o, { childList: true, subtree: true, characterData: true });
+    document.fonts?.ready?.then(onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      document.removeEventListener("fullscreenchange", onResize);
+      mo?.disconnect(); cancelAnimationFrame(o._fitRaf); clearTimeout(o._fitT);
+    };
+  }
+
   /* ---------------- leçon ---------------- */
   /** Un chapitre peut contenir plusieurs leçons (ch.lessons) ; sinon ch.slides. */
   function lessonOf(ch, lessonId) {
@@ -78,6 +129,8 @@
       // diapositive interactive (ex : simulateur projeté) : mount(el) peut renvoyer une fonction de nettoyage
       try { session.unmount?.(); } catch (e) {}
       session.unmount = !s.game && s.mount ? s.mount(o.querySelector(".lesson-body")) : null;
+      o.scrollTop = 0;
+      fitSlide(o); fitLater(o);
     };
     const pending = () => [...o.querySelectorAll(".lesson-slide [data-reveal]:not(.shown)")];
     const next = () => {
@@ -90,11 +143,12 @@
           const g = String(Math.min(...nums));
           p.filter(e => e.dataset.reveal === g).forEach(e => e.classList.add("shown"));
         } else p[0].classList.add("shown");
+        fitLater(o);
         return;
       }
       if (session.i < slides.length - 1) { session.i++; draw(); }
     };
-    const prev = () => { if (session.i > 0) { session.i--; draw(); o.querySelectorAll("[data-reveal]").forEach(e => e.classList.add("shown")); } };
+    const prev = () => { if (session.i > 0) { session.i--; draw(); o.querySelectorAll("[data-reveal]").forEach(e => e.classList.add("shown")); fitLater(o); } };
 
     o.addEventListener("click", e => {
       const launch = e.target.closest("[data-game-launch]");
@@ -106,7 +160,7 @@
         return;
       }
       const flip = e.target.closest("[data-flip]");
-      if (flip) { flip.classList.toggle("flipped"); return; }
+      if (flip) { flip.classList.toggle("flipped"); fitLater(o); return; }
       const act = e.target.closest("[data-lesson-act]");
       if (act) { const a = act.dataset.lessonAct; if (a === "demo") { close(); onDemo?.(id, act.dataset.type); } else if (a === "assign") onAssign?.(id); return; }
       const b = e.target.closest("[data-l]");
@@ -134,6 +188,7 @@
       else if (k === "f" || k === "F") toggleFull();
     };
     document.addEventListener("keydown", session.onKey, true);
+    session.cleanup = watchFit(o);
     draw();
   }
 

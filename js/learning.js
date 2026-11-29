@@ -78,14 +78,14 @@
       at: x.at || m.completedAt || 0,
       ok: x.t ? x.s / x.t >= MASTERY : false,
       pct: x.t ? x.s / x.t : 0,
-      // « avec aide » : astuces affichées (niveau Débutant), formateur appelé, ou aide proposée après un blocage
+      // « avec aide » : indice demandé ou formateur appelé (essais récents) ; essais anciens : niveau Débutant (astuce alors toujours affichée)
       aided: x.aided != null ? !!x.aided : (x.lvl || m.level || "beginner") === "beginner",
-      help: x.help || 0, spin: x.spin || 0, corr: x.corr || 0, conf: x.conf ?? null, lvl: x.lvl || m.level || "beginner"
+      help: x.help || 0, hints: x.hints || 0, hintMax: x.hintMax || 0, spin: x.spin || 0, corr: x.corr || 0, conf: x.conf ?? null, lvl: x.lvl || m.level || "beginner"
     }));
   }
 
   /* ---------- état d'une compétence pour un participant ---------- */
-  function skillState(sk, missions, validations = {}, now = Date.now()) {
+  function skillState(sk, missions, validations = {}, now = Date.now(), quizHistory = null) {
     const ms = missions.filter(m => skillOfType(m.type) === sk.id);
     const att = ms.flatMap(attemptsOf).sort((a, b) => a.at - b.at);
     const succ = att.filter(a => a.ok);
@@ -116,10 +116,19 @@
 
     // rappel espacé : intervalle qui s'allonge avec la solidité (premier rappel rapproché : J+3)
     let next = null;
+    const stageGap = stage >= 7 ? 30 : stage === 6 ? 14 : stage === 5 ? 7 : 3;
     if (lastSucc && stage < 8) {
       const weak = last && (!last.ok || last.aided);
-      const gap = weak ? 3 : stage >= 7 ? 30 : stage === 6 ? 14 : stage === 5 ? 7 : 3;
-      next = (last?.at || lastSucc.at) + gap * DAY;
+      next = (last?.at || lastSucc.at) + (weak ? 3 : stageGap) * DAY;
+    }
+    // révisions express : elles replanifient le rappel (réussie → intervalle du stade ; ratée → 3 jours)
+    const rv = quizHistory?.["rev_" + sk.id]?.hist || [];
+    const lastRev = rv[rv.length - 1] || null;
+    let reviewWeak = false;
+    if (lastRev && lastSucc && stage < 8 && lastRev.at > (last?.at || 0)) {
+      const ok = lastRev.t ? lastRev.s / lastRev.t >= 0.75 : false;
+      reviewWeak = !ok;
+      next = lastRev.at + (ok ? stageGap : 3) * DAY;
     }
     // calibration confiance / réussite (dernier essai renseigné)
     const confA = [...att].reverse().find(a => a.conf != null);
@@ -130,11 +139,11 @@
     }
     const doneTypes = new Set(ms.map(m => m.type));
     const siblings = sk.missions.filter(t => !doneTypes.has(t) && AN.catalog?.missions?.[t] && (!AN.missions?.has || AN.missions.has(t)));
-    return { sk, ms, att, stage, last, lastSucc, autoN: auto.length, succN: succ.length, spin, help, missed, next, due: !!(next && next <= now), calib, siblings };
+    return { sk, ms, att, stage, last, lastSucc, autoN: auto.length, succN: succ.length, spin, help, missed, next, due: !!(next && next <= now), calib, siblings, reviews: rv, lastRev, reviewWeak };
   }
 
-  function profile(missions, validations = {}, now = Date.now()) {
-    return SKILLS.map(sk => skillState(sk, missions, validations, now)).filter(s => s.stage != null);
+  function profile(missions, validations = {}, now = Date.now(), quizHistory = null) {
+    return SKILLS.map(sk => skillState(sk, missions, validations, now, quizHistory)).filter(s => s.stage != null);
   }
 
   /* ---------- règles de décision (section 9 : répéter / simplifier / complexifier) ----------
@@ -147,14 +156,20 @@
     // SIMPLIFIER : patinage ou réussite très faible
     if (L.spin > 0 || L.pct < 0.5) return {
       kind: "simplify", missionId: lastM?.id, type: lastM?.type,
-      me: `Refaites « ${shortName(lastM)} » avec les astuces, tranquillement. Si une étape bloque, appelez le formateur : c'est fait pour ça.`,
+      me: `Refaites « ${shortName(lastM)} », tranquillement. N'hésitez pas à demander un indice 💡, ou à appeler le formateur : c'est fait pour ça.`,
       pro: `Simplifier : ${L.spin ? "blocage répété (3 corrections de suite) sur le dernier essai" : `réussite faible (${Math.round(L.pct * 20)}/20)`}. Revoir la démonstration de la leçon, refaire au niveau Débutant à ses côtés.`
+    };
+    // RÉVISION RATÉE : la règle n'est plus bien en tête → refaire la mission
+    if (st.reviewWeak) return {
+      kind: "simplify", missionId: lastM?.id, type: lastM?.type,
+      me: `La révision a montré que « ${shortName(lastM)} » est un peu loin. Refaites la mission : ça revient vite.`,
+      pro: `Révision express ratée (${st.lastRev.s}/${st.lastRev.t}) : la compétence s'efface. Refaire la mission, éventuellement à ses côtés.`
     };
     // RETIRER L'AIDE (fading) : réussi, mais seulement avec aide
     if (st.stage === 3) return {
       kind: "fade", missionId: lastM?.id, type: lastM?.type,
-      me: `Vous avez réussi « ${shortName(lastM)} » avec les astuces. Prochaine étape : la refaire sans les astuces.`,
-      pro: `Retirer l'aide : réussite avec aide uniquement. Proposer la même mission au niveau Intermédiaire (astuces masquées).`
+      me: `Vous avez réussi « ${shortName(lastM)} » avec de l'aide. Prochaine étape : la refaire en essayant sans indice.`,
+      pro: `Retirer l'aide : réussite seulement avec indices ou appel au formateur. Proposer de la refaire sans indice, ou au niveau Intermédiaire (astuce de l'exercice non proposée).`
     };
     // RÉPÉTER : une seule réussite sans aide
     if (st.stage === 4) return {
@@ -186,5 +201,70 @@
   }
   const shortName = m => (m ? (m.type === "custom" ? (m.custom?.title || "Mission") : (AN.catalog.missions[m.type]?.short || AN.catalog.label(m.type))) : "cette mission");
 
-  AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, decide, DAY };
+  /* ---------- vue d'ensemble d'un participant (formateur) ----------
+     Classement transparent, sur les 6 derniers essais notés et les compétences :
+     difficulté · à accompagner · progresse bien · très à l'aise · pas assez de données.
+     Jamais le temps passé ni la vitesse. */
+  function overview(missions, seat = {}, now = Date.now()) {
+    const prof = profile(missions, seat.validated || {}, now, seat.quizHistory);
+    const att = prof.flatMap(p => p.att.map(a => ({ ...a, sk: p.sk }))).sort((a, b) => a.at - b.at);
+    const recent = att.slice(-6);
+    const rate = xs => (xs.length ? xs.reduce((n, a) => n + a.pct, 0) / xs.length : null);
+    const half = Math.floor(att.length / 2);
+    const trend = att.length >= 4 ? Math.round(((rate(att.slice(half)) - rate(att.slice(0, half))) * 20)) : null; // en points sur 20
+    const m = {
+      assigned: missions.length,
+      done: missions.filter(x => x.status === "done" || x.completedAt).length,
+      attempts: att.length,
+      recentRate: rate(recent),                                        // réussite au 1er essai, derniers essais (0–1)
+      autoShare: recent.length ? recent.filter(a => a.ok && !a.aided).length / recent.length : null,
+      hintsPer: recent.length ? recent.reduce((n, a) => n + (a.hints || 0), 0) / recent.length : null,
+      helpCalls: att.reduce((n, a) => n + (a.help || 0), 0),
+      spins: recent.filter(a => a.spin > 0).length,
+      acquired: prof.filter(p => p.stage >= 4).length,
+      retained: prof.filter(p => p.stage >= 6).length,
+      started: prof.filter(p => p.att.length).length,
+      due: prof.filter(p => p.due).length,
+      weakReviews: prof.filter(p => p.reviewWeak).length,
+      trend, last: att.length ? att[att.length - 1].at : null
+    };
+    const why = [];
+    let status;
+    if (m.attempts < 2) { status = "new"; why.push(m.attempts ? "1 seul essai noté pour l'instant" : "aucune mission notée pour l'instant"); }
+    else {
+      const simplify = prof.filter(p => decide(p)?.kind === "simplify").length;
+      if (m.recentRate < 0.5) why.push(`réussite moyenne ${Math.round(m.recentRate * 20)}/20 sur les derniers essais`);
+      if (m.spins) why.push(`${m.spins} blocage(s) répété(s) sur les derniers essais`);
+      if (simplify >= 2) why.push(`${simplify} compétences à simplifier`);
+      if (m.weakReviews) why.push(`${m.weakReviews} révision(s) express ratée(s)`);
+      const hard = (m.recentRate < 0.5 ? 1 : 0) + (m.spins >= 2 ? 1 : 0) + (simplify >= 2 ? 1 : 0);
+      if (hard >= 1 && (m.recentRate < 0.5 || m.spins >= 2)) status = "hard";
+      else if (m.recentRate >= 0.85 && m.autoShare >= 0.6 && (m.retained >= 1 || m.acquired >= 3) && !m.spins) {
+        status = "great"; why.length = 0;
+        why.push(`${Math.round(m.recentRate * 20)}/20 en moyenne`, `${Math.round(m.autoShare * 100)} % des derniers essais réussis sans aide`, `${m.acquired} compétence(s) réussie(s) seul(e), dont ${m.retained} retenue(s)`);
+      } else if (m.recentRate >= 0.7 && m.autoShare >= 0.3 && !m.spins && !m.weakReviews) {
+        status = "good"; why.length = 0;
+        why.push(`${Math.round(m.recentRate * 20)}/20 en moyenne`, `${m.acquired} compétence(s) réussie(s) seul(e)`);
+        if (m.autoShare < 0.6) why.push("encore souvent avec indice ou appel");
+      } else {
+        status = "support";
+        if (!why.length) {
+          if (m.autoShare != null && m.autoShare < 0.3) why.push("réussit surtout avec aide (indices, formateur)");
+          if (m.recentRate < 0.7) why.push(`réussite moyenne ${Math.round(m.recentRate * 20)}/20`);
+          const over = prof.find(p => p.calib === "over"); if (over) why.push(`se dit autonome sur « ${over.sk.label} », réussite fragile`);
+        }
+      }
+    }
+    if (m.trend != null && Math.abs(m.trend) >= 2) why.push(m.trend > 0 ? `en progrès (+${m.trend}/20)` : `en baisse (${m.trend}/20)`);
+    return { prof, att, m, status, why };
+  }
+  const STATUS = {
+    hard: { label: "En difficulté", icon: "🔴", hint: "À reprendre à côté de vous" },
+    support: { label: "À accompagner", icon: "🟠", hint: "Réussit avec aide : retirer l'aide pas à pas" },
+    good: { label: "Progresse bien", icon: "🟢", hint: "Continuer, vérifier dans le temps" },
+    great: { label: "Très à l'aise", icon: "🌟", hint: "Proposer d'autres situations, une vraie démarche" },
+    new: { label: "Pas encore assez de données", icon: "⚪", hint: "Attendre 2 missions notées" }
+  };
+
+  AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, decide, overview, STATUS, DAY };
 })(window.AN);

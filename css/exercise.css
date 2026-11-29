@@ -159,3 +159,34 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 /* après la réponse : la bonne en vert, la mauvaise en rouge (prioritaire sur le style violet) */
 .mk-quiz.inline .choice-stack button.secondary.right{background:#e3f6ea;border-color:#2f9d68;color:#1f6b45;font-weight:800}
 .mk-quiz.inline .choice-stack button.secondary.wrong{background:#fdf3f1;border-color:#d95f56;color:#8a2c25}
+
+/* ---------- indices à la demande ---------- */
+.hint-box{margin:0 0 12px}
+.hint-btn{background:#fffbeb;border:2px solid #fcd34d;color:#78350f;font-weight:800;border-radius:999px;padding:7px 16px;font-size:1rem;cursor:pointer}
+.hint-btn:hover{background:#fef3c7;border-color:#f59e0b}
+.hint-out{display:grid;gap:6px}
+.hint-out:not(:empty){margin-top:8px}
+.hint-item{background:var(--ex-tip,#fffbeb);color:#78350f;border:1px solid #fde68a;border-left:5px solid #f59e0b;border-radius:12px;padding:8px 14px;line-height:1.45;animation:spinIn .25s ease}
+.hint-item.h3{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;border-left-color:#2563eb}
+.hint-item button.small{margin-left:6px;font-size:.9rem;padding:4px 10px}
+
+/* ---------- révision express ---------- */
+.review-card{border:2px solid #a5f3fc;background:linear-gradient(135deg,#ecfeff,#fff)}
+.rv-intro{display:flex;align-items:center;gap:16px;line-height:1.45}
+.rv-ic{font-size:2.2rem}
+.rv-intro > div{flex:1}
+.rv-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rv-head span{font-size:.8rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#0e7490}
+.rv-head b{background:#0e7490;color:#fff;border-radius:999px;padding:3px 12px;font-size:.9rem}
+.rv-prompt{font-size:1.12rem;line-height:1.5;margin-bottom:10px}
+.rv-choices{display:grid;gap:8px;margin-bottom:10px}
+.rv-choices button{text-align:left;font-size:1.02rem;background:#fff;border:2px solid #a5f3fc}
+.rv-choices button.right{background:#e3f6ea;border-color:#2f9d68;color:#1f6b45;font-weight:800}
+.rv-choices button.wrong{background:#fdf3f1;border-color:#d95f56;color:#8a2c25}
+.rv-done{display:flex;align-items:center;gap:16px;line-height:1.45}
+.rv-done > div:nth-child(2){flex:1}
+.rv-score{font-size:2.2rem;font-weight:900;border-radius:16px;padding:8px 16px;border:2px solid}
+.rv-done.good .rv-score{background:#f0fdf4;border-color:#86efac;color:#166534}
+.rv-done.todo .rv-score{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+@media (max-width:760px){.rv-intro,.rv-done{flex-direction:column;align-items:flex-start}}
+.review-card{margin-bottom:18px}
