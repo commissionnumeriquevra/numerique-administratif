@@ -43,9 +43,12 @@
   /* =================== SÉANCE 1 =================== */
   const s1 = () => [
     { title: "L'ordinateur, c'est une grande armoire 🗄️", theme: "dense", html: `
-      <div class="l-center">${SVG_CAB.replace('class="l-svg tall"', 'class="l-svg" style="max-height:170px"')}</div>
-      ${key([["🗄️", "L'armoire", "tout ce que l'ordinateur garde", "= « Ce PC »"], ["📁", "La chemise", "elle range des feuilles… et même d'autres chemises", "= un DOSSIER"], ["📄", "La feuille", "une lettre, une photo, une facture", "= un FICHIER"]])}
-      <div class="l-callout" data-reveal="4">🏠 Exactement comme à la maison : on range les <b>feuilles</b> (fichiers) dans des <b>chemises</b> (dossiers), dans les <b>tiroirs</b> de l'armoire.</div>` },
+      ${AN.sch.flow([
+        { icon: "monitor", label: "L'armoire = « Ce PC »", sub: "tout ce que l'ordinateur garde", color: "gray" },
+        { icon: "folder", label: "La chemise = un DOSSIER", sub: "elle range des feuilles… et même d'autres chemises", color: "yellow" },
+        { icon: "document", label: "La feuille = un FICHIER", sub: "une lettre, une photo, une facture", color: "blue" }
+      ], { reveal: true, numbers: false, links: ["contient", "contient"] })}
+      ${AN.sch.take("Comme à la maison : les feuilles (fichiers) dans des chemises (dossiers), dans les tiroirs de l'armoire.", 4)}` },
 
     { title: "L'Explorateur de fichiers 📁", theme: "dense", mount: mountLive(), html: `
       <div class="l-grid-wide" style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start">
@@ -54,12 +57,12 @@
       </div>` },
 
     { title: "Les 4 grands tiroirs", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>⬇️ Téléchargements</h3><p>Tout ce qui vient d'<b>Internet</b> arrive ici : documents, pièces jointes enregistrées…</p><small>👉 Le premier endroit où chercher !</small></div>
-        <div class="l-card big" data-reveal="2"><h3>📄 Documents</h3><p>Mes <b>papiers</b>, rangés pour les garder : santé, impôts, maison…</p></div>
-        <div class="l-card big" data-reveal="3"><h3>🖼️ Images</h3><p>Mes <b>photos</b>.</p></div>
-        <div class="l-card big" data-reveal="4"><h3>🖥️ Bureau</h3><p>L'écran d'accueil. Pratique… mais on évite d'y <b>entasser</b> ses fichiers.</p></div>
-      </div>` },
+      ${AN.sch.cards([
+        { icon: "download", label: "Téléchargements", sub: "Tout ce qui vient d'<b>Internet</b> arrive ici.<br>👉 Le premier endroit où chercher !", color: "blue" },
+        { icon: "document", label: "Documents", sub: "Mes <b>papiers</b>, rangés pour les garder : santé, impôts, maison…", color: "green" },
+        { icon: "star", label: "Images", sub: "Mes <b>photos</b>.", color: "yellow" },
+        { icon: "monitor", label: "Bureau", sub: "L'écran d'accueil. Pratique… mais on évite d'y <b>entasser</b> ses fichiers.", color: "purple" }
+      ], { reveal: true, size: 96 })}` },
 
     { title: "La famille d'un fichier : l'extension 🏷️", theme: "dense", html: `
       <p class="l-lead">La fin du nom, après le point, dit <b>quel genre</b> de fichier c'est.</p>
@@ -86,41 +89,41 @@
       <div class="l-callout" data-reveal="4">🚫 Interdits dans un nom : <b>\\ / : * ? " &lt; &gt; |</b>. Pour une date, on écrit <b>${Y}-09</b>, pas 09/${Y}.</div>` },
 
     { title: "Renommer… sans casser 🔧", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>👆</span><div><b>Un clic sur le fichier</b><small>Il devient bleu : il est sélectionné.</small></div></li>
-        <li data-reveal="2"><span>✏️</span><div><b>« Renommer »</b><small>Dans la barre du haut, ou clic droit › Renommer, ou la touche <kbd>F2</kbd>.</small></div></li>
-        <li data-reveal="3"><span>⌨️</span><div><b>Je tape le nouveau nom, puis Entrée</b><small>Et je garde la fin : « .pdf », « .jpg »…</small></div></li>
-      </ol>
+      ${AN.sch.flow([
+        { icon: "mouse", label: "Un clic sur le fichier", sub: "il devient bleu : il est sélectionné", color: "blue" },
+        { icon: "document", label: "« Renommer »", sub: "barre du haut, ou clic droit › Renommer, ou la touche <kbd>F2</kbd>", color: "purple" },
+        { icon: "keyboard", label: "Le nouveau nom, puis Entrée", sub: "et je garde la fin : « .pdf », « .jpg »…", color: "green" }
+      ], { reveal: true })}
       <div class="l-flips" data-reveal="4">
         ${flip("<code>facture.pdf</code> → <code>facture_edf.pdf</code>", "✅ Parfait : l'extension est gardée", true)}
         ${flip("<code>facture.pdf</code> → <code>facture</code>", "⚠️ Windows prévient : le fichier risque de ne plus <b>s'ouvrir</b>. On répond « Non ».", false)}
       </div>` },
 
     { title: "Ranger : créer un dossier, déplacer 🗂️", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>📁 Créer un dossier</h3><p>Dans <b>Documents</b> : <b>＋ Nouveau</b> › <b>Dossier</b>.</p><p>Je tape tout de suite son nom (« Santé »), puis <kbd>Entrée</kbd>.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>👉 Y ranger un fichier</h3><p><b>Je le glisse</b> sur le dossier, en gardant le clic appuyé.</p><p>Ou bien : <b>✂️ Couper</b>, j'ouvre le dossier, puis <b>📋 Coller</b>.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🗄️ Quelques dossiers simples suffisent : <b>Santé · Impôts · Maison · Banque · Papiers · Photos</b>. Trop de dossiers, et on ne sait plus où chercher !</div>` },
+      ${AN.sch.flow([
+        { icon: "folder", label: "Je crée un dossier", sub: "dans Documents : <b>＋ Nouveau › Dossier</b>. Je tape son nom (« Santé »), puis <kbd>Entrée</kbd>", color: "yellow" },
+        { icon: "hand", label: "J'y range un fichier", sub: "je le <b>glisse</b> sur le dossier, clic gardé appuyé. Ou : ✂️ Couper, j'ouvre le dossier, 📋 Coller", color: "blue" }
+      ], { reveal: true })}
+      ${AN.sch.take("Quelques dossiers simples suffisent : <b>Santé · Impôts · Maison · Banque · Papiers · Photos</b>.", 3)}` },
 
     { title: "La Corbeille, mon filet de sécurité 🗑️", html: `
-      <div class="l-grid3">
-        <div class="l-card" data-reveal="1"><h3>🗑️ Supprimer</h3><p>Je clique sur le fichier, puis sur <b>Supprimer</b> (ou la touche <kbd>Suppr</kbd>).</p><small>Il part dans la Corbeille.</small></div>
-        <div class="l-safe" data-reveal="2"><h3>↩️ Restaurer</h3><p>Une erreur ? J'ouvre la <b>Corbeille</b>, je clique sur le fichier, puis sur <b>Restaurer</b>.</p><small>Il revient à sa place !</small></div>
-        <div class="l-risk" data-reveal="3"><h3>🧹 Vider</h3><p>« Vider la Corbeille » supprime <b>pour de bon</b>.</p><small>Je regarde ce qu'elle contient avant de la vider.</small></div>
-      </div>
-      <div class="l-callout" data-reveal="4">🔑 Sur une <b>clé USB</b>, attention : la suppression est souvent <b>définitive</b>. Windows demande « Voulez-vous vraiment… ? » : je lis avant de dire oui.</div>` }
+      ${AN.sch.flow([
+        { icon: "trash", label: "Supprimer", sub: "le fichier, puis <b>Supprimer</b> (ou <kbd>Suppr</kbd>) : il part dans la Corbeille", color: "orange" },
+        { icon: "refresh", label: "Restaurer", sub: "une erreur ? J'ouvre la Corbeille, le fichier, puis <b>Restaurer</b> : il revient à sa place !", color: "green" },
+        { icon: "stop", label: "Vider", sub: "« Vider la Corbeille » supprime <b>pour de bon</b> : je regarde avant", color: "red" }
+      ], { reveal: true, links: ["oups ?", "ou bien"] })}
+      ${AN.sch.note("usb", "red", "<b>Sur une clé USB</b>, la suppression est souvent <b>définitive</b>. Windows demande « Voulez-vous vraiment… ? » : je lis avant de dire oui.", 4)}` }
   ];
 
   /* =================== SÉANCE 3 =================== */
   const s3 = () => [
     { title: "Où est passé mon téléchargement ? ⬇️", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>⬇️</span><div><b>J'ouvre « Téléchargements »</b><small>Tout ce qui vient d'Internet y arrive, même si le nom ne veut rien dire (« document (3).pdf »).</small></div></li>
-        <li data-reveal="2"><span>⇅</span><div><b>Je trie par date : « Modifié le »</b><small>Un clic sur le titre de la colonne : le plus récent passe en haut.</small></div></li>
-        <li data-reveal="3"><span>👀</span><div><b>J'ouvre le premier pour vérifier</b><small>Puis je le renomme et je le range.</small></div></li>
-      </ol>
-      <div class="l-callout" data-reveal="4">💡 Dans le navigateur, la petite flèche <b>⬇</b> en haut à droite montre aussi les derniers téléchargements.</div>` },
+      ${AN.sch.flow([
+        { icon: "download", label: "J'ouvre « Téléchargements »", sub: "tout ce qui vient d'Internet y arrive, même avec un nom bizarre (« document (3).pdf »)", color: "blue" },
+        { icon: "calendar", label: "Je trie par date", sub: "un clic sur « Modifié le » : le plus récent passe en haut", color: "purple" },
+        { icon: "eye", label: "J'ouvre le premier", sub: "pour vérifier. Puis je le renomme et je le range", color: "green" }
+      ], { reveal: true })}
+      ${AN.sch.take("Dans le navigateur, la petite flèche ⬇ en haut à droite montre aussi les derniers téléchargements.", 4)}` },
 
     { title: "La loupe 🔍 : retrouver un vieux fichier", mount: mountLive({ start: "pc" }), theme: "dense", html: `
       <div style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start">
@@ -129,21 +132,17 @@
       </div>` },
 
     { title: "Joindre un document à une démarche 📎", html: `
-      <div class="l-grid2">
-        <ol class="l-gestures">
-          <li data-reveal="1"><span>📂</span><div><b>« Parcourir… »</b><small>ou « Choisir un fichier », « Ajouter une pièce »</small></div></li>
-          <li data-reveal="2"><span>🗄️</span><div><b>Je vais dans le bon dossier</b><small>Téléchargements, Documents › Maison…</small></div></li>
-          <li data-reveal="3"><span>👆</span><div><b>Un clic sur le fichier, puis « Ouvrir »</b><small>Son nom apparaît sur le site.</small></div></li>
-        </ol>
-        <div class="l-card big" data-reveal="4"><h3>✅ Avant d'envoyer, je vérifie</h3><p>📄 le <b>bon document</b> (et le bon côté : recto ou verso !)</p><p>📅 la <b>date</b> : « moins de 3 mois » ?</p><p>🏷️ le <b>format</b> : PDF, JPG ?</p><p>⚖️ la <b>taille</b> : 5 Mo maximum ? (1 Mo = 1 000 Ko)</p></div>
-      </div>` },
+      ${AN.sch.flow([
+        { icon: "upload", label: "« Parcourir… »", sub: "ou « Choisir un fichier », « Ajouter une pièce »", color: "blue" },
+        { icon: "folder", label: "Le bon dossier", sub: "Téléchargements, Documents › Maison…", color: "yellow" },
+        { icon: "mouse", label: "Le fichier, puis « Ouvrir »", sub: "son nom apparaît sur le site", color: "purple" }
+      ], { reveal: true })}
+      ${AN.sch.note("check", "green", "<b>Avant d'envoyer, je vérifie</b> : le bon document (et le bon côté : recto ou verso !) · la date (« moins de 3 mois » ?) · le format (PDF, JPG ?) · la taille (5 Mo maximum ? 1 Mo = 1 000 Ko)", 4)}` },
 
     { title: "Pas de panique 🫶", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal="1"><h3>🚶 Se promener ne casse rien</h3><p>Ouvrir des dossiers, regarder, trier : aucun risque. La flèche ← ramène en arrière.</p></div>
-        <div class="l-safe" data-reveal="2"><h3>🗑️ Une erreur se rattrape</h3><p>Fichier supprimé ? La Corbeille. Mal renommé ? On renomme encore.</p></div>
-      </div>
-      <div class="l-never" data-reveal="3"><h3>⚠️ La seule vraie prudence</h3><p>Un <b>programme</b> (.exe) qu'on n'attendait pas, ou une fenêtre « Voulez-vous autoriser cette application… ? » : je réponds <b>Non</b>, et je demande.</p></div>` }
+      ${AN.sch.versus(
+        { title: "Aucun risque", icon: "check", tone: "ok", items: ["<b>Se promener</b> ne casse rien : ouvrir des dossiers, regarder, trier. La flèche ← ramène en arrière.", "<b>Une erreur se rattrape</b> : fichier supprimé ? La Corbeille. Mal renommé ? On renomme encore."] },
+        { title: "La seule vraie prudence", icon: "warning", color: "red", tone: "ko", items: ["Un programme (<b>.exe</b>) qu'on n'attendait pas,", "ou une fenêtre « Voulez-vous autoriser cette application… ? » : je réponds <b>Non</b>, et je demande."] })}` }
   ];
 
   /* =================== ASSEMBLAGE =================== */

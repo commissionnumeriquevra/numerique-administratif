@@ -20,11 +20,12 @@
   const s1 = () => [
     { title: "Les périphériques, c'est quoi ? 🔌", html: `
       <p class="l-lead">Tout ce qu'on <b>branche</b> autour de l'ordinateur pour lui parler… ou pour qu'il nous réponde.</p>
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>➡️ J'envoie des infos à l'ordinateur</h3><p>🖱️ la souris · ⌨️ le clavier <small>(vus dans le premier chapitre)</small> · 🎤 le micro · 📷 la webcam · 📠 le scanner</p></div>
-        <div class="l-card big" data-reveal="2"><h3>⬅️ L'ordinateur me répond</h3><p>🖥️ l'écran · 🖨️ l'imprimante · 🎧 le casque, les haut-parleurs</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">💾 Et la <b>clé USB</b> ? Les deux : on y range des fichiers, et on les reprend. Les prises <b>USB</b> sont souvent devant l'ordinateur.</div>` },
+      ${AN.sch.flow([
+        { icon: "keyboard", label: "J'envoie des infos", sub: "la souris · le clavier · le micro · la webcam · le scanner", color: "blue" },
+        { icon: "laptop", label: "L'ordinateur", sub: "il reçoit, il travaille… et il répond", color: "gray" },
+        { icon: "printer", label: "Il me répond", sub: "l'écran · l'imprimante · le casque, les haut-parleurs", color: "green" }
+      ], { reveal: true, numbers: false })}
+      ${AN.sch.note("usb", "purple", "<b>Et la clé USB ?</b> Les deux : on y range des fichiers, et on les reprend. Les prises USB sont souvent devant l'ordinateur.", 4)}` },
 
     { title: "Copier, coller… et annuler 📋", html: `
       <div class="l-grid3">
@@ -48,38 +49,38 @@
         </ol></div>` },
 
     { title: "« Imprimer » sans papier : le PDF 💾", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🧾 Garder une confirmation</h3><p>Rendez-vous, billet de train, reçu de paiement… On n'a pas toujours besoin de papier.</p></div>
-        <div class="l-safe" data-reveal="2"><h3>💾 Enregistrer au format PDF</h3><p>${kbd("Ctrl")} + ${kbd("P")} › Destination : <b>Enregistrer au format PDF</b> › <b>Enregistrer</b>.</p><p>Le fichier arrive dans <b>Téléchargements</b>.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">📧 Ce PDF peut ensuite être envoyé par e-mail, ou imprimé plus tard, à la médiathèque par exemple.</div>` },
+      ${AN.sch.flow([
+        { icon: "calendar", label: "Une confirmation à garder", sub: "rendez-vous, billet de train, reçu de paiement… pas besoin de papier", color: "blue" },
+        { icon: "printer", label: "« Imprimer » en PDF", sub: `${kbd("Ctrl")} + ${kbd("P")} › Destination : <b>Enregistrer au format PDF</b> › Enregistrer`, color: "purple" },
+        { icon: "pdf", label: "Le fichier PDF", sub: "il arrive dans <b>Téléchargements</b>", color: "red" }
+      ], { reveal: true })}
+      ${AN.sch.take("Ce PDF peut ensuite être envoyé par e-mail, ou imprimé plus tard (à la médiathèque, par exemple).", 4)}` },
 
     { title: "L'imprimante n'imprime pas 🛠️", theme: "dense", html: `
-      <div class="l-grid2">
-        <div class="l-card" data-reveal="1"><h3>📟 Je lis l'écran de l'imprimante</h3><p>« Bac vide », « Bourrage papier »… Elle dit ce qui ne va pas.</p></div>
-        <div class="l-card" data-reveal="2"><h3>🖥️ Je regarde la file d'attente</h3><p>« Hors connexion » = éteinte ou débranchée. « Erreur » = document bloqué : je l'<b>annule</b>, puis je relance.</p></div>
-      </div>
+      ${AN.sch.flow([
+        { icon: "printer", label: "Je lis l'écran de l'imprimante", sub: "« Bac vide », « Bourrage papier »… elle dit ce qui ne va pas", color: "blue" },
+        { icon: "monitor", label: "Je regarde la file d'attente", sub: "« Hors connexion » = éteinte ou débranchée. « Erreur » = document bloqué : je l'<b>annule</b>, puis je relance", color: "purple" }
+      ], { reveal: true })}
       <div class="l-flips" data-reveal="3">
         ${flip("Plus de papier", "▤ J'en remets dans le bac", true)}${flip("Hors connexion", "⏻ Je l'allume, je vérifie le câble", true)}${flip("Bourrage", "🔧 J'ouvre le capot, je retire la feuille doucement", true)}
       </div>
-      <div class="l-never" data-reveal="4"><h3>🙅 Le piège</h3><p>Recliquer 10 fois sur « Imprimer » : une fois réparée, l'imprimante sortira… 10 exemplaires !</p></div>` }
+      ${AN.sch.note("stop", "red", "<b>Le piège</b> : recliquer 10 fois sur « Imprimer ». Une fois réparée, l'imprimante sortira… 10 exemplaires !", 4)}` }
   ];
 
   /* =================== SÉANCE 3 =================== */
   const s3 = () => [
     { title: "La clé USB 💾", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>🔌</span><div><b>Je la branche</b><small>Elle apparaît dans l'Explorateur, sous « Ce PC » (Clé USB E:).</small></div></li>
-        <li data-reveal="2"><span>📄</span><div><b>Je COPIE mes fichiers dessus</b><small>Copier, puis Coller dans la clé : le fichier reste aussi sur l'ordinateur.</small></div></li>
-        <li data-reveal="3"><span>⏏️</span><div><b>J'éjecte, puis je la retire</b><small>Clic droit sur la clé › Éjecter. Sinon, le fichier peut être abîmé.</small></div></li>
-      </ol>
-      <div class="l-never" data-reveal="4"><h3>🚫 Une clé trouvée par terre ?</h3><p>Je ne la branche <b>jamais</b> : elle peut contenir un virus. Je la rapporte à l'accueil.</p></div>` },
+      ${AN.sch.flow([
+        { icon: "usb", label: "Je la branche", sub: "elle apparaît dans l'Explorateur, sous « Ce PC » (Clé USB E:)", color: "purple" },
+        { icon: "copy", label: "Je COPIE mes fichiers", sub: "Copier, puis Coller dans la clé : le fichier reste aussi sur l'ordinateur", color: "blue" },
+        { icon: "upload", label: "J'éjecte, puis je la retire", sub: "clic droit sur la clé › Éjecter. Sinon, le fichier peut être abîmé", color: "green" }
+      ], { reveal: true })}
+      ${AN.sch.note("virus", "red", "<b>Une clé trouvée par terre ?</b> Je ne la branche <b>jamais</b> : elle peut contenir un virus. Je la rapporte à l'accueil.", 4)}` },
 
     { title: "Mieux voir l'écran 🔍", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🌐 Sur une page Internet</h3><p>${kbd("Ctrl")} + ${kbd("+")} : agrandir</p><p>${kbd("Ctrl")} + ${kbd("-")} : réduire</p><p>${kbd("Ctrl")} + ${kbd("0")} : revenir à 100 %</p><small>Ou : Ctrl + la molette de la souris.</small></div>
-        <div class="l-card big" data-reveal="2"><h3>⚙️ Pour tout l'ordinateur</h3><p>Paramètres › Système › <b>Affichage</b> : taille du texte, luminosité, éclairage nocturne.</p><p>La <b>Loupe</b> : ${kbd("⊞")} + ${kbd("+")} (et ${kbd("⊞")} + ${kbd("Échap")} pour la fermer).</p></div>
-      </div>` },
+      ${AN.sch.versus(
+        { title: "Sur une page Internet", icon: "browser", color: "blue", tone: "info", items: [`${kbd("Ctrl")} + ${kbd("+")} : agrandir`, `${kbd("Ctrl")} + ${kbd("-")} : réduire`, `${kbd("Ctrl")} + ${kbd("0")} : revenir à 100 %`, "Ou : Ctrl + la molette de la souris"] },
+        { title: "Pour tout l'ordinateur", icon: "magnifier", color: "green", tone: "info", items: ["Paramètres › Système › <b>Affichage</b> : taille du texte, luminosité, éclairage nocturne.", `La <b>Loupe</b> : ${kbd("⊞")} + ${kbd("+")} (et ${kbd("⊞")} + ${kbd("Échap")} pour la fermer).`] })}` },
 
     { title: "Mon aide-mémoire des raccourcis ✨", html: `
       <div class="l-grid3">

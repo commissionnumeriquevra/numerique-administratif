@@ -79,14 +79,14 @@
       </ol>` },
 
     { title: "Les dossiers", html: `
-      <div class="l-folders">
-        <div data-reveal><span>📥</span><b>Réception</b><small>les messages que je reçois</small></div>
-        <div data-reveal><span>📤</span><b>Envoyés</b><small>une copie de ce que j'ai envoyé</small></div>
-        <div data-reveal><span>📝</span><b>Brouillons</b><small>les messages commencés, pas encore envoyés</small></div>
-        <div data-reveal><span>🚫</span><b>Indésirables</b><small>(ou « Spam ») : publicités et arnaques</small></div>
-        <div data-reveal><span>🗑️</span><b>Corbeille</b><small>les messages supprimés… on peut encore les récupérer</small></div>
-      </div>
-      <div class="l-callout" data-reveal>💡 Un message important n'arrive pas ? Regardez dans les <b>Indésirables</b> !</div>` },
+      ${AN.sch.cards([
+        { icon: "inbox", label: "Réception", sub: "les messages que je <b>reçois</b>", color: "blue" },
+        { icon: "upload", label: "Envoyés", sub: "une copie de ce que j'ai <b>envoyé</b>", color: "green" },
+        { icon: "document", label: "Brouillons", sub: "les messages commencés, pas encore envoyés", color: "gray" },
+        { icon: "stop", label: "Indésirables", sub: "(ou « Spam ») : publicités et arnaques", color: "red" },
+        { icon: "trash", label: "Corbeille", sub: "les messages supprimés… on peut encore les récupérer", color: "orange" }
+      ], { reveal: true, size: 90 })}
+      ${AN.sch.take("Un message important n'arrive pas ? Je regarde dans les <b>Indésirables</b> !", 6)}` },
 
     { title: "Écrire un message", html: `
       <div class="l-compose">
@@ -113,15 +113,11 @@
       </div>` },
 
     { title: "Les pièces jointes 📎", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal><h3>📎 Joindre</h3><p>J'<b>ajoute</b> un fichier à un message que j'<b>envoie</b>.</p><small>Bouton « Joindre un fichier », puis je choisis le document.</small></div>
-        <div class="l-card big" data-reveal><h3>⬇️ Télécharger</h3><p>Je <b>garde</b> sur mon ordinateur un fichier que j'ai <b>reçu</b>.</p><small>Il arrive dans le dossier « Téléchargements ».</small></div>
-      </div>
-      <ul class="l-list">
-        <li data-reveal>✅ Avant d'envoyer, je vérifie que le 📎 est bien là : l'oubli est l'erreur la plus fréquente !</li>
-        <li data-reveal>📕 <b>.pdf</b> = un document &nbsp;·&nbsp; ⚙️ <b>.exe</b> = un programme : je ne l'ouvre jamais s'il vient d'un inconnu.</li>
-        <li data-reveal>🐘 Les pièces jointes sont souvent limitées à <b>20 ou 25 Mo</b>. Pour une grosse vidéo : un lien de partage.</li>
-      </ul>` },
+      ${AN.sch.versus(
+        { title: "Joindre = j'envoie", icon: "attach", color: "blue", tone: "info", items: ["J'<b>ajoute</b> un fichier à un message que j'<b>envoie</b>.", "Bouton « Joindre un fichier » (le trombone), puis je choisis le document."] },
+        { title: "Télécharger = je reçois", icon: "download", color: "green", tone: "ok", items: ["Je <b>garde</b> sur mon ordinateur un fichier que j'ai <b>reçu</b>.", "Il arrive dans le dossier « Téléchargements »."] })}
+      ${AN.sch.note("pdf", "red", "<b>.pdf</b> = un document · <b>.exe</b> = un programme : je ne l'ouvre <b>jamais</b> s'il vient d'un inconnu. Pièces jointes limitées à <b>20 ou 25 Mo</b> : pour une grosse vidéo, un lien de partage.", 3)}
+      ${AN.sch.take("Avant d'envoyer, je vérifie que le 📎 est bien là : l'oubli est l'erreur la plus fréquente !", 4)}` },
 
     { title: "Un message bien écrit", html: `
       <div class="l-grid2">
@@ -210,11 +206,10 @@
       <p class="l-note" data-reveal>En anglais, on dit « phishing » (de « fishing », la pêche).</p>` },
 
     { title: "D'abord, rassurez-vous", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal><h3>✅ Sans danger</h3><ul><li>Recevoir un faux message</li><li>L'<b>ouvrir</b> et le <b>lire</b></li><li>Le supprimer</li><li>Le mettre dans les indésirables</li></ul></div>
-        <div class="l-risk" data-reveal><h3>⚠️ Le danger vient de ce qu'on vous <u>demande</u></h3><ul><li>Cliquer sur le lien</li><li>Ouvrir une pièce jointe inattendue</li><li>Donner un code, un mot de passe, sa carte</li><li>Appeler le numéro indiqué</li><li>Payer</li></ul></div>
-      </div>
-      <div class="l-callout" data-reveal>💌 Recevoir un faux message ne veut pas dire que vous avez fait une erreur. Tout le monde en reçoit, même les informaticiens.</div>` },
+      ${AN.sch.versus(
+        { title: "Sans danger", icon: "check", tone: "ok", items: ["Recevoir un faux message", "L'<b>ouvrir</b> et le <b>lire</b>", "Le supprimer", "Le mettre dans les indésirables"] },
+        { title: "Le danger : ce qu'on vous DEMANDE", icon: "hook", color: "red", tone: "ko", items: ["Cliquer sur le lien", "Ouvrir une pièce jointe inattendue", "Donner un code, un mot de passe, sa carte", "Appeler le numéro indiqué · Payer"] })}
+      ${AN.sch.take("Recevoir un faux message n'est pas une erreur : tout le monde en reçoit, même les informaticiens.", 3)}` },
 
     { title: "Le faux agent à la porte 🚪", html: `
       <div class="l-grid2 l-mid"><div>${SVG_DOOR}</div>
@@ -225,14 +220,14 @@
       <div class="l-callout" data-reveal>📧 Un faux e-mail, c'est pareil : un <b>costume</b> (un nom connu), de l'<b>urgence</b>, une <b>demande</b>. Même réflexe : je ne clique pas, je vérifie par moi-même. <b>J'ai toujours le droit de ne rien faire.</b></div>` },
 
     { title: "La méthode des 5 questions", html: `
-      <ol class="l-five">
-        <li data-reveal><span>🔍</span><b>Qui m'écrit vraiment ?</b><small>Je regarde l'adresse, pas seulement le nom.</small></li>
-        <li data-reveal><span>🤔</span><b>Est-ce que je l'attendais ?</b><small>Un colis, un remboursement… que je n'ai pas demandé ?</small></li>
-        <li data-reveal><span>⏰</span><b>Me met-on la pression ?</b><small>Urgence, menace, cadeau trop beau.</small></li>
-        <li data-reveal><span>🔑</span><b>Que me demande-t-on ?</b><small>Un code, une carte, un mot de passe, un paiement ?</small></li>
-        <li data-reveal><span>🔗</span><b>Où mène le lien ?</b><small>Je pose la souris dessus, sans cliquer, et je lis le vrai nom du site.</small></li>
-      </ol>
-      <div class="l-callout" data-reveal>🚩 Si <b>une seule</b> réponse vous inquiète : ne cliquez pas, vérifiez par vous-même.</div>` },
+      ${AN.sch.cards([
+        { icon: "magnifier", label: "Qui m'écrit vraiment ?", sub: "Je regarde l'<b>adresse</b>, pas seulement le nom.", color: "blue" },
+        { icon: "question", label: "Est-ce que je l'attendais ?", sub: "Un colis, un remboursement… que je n'ai pas demandé ?", color: "purple" },
+        { icon: "clock", label: "Me met-on la pression ?", sub: "Urgence, menace, cadeau trop beau.", color: "orange" },
+        { icon: "key", label: "Que me demande-t-on ?", sub: "Un code, une carte, un mot de passe, un paiement ?", color: "yellow" },
+        { icon: "link", label: "Où mène le lien ?", sub: "Souris dessus, <b>sans cliquer</b> : je lis le vrai nom du site.", color: "red" }
+      ], { reveal: true, numbers: true, size: 90 })}
+      ${AN.sch.take("Si <b>une seule</b> réponse m'inquiète : je ne clique pas, je vérifie par moi-même.", 6)}` },
 
     { title: "1 · Qui m'écrit vraiment ? 🔍", html: `
       <div class="l-grid2 l-top">
@@ -282,17 +277,15 @@
       <div class="l-callout" data-reveal="5">🧠 La pression sert à vous <b>empêcher de réfléchir</b>. Un vrai organisme vous laisse toujours le temps.</div>` },
 
     { title: "4 · Que me demande-t-on ? 🔑", theme: "never", html: `
-      <div class="l-never">
-        <h3>Par e-mail, un vrai organisme ne vous demande <u>JAMAIS</u> :</h3>
-        <ul>
-          <li data-reveal>🔑 votre <b>mot de passe</b></li>
-          <li data-reveal>📱 le <b>code reçu par SMS</b></li>
-          <li data-reveal>💳 votre <b>numéro de carte bancaire</b> (ni les 3 chiffres au dos)</li>
-          <li data-reveal>💶 de <b>payer</b> pour recevoir ou débloquer quelque chose</li>
-          <li data-reveal>🖥️ d'<b>installer un programme</b></li>
-        </ul>
-        <p data-reveal>Ni votre banque, ni les impôts, ni l'Assurance Maladie, ni La Poste, ni la police.</p>
-      </div>` },
+      <p class="l-lead" data-reveal="1">Par e-mail, un vrai organisme ne vous demande <b>JAMAIS</b> :</p>
+      ${AN.sch.cards([
+        { icon: "password", label: "Mon mot de passe", color: "red" },
+        { icon: "sms", label: "Le code reçu par SMS", color: "red" },
+        { icon: "card", label: "Ma carte bancaire", sub: "ni les 3 chiffres au dos", color: "red" },
+        { icon: "euro", label: "De payer", sub: "pour recevoir ou débloquer quelque chose", color: "red" },
+        { icon: "laptop", label: "D'installer un programme", color: "red" }
+      ], { r: 2, size: 84 }).replace('class="sch-cards n5"', 'class="sch-cards n5" data-reveal="2"')}
+      ${AN.sch.take("Ni ma banque, ni les impôts, ni l'Assurance Maladie, ni La Poste, ni la police.", 3)}` },
 
     { title: "À quoi ressemble la page piège ?", html: `
       <div class="l-grid-wide">
@@ -367,12 +360,12 @@
       </div>` },
 
     { title: "Dans le doute : 3 gestes 🛟", html: `
-      <ol class="l-gestures">
-        <li data-reveal><span>✋</span><div><b>Je ne clique pas.</b><small>Ni sur le lien, ni sur la pièce jointe, ni sur « répondre ».</small></div></li>
-        <li data-reveal><span>🔎</span><div><b>Je vérifie par moi-même.</b><small>Je tape moi-même l'adresse du site officiel, j'ouvre l'application, ou j'appelle le numéro que je connais (au dos de ma carte, sur un courrier reçu).</small></div></li>
-        <li data-reveal><span>🚫</span><div><b>Je le range en « Indésirable ».</b><small>Les messages suivants de cet expéditeur iront directement au bon endroit. Je peux aussi le signaler sur signal-spam.fr.</small></div></li>
-      </ol>
-      <div class="l-callout" data-reveal>🤝 Et je peux toujours <b>demander</b> à un proche ou au médiateur numérique de la médiathèque.</div>` },
+      ${AN.sch.flow([
+        { icon: "stop", label: "Je ne clique pas", sub: "ni sur le lien, ni sur la pièce jointe, ni sur « répondre »", color: "red" },
+        { icon: "magnifier", label: "Je vérifie par moi-même", sub: "je tape l'adresse du site officiel, j'ouvre l'appli, ou j'appelle le numéro que je connais (au dos de ma carte, sur un courrier)", color: "blue" },
+        { icon: "trash", label: "Je le range en « Indésirable »", sub: "les suivants iront au bon endroit. Je peux le signaler sur <b>signal-spam.fr</b>", color: "orange" }
+      ], { reveal: true })}
+      ${AN.sch.take("Et je peux toujours demander à un proche, ou au médiateur numérique de la médiathèque.", 4)}` },
 
     { title: "Et si j'ai cliqué ? 🆘", html: `
       <p class="l-lead">Pas de panique. Se faire avoir n'est pas une honte : ces escrocs sont des professionnels. On agit calmement, et vite.</p>
@@ -494,12 +487,13 @@
   /* Diapositives nouvelles de la séance 3 */
   const piecesSlides = () => [
     { title: "Joindre un fichier, pas à pas", html: `
-      <ol class="l-gestures">
-        <li data-reveal><span>📎</span><div><b>1. Je clique sur « Joindre un fichier »</b><small>(le trombone), dans la fenêtre du message que j'écris.</small></div></li>
-        <li data-reveal><span>📂</span><div><b>2. Une fenêtre s'ouvre : je choisis le dossier</b><small>Le plus souvent : « Téléchargements » ou « Documents ».</small></div></li>
-        <li data-reveal><span>👆</span><div><b>3. Je clique une fois sur le fichier, puis sur « Ouvrir »</b><small>(ou un double-clic sur le fichier).</small></div></li>
-        <li data-reveal><span>👀</span><div><b>4. Je vérifie : le fichier apparaît sous le message</b><small>Avec son nom et sa taille. Sinon, je recommence.</small></div></li>
-      </ol>` },
+      ${AN.sch.flow([
+        { icon: "attach", label: "« Joindre un fichier »", sub: "le trombone, dans le message que j'écris", color: "blue" },
+        { icon: "folder", label: "Je choisis le dossier", sub: "souvent « Téléchargements » ou « Documents »", color: "yellow" },
+        { icon: "mouse", label: "Le fichier, puis « Ouvrir »", sub: "un clic sur le fichier, puis « Ouvrir » (ou un double-clic)", color: "purple" },
+        { icon: "eye", label: "Je vérifie", sub: "le fichier apparaît sous le message, avec son nom et sa taille", color: "green" }
+      ], { reveal: true })}
+      ${AN.sch.take("Le fichier n'apparaît pas sous le message ? Je recommence à l'étape 1.", 5)}` },
     { title: "Le bon fichier : je lis son nom", html: `
       ${url([["facture_electricite", "ok", "de quoi il s'agit"], ["_septembre_2026", "ok", "la date"], [".pdf", "dim", "le type (l'extension)"]])}
       <div class="l-grid2">
@@ -507,12 +501,11 @@
         <div class="l-card" data-reveal><h3>✏️ Bien nommer, c'est retrouver</h3><p>Un nom clair (<b>avis_impot_2026</b>) plutôt que <b>scan001</b> : on retrouve tout de suite le bon document.</p></div>
       </div>` },
     { title: "Les fichiers dangereux ⛔", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal><h3>✅ Des documents</h3><ul><li><b>.pdf</b> : un document, une facture</li><li><b>.jpg</b> / <b>.png</b> : une photo</li><li><b>.docx</b> / <b>.odt</b> : un texte</li></ul></div>
-        <div class="l-risk" data-reveal><h3>⛔ Des programmes : prudence</h3><ul><li><b>.exe</b> : un programme qui s'installe</li><li><b>.zip</b> : un paquet qui contient d'autres fichiers</li><li>reçu d'un inconnu, ou sans l'attendre : <b>je n'ouvre pas</b></li></ul></div>
-      </div>
-      <div class="l-callout" data-reveal>🎭 Le piège du double nom : <b>facture.pdf.exe</b>. Ce qui compte, c'est <b>la fin</b> : c'est un <b>.exe</b>, un programme déguisé en facture.</div>
-      <p class="l-note" data-reveal>🐘 Et les fichiers trop lourds (une longue vidéo) ne passent pas : les pièces jointes sont souvent limitées à 20 ou 25 Mo.</p>` }
+      ${AN.sch.versus(
+        { title: "Des documents", icon: "document", color: "green", tone: "ok", items: ["<b>.pdf</b> : un document, une facture", "<b>.jpg / .png</b> : une photo", "<b>.docx / .odt</b> : un texte"] },
+        { title: "Des programmes : prudence", icon: "warning", color: "red", tone: "ko", items: ["<b>.exe</b> : un programme qui s'installe", "<b>.zip</b> : un paquet qui contient d'autres fichiers", "Reçu d'un inconnu, ou sans l'attendre : je <b>n'ouvre pas</b>"] })}
+      ${AN.sch.note("pirate", "red", "<b>Le piège du double nom</b> : <code>facture.pdf.exe</code>. Ce qui compte, c'est <b>la fin</b> : c'est un .exe, un programme déguisé en facture.", 3)}
+      ${AN.sch.take("Je lis toujours la <b>fin</b> du nom du fichier.", 4)}` }
   ];
 
   AN.emailKit = { mock, addr, btn, hl, pin, notes, VOTE_MSGS };

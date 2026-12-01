@@ -36,8 +36,14 @@
   /* =================== SÉANCE 1 =================== */
   const s1 = () => [
     { title: "Comment Internet arrive jusqu'à moi ?", theme: "dense", html: `
-      <div class="l-center">${SVG_HOUSE}</div>
-      ${key([["📦", "La box", "Elle reçoit Internet par la ligne (fibre ou ADSL)", "à la maison"], ["📶", "Le Wi-Fi", "Les ondes, sans fil, autour de la box (quelques pièces)", "gratuit, illimité"], ["🗼", "La 4G / 5G", "L'antenne du quartier, partout dehors", "le FORFAIT du téléphone"]])}` },
+      ${AN.sch.flow([
+        { icon: "globe", label: "Internet", sub: "le grand réseau mondial", color: "blue" },
+        { icon: "box", label: "La box", sub: "reçoit Internet par la ligne (fibre ou ADSL)", color: "orange" },
+        { icon: "wifi", label: "Le Wi-Fi", sub: "les ondes, sans fil, autour de la box (quelques pièces) : <b>gratuit, illimité</b>", color: "green" },
+        { icon: "laptop", label: "Mes appareils", sub: "ordinateur, tablette, téléphone… <b>à la maison</b>", color: "purple" }
+      ], { reveal: true, numbers: false, links: ["par la ligne", "dans la maison", "sans fil"] })}
+      ${AN.sch.note("antenna", "red", "<b>Dehors : l'antenne 4G / 5G</b> du quartier. Le téléphone s'y connecte tout seul et utilise le <b>FORFAIT</b> (les Go).", 5)}
+      ${AN.sch.take("À la maison : la box et son Wi-Fi. Dehors : l'antenne et le forfait.", 6)}` },
 
     { title: "Lire les icônes 👀", theme: "dense", html: `
       <div class="l-grid3">
@@ -59,31 +65,30 @@
         <div class="wi-pc"></div></div>` },
 
     { title: "Wi-Fi ou 4G ? Mon forfait 📱", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal="1"><h3>🏠 À la maison : le Wi-Fi</h3><p>Le téléphone se connecte <b>tout seul</b> à la box.</p><p>Le forfait n'est <b>pas</b> utilisé : vidéos, visio… sans compter.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>🚶 Dehors : la 4G / 5G</h3><p>Le téléphone passe <b>tout seul</b> sur l'antenne.</p><p>Il consomme les <b>Go</b> du forfait (ex. : 5 Go par mois).</p></div>
-      </div>
+      ${AN.sch.versus(
+        { title: "À la maison : le Wi-Fi", icon: "house", color: "green", tone: "ok", items: ["Le téléphone se connecte <b>tout seul</b> à la box.", "Le forfait n'est <b>pas</b> utilisé : vidéos, visio… sans compter."] },
+        { title: "Dehors : la 4G / 5G", icon: "antenna", color: "orange", tone: "info", items: ["Le téléphone passe <b>tout seul</b> sur l'antenne.", "Il consomme les <b>Go</b> du forfait (ex. : 5 Go par mois)."] })}
       <div class="l-flips" data-reveal="3">
         ${flip("💬 Un SMS, un e-mail", "Presque rien", true)}${flip("🌐 Une page Internet", "Un tout petit peu", true)}${flip("🎬 Une heure de vidéo", "1 à 3 Go : beaucoup !", false)}
-      </div>` }
+      </div>
+      ${AN.sch.take("Les vidéos : à la maison, en Wi-Fi.", 4)}` }
   ];
 
   /* =================== SÉANCE 2 =================== */
   const s2 = () => [
     { title: "Le Wi-Fi public ☕", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal="1"><h3>✅ Pratique</h3><p>Médiathèque, gare, hôpital, café… Gratuit, et ça économise le forfait.</p><p>On choisit le nom indiqué sur l'<b>affiche</b>, puis on <b>accepte les conditions</b>.</p></div>
-        <div class="l-risk" data-reveal="2"><h3>⚠️ Prudence</h3><p>N'importe qui peut créer un Wi-Fi au nom attirant :</p><p><code>Mediatheque-Valbourg</code> ✅<br><code>Mediatheque-Valbourg-Gratuit-HD</code> 🚩</p></div>
-      </div>
-      <div class="l-never" data-reveal="3"><h3>🚫 Un Wi-Fi public ne demande jamais…</h3><p>…de mot de passe de messagerie, ni de carte bancaire. Et pour la banque, je préfère la <b>4G</b> ou la maison.</p></div>` },
+      ${AN.sch.versus(
+        { title: "Pratique", icon: "cafe", color: "green", tone: "ok", items: ["Médiathèque, gare, hôpital, café… <b>Gratuit</b>, et ça économise le forfait.", "Je choisis le nom indiqué sur l'<b>affiche</b>, puis j'accepte les conditions."] },
+        { title: "Prudence", icon: "warning", color: "yellow", tone: "ko", items: ["N'importe qui peut créer un Wi-Fi au nom attirant : <code>Mediatheque-Valbourg</code> ✅ · <code>Mediatheque-Valbourg-Gratuit-HD</code> 🚩", "Il ne demande <b>jamais</b> de mot de passe de messagerie, ni de carte bancaire."] })}
+      ${AN.sch.take("Pour la banque, je préfère la 4G ou la maison.", 3)}` },
 
     { title: "« Pas d'Internet » : la méthode en 3 étapes 🛠️", theme: "dense", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>👀</span><div><b>1. Je regarde l'icône</b><small>✈ → je coupe le mode avion · globe barré → j'ouvre le menu Wi-Fi · point d'exclamation → c'est la box.</small></div></li>
-        <li data-reveal="2"><span>📶</span><div><b>2. Je vérifie le menu Wi-Fi</b><small>Le Wi-Fi est-il activé ? Suis-je connecté(e) au bon réseau (celui de MA box) ?</small></div></li>
-        <li data-reveal="3"><span>📦</span><div><b>3. Je regarde les voyants de la box</b><small>Rouge ou clignotant : je la débranche, j'attends 10 secondes, je la rebranche… et j'attends 2 à 5 minutes.</small></div></li>
-      </ol>
-      <div class="l-callout" data-reveal="4">📞 Les voyants restent rouges ? J'appelle le numéro de mon <b>opérateur</b> (sur la facture). Jamais un numéro affiché dans une fenêtre surprise !</div>` }
+      ${AN.sch.flow([
+        { icon: "eye", label: "Je regarde l'icône", sub: "✈ → je coupe le mode avion · globe barré → menu Wi-Fi · point d'exclamation → c'est la box", color: "blue" },
+        { icon: "wifi", label: "Je vérifie le menu Wi-Fi", sub: "Wi-Fi activé ? Connecté(e) au bon réseau, celui de MA box ?", color: "green" },
+        { icon: "box", label: "Je regarde les voyants de la box", sub: "Rouge ou clignotant : je débranche, 10 secondes, je rebranche… et j'attends 2 à 5 min", color: "orange" }
+      ], { reveal: true })}
+      ${AN.sch.take("Toujours rouge ? J'appelle le numéro de mon opérateur (sur la facture). <b>Jamais</b> un numéro affiché dans une fenêtre surprise.", 4)}` }
   ];
 
   /* =================== SÉANCE 3 =================== */
@@ -97,18 +102,19 @@
       <div class="l-callout" data-reveal="4">📲 Je signale le SMS en le transférant au <b>33700</b> (gratuit), puis je le supprime. Un doute ? J'appelle le numéro de ma facture.</div>` },
 
     { title: "Le partage de connexion 🔗", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🆘 La box est en panne ?</h3><p>Le téléphone peut devenir une <b>box de secours</b> pour l'ordinateur.</p><p>Réglages › <b>Partage de connexion</b> : il crée un Wi-Fi, avec un nom et un mot de passe.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>💻 Sur l'ordinateur</h3><p>Menu Wi-Fi › le nom du téléphone › son mot de passe. Comme pour une box !</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">📊 Ça consomme le <b>forfait</b> : on s'en sert pour un formulaire, un e-mail… et on <b>coupe le partage</b> à la fin.</div>` },
+      ${AN.sch.flow([
+        { icon: "box", label: "La box est en panne ?", sub: "pas de panique", color: "red" },
+        { icon: "phone", label: "Le téléphone devient une box", sub: "Réglages › <b>Partage de connexion</b> : il crée un Wi-Fi, avec un nom et un mot de passe", color: "blue" },
+        { icon: "laptop", label: "Sur l'ordinateur", sub: "Menu Wi-Fi › le nom du téléphone › son mot de passe. Comme pour une box !", color: "green" }
+      ], { reveal: true, links: ["", "Wi-Fi"] })}
+      ${AN.sch.take("Ça consomme le <b>forfait</b> : on s'en sert pour un formulaire, un e-mail… et on coupe le partage à la fin.", 4)}` },
 
     { title: "Les bons réflexes 🫶", html: `
-      <div class="l-grid3">
-        <div class="l-safe" data-reveal="1"><h3>🔑 La clé Wi-Fi</h3><p>Je peux la donner à mes proches, chez moi. Elle est sur l'étiquette.</p></div>
-        <div class="l-safe" data-reveal="2"><h3>📊 Mon forfait</h3><p>Je regarde ma consommation dans les Réglages. Je regarde les vidéos en Wi-Fi !</p></div>
-        <div class="l-safe" data-reveal="3"><h3>✈ Le mode avion</h3><p>Internet ne marche plus ? Je vérifie d'abord que le mode avion n'est pas activé.</p></div>
-      </div>` }
+      ${AN.sch.cards([
+        { icon: "key", label: "La clé Wi-Fi", sub: "Je peux la donner à mes proches, chez moi. Elle est sur l'<b>étiquette</b> de la box.", color: "yellow" },
+        { icon: "signal", label: "Mon forfait", sub: "Je regarde ma consommation dans les Réglages. Les vidéos : en Wi-Fi !", color: "blue" },
+        { icon: "phone", label: "Le mode avion", sub: "Internet ne marche plus ? Je vérifie d'abord que le mode avion n'est <b>pas</b> activé.", color: "purple" }
+      ], { reveal: true, size: 110 })}` }
   ];
 
   /* =================== ASSEMBLAGE =================== */

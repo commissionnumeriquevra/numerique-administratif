@@ -55,12 +55,12 @@
       <div class="l-callout" data-reveal="4">🧭 J'ouvre la <b>porte</b> (le navigateur), je demande au <b>bibliothécaire</b> (le moteur), il m'indique le bon <b>livre</b> (le site).</div>` },
 
     { title: "Qui est qui ?", theme: "dense", html: `
-      <div class="l-grid3">
-        <div class="l-card big" data-reveal="1"><h3>🚪 Les navigateurs</h3><p>Le programme qu'on ouvre pour aller sur Internet.</p><p><b>Chrome · Edge · Firefox · Safari</b></p><small>Sur l'ordinateur : une icône ronde sur le bureau ou en bas de l'écran.</small></div>
-        <div class="l-card big" data-reveal="2"><h3>🙋 Les moteurs de recherche</h3><p>Un site qui cherche les autres sites pour moi.</p><p><b>Google · Bing · Qwant · Ecosia</b></p><small>Ici, à l'atelier, on s'entraîne avec « Cherchetout ».</small></div>
-        <div class="l-card big" data-reveal="3"><h3>📕 Les sites</h3><p>Les pages qu'on vient lire, avec leur adresse.</p><p><b>service-public.fr · ameli.fr · le site de ma mairie</b></p></div>
-      </div>
-      <div class="l-callout" data-reveal="4">😮 Le piège classique : <b>Google n'est pas Internet</b>, et <b>Chrome n'est pas Google</b> ! Chrome est la porte, Google est le bibliothécaire. On peut changer l'un sans l'autre.</div>` },
+      ${AN.sch.flow([
+        { icon: "browser", label: "Le navigateur", sub: "le programme qu'on ouvre pour aller sur Internet : <b>Chrome · Edge · Firefox · Safari</b>. Une icône ronde, sur le bureau ou en bas de l'écran.", color: "blue" },
+        { icon: "search", label: "Le moteur de recherche", sub: "un site qui cherche les autres sites pour moi : <b>Google · Bing · Qwant · Ecosia</b>. À l'atelier : « Cherchetout ».", color: "orange" },
+        { icon: "document", label: "Les sites", sub: "les pages qu'on vient lire, avec leur adresse : <b>service-public.fr · ameli.fr</b> · le site de ma mairie", color: "green" }
+      ], { reveal: true, numbers: false, links: ["j'y tape ma question", "il me montre"] })}
+      ${AN.sch.take("Google n'est pas Internet, et Chrome n'est pas Google ! Chrome est la <b>porte</b>, Google est le <b>bibliothécaire</b>.", 4)}` },
 
     { title: "Les boutons du navigateur", theme: "dense", html: `
       ${bmock({ tabs: [["📚", "Médiathèque de Valbourg"], ["🏛️", "Mairie de Valbourg"]], url: N().MED, favs: ["🏛️ Mairie", "🌦️ Météo"], body: `<div class="ws" style="--c:#7050bf"><header class="ws-head"><span class="ws-logo">📚 Médiathèque de Valbourg</span><nav class="ws-nav"><a class="on">Accueil</a><a>Horaires</a><a>Agenda</a><a>Liens utiles</a></nav></header><main class="ws-main"><h2>Bienvenue à la médiathèque !</h2><p>Livres, films, musique, ateliers numériques : tout est gratuit.</p></main></div>`,
@@ -86,13 +86,10 @@
       <p class="l-note" data-reveal>Une adresse = des mots collés avec des points. Des mots séparés par des espaces = une recherche.</p>` },
 
     { title: "Onglets et favoris", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🗂️ Les onglets</h3><p>Comme les <b>intercalaires</b> d'un classeur : plusieurs sites ouverts, on passe de l'un à l'autre en cliquant dessus.</p>
-          <p>＋ ou <kbd>Ctrl</kbd> + <kbd>T</kbd> : un nouvel onglet</p><p>✕ sur l'onglet : je ferme <b>cet onglet seulement</b>.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>⭐ Les favoris</h3><p>Comme un <b>marque-page</b> : je retrouve un site sans retaper son adresse.</p>
-          <p>☆ au bout de la barre d'adresse : j'ajoute le site.</p><p>Il apparaît dans la barre de favoris, juste en dessous.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">👀 Avant de cliquer sur une croix ✕, je lis le <b>nom de l'onglet</b>. Et la croix tout en haut à droite de l'écran ferme <b>tout le navigateur</b>.</div>` }
+      ${AN.sch.versus(
+        { title: "Les onglets", icon: "copy", color: "blue", tone: "info", items: ["Comme les <b>intercalaires</b> d'un classeur : plusieurs sites ouverts, je passe de l'un à l'autre en cliquant dessus.", "<b>＋</b> ou <kbd>Ctrl</kbd> + <kbd>T</kbd> : un nouvel onglet.", "<b>✕</b> sur l'onglet : je ferme cet onglet <b>seulement</b>."] },
+        { title: "Les favoris", icon: "star", color: "yellow", tone: "info", items: ["Comme un <b>marque-page</b> : je retrouve un site sans retaper son adresse.", "<b>☆</b> au bout de la barre d'adresse : j'ajoute le site.", "Il apparaît dans la barre de favoris, juste en dessous."] })}
+      ${AN.sch.take("Avant de cliquer sur une croix ✕, je lis le nom de l'onglet. La croix tout en haut à droite ferme <b>tout</b> le navigateur.", 3)}` }
   ];
 
   /* =========================================================
@@ -100,46 +97,44 @@
      ========================================================= */
   const s2Slides = () => [
     { title: "Parler au moteur de recherche : des mots-clés 🔑", theme: "dense", html: `
-      <div class="l-grid2">
-        <div class="l-risk" data-reveal="1"><h3>😅 Trop long</h3><p>« Bonjour, je voudrais savoir à quelle heure ouvre la piscine de Valbourg le dimanche s'il vous plaît »</p><small>Ça marche souvent… mais les mots inutiles brouillent la recherche.</small></div>
-        <div class="l-safe" data-reveal="2"><h3>✅ Des mots-clés</h3><p style="font-size:1.4em"><b>horaires piscine Valbourg dimanche</b></p></div>
-      </div>
-      <div class="l-meta">
-        <div data-reveal="3"><span>❓</span><b>QUOI ?</b><small>horaires, recette, pharmacie…</small></div>
-        <div data-reveal="3"><span>📍</span><b>OÙ ?</b><small>la ville, le quartier</small></div>
-        <div data-reveal="3"><span>📅</span><b>QUAND ?</b><small>dimanche, 2026… (si utile)</small></div>
-      </div>
-      <p class="l-note" data-reveal="4">💡 Accents, majuscules, petites fautes : pas grave dans une recherche, le moteur comprend. (Mais pas dans une adresse !)</p>` },
+      ${AN.sch.versus(
+        { title: "Trop long", icon: "question", color: "orange", tone: "info", items: ["« Bonjour, je voudrais savoir à quelle heure ouvre la piscine de Valbourg le dimanche s'il vous plaît »", "Ça marche souvent… mais les mots inutiles brouillent la recherche."] },
+        { title: "Des mots-clés", icon: "search", color: "green", tone: "ok", items: ["<code>horaires piscine Valbourg dimanche</code>"] })}
+      ${AN.sch.cards([
+        { icon: "question", label: "QUOI ?", sub: "horaires, recette, pharmacie…", color: "purple" },
+        { icon: "house", label: "OÙ ?", sub: "la ville, le quartier", color: "red" },
+        { icon: "calendar", label: "QUAND ?", sub: "dimanche, 2026… (si utile)", color: "blue" }
+      ], { size: 70 }).replace('class="sch-cards n3"', 'class="sch-cards n3 small" data-reveal="3"')}
+      ${AN.sch.take("Accents, majuscules, petites fautes : pas grave dans une recherche. (Mais pas dans une adresse !)", 4)}` },
 
     { title: "Lire une page de résultats", theme: "dense", html: `
       ${bmock({ url: "www.cherchetout.fr/recherche?q=pharmacie garde valbourg", body: resultsMock("pharmacie garde valbourg", [rcard("www.pharma-promo-valbourg.com", { spon: hl(2, "Sponsorisé") + pin(2) }), rcard(N().MAIRIE + "/pharmacies-de-garde", { site: hl(3, "mairie-valbourg.fr", true) + pin(3, true), title: hl(4, "Pharmacies de garde à Valbourg - Mairie", true) + pin(4, true) })], { q: pin(1) }) })}
       ${notes([[1, "Ma recherche", "Je peux la corriger ici et relancer."], [2, "« Sponsorisé » = une publicité", "Une entreprise a payé pour être en haut. Ce n'est pas forcément la bonne réponse."], [3, "Le nom du site, AVANT le titre", "Je le lis en premier : ici, le site de la mairie.", true], [4, "Le titre bleu : on clique dessus", "Et la petite phrase en dessous résume la page."]])}` },
 
     { title: "« Sponsorisé » : attention aux intermédiaires payants 💶", html: `
-      <div class="l-grid2">
-        <div class="l-risk" data-reveal="1"><h3>📢 L'annonce, en haut</h3><p><b>passeport-express-valbourg.com</b></p><p>« Votre passeport en 5 minutes »</p><p><b>49 € de « frais de service »</b></p><small>Ce site remplit le même formulaire que vous… et vous le fait payer.</small></div>
-        <div class="l-safe" data-reveal="2"><h3>🇫🇷 Le site officiel, plus bas</h3><p><b>ants.gouv.fr</b></p><p>La même pré-demande</p><p><b>Gratuite</b></p><small>Le site de l'État, en .gouv.fr</small></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🧭 Pour une démarche : je cherche le <b>site officiel</b>. Dans le doute, je passe par <b>service-public.fr</b>, qui donne toujours le bon lien.</div>` },
+      ${AN.sch.versus(
+        { title: "L'annonce, en haut", icon: "euro", color: "red", tone: "ko", items: ["<code>passeport-express-valbourg.com</code> · « Votre passeport en 5 minutes »", "<b>49 €</b> de « frais de service »", "Ce site remplit le même formulaire que vous… et vous le fait payer."] },
+        { title: "Le site officiel, plus bas", icon: "building", color: "green", tone: "ok", items: ["<code>ants.gouv.fr</code> : la même pré-demande", "<b>Gratuite</b>", "Le site de l'État, en <b>.gouv.fr</b>"] })}
+      ${AN.sch.take("Pour une démarche : le site <b>officiel</b>. Dans le doute, je passe par <b>service-public.fr</b>, qui donne toujours le bon lien.", 3)}` },
 
     { title: "Les sites officiels à connaître 🇫🇷", html: `
-      <div class="l-grid3">
-        <div class="l-card" data-reveal="1"><h3>📘 service-public.fr</h3><small>Toutes les démarches expliquées, et les bons liens</small></div>
-        <div class="l-card" data-reveal="1"><h3>🪪 ants.gouv.fr</h3><small>Carte d'identité, passeport, permis, carte grise</small></div>
-        <div class="l-card" data-reveal="1"><h3>💶 impots.gouv.fr</h3><small>Les impôts</small></div>
-        <div class="l-card" data-reveal="2"><h3>💙 ameli.fr</h3><small>L'Assurance Maladie</small></div>
-        <div class="l-card" data-reveal="2"><h3>👪 caf.fr</h3><small>Les allocations familiales, les aides au logement</small></div>
-        <div class="l-card" data-reveal="2"><h3>🧓 info-retraite.fr</h3><small>Toutes les retraites</small></div>
-      </div>
-      <div class="l-callout" data-reveal="3">✅ La fin <b>.gouv.fr</b> est réservée à l'État. Mais certains sites officiels ne l'ont pas (ameli.fr, caf.fr…) : d'où l'intérêt de connaître cette liste… ou de passer par service-public.fr.</div>` },
+      ${AN.sch.cards([
+        { icon: "building", label: "service-public.fr", sub: "toutes les démarches expliquées, et les bons liens", color: "blue" },
+        { icon: "idcard", label: "ants.gouv.fr", sub: "carte d'identité, passeport, permis, carte grise", color: "pink" },
+        { icon: "tax", label: "impots.gouv.fr", sub: "les impôts", color: "orange" },
+        { icon: "health", label: "ameli.fr", sub: "l'Assurance Maladie", color: "green" },
+        { icon: "family", label: "caf.fr", sub: "allocations familiales, aides au logement", color: "teal" },
+        { icon: "person", label: "info-retraite.fr", sub: "toutes les retraites", color: "purple" }
+      ], { reveal: true, size: 76 })}
+      ${AN.sch.take("La fin <b>.gouv.fr</b> est réservée à l'État… mais ameli.fr ou caf.fr ne l'ont pas : d'où cette liste, ou service-public.fr.", 7)}` },
 
     { title: "Je ne trouve pas ? 🤔", html: `
-      <ol class="l-gestures">
-        <li data-reveal><span>✏️</span><div><b>Je change mes mots-clés</b><small>Moins de mots, ou des mots plus simples : « carte grise » plutôt que « certificat d'immatriculation ».</small></div></li>
-        <li data-reveal><span>📍</span><div><b>J'ajoute la ville</b><small>Pour la mairie, la pharmacie, la piscine : sinon, on me donne celles de toute la France.</small></div></li>
-        <li data-reveal><span>📄</span><div><b>Je regarde la page 2… ou je reformule</b><small>Les bons résultats sont presque toujours sur la première page : souvent, mieux vaut changer ses mots.</small></div></li>
-        <li data-reveal><span>🙋</span><div><b>Je demande</b><small>À la médiathèque, au médiateur numérique, à France Services : c'est fait pour ça.</small></div></li>
-      </ol>` }
+      ${AN.sch.flow([
+        { icon: "search", label: "Je change mes mots-clés", sub: "moins de mots, ou plus simples : « carte grise » plutôt que « certificat d'immatriculation »", color: "blue" },
+        { icon: "house", label: "J'ajoute la ville", sub: "pour la mairie, la pharmacie : sinon, toute la France", color: "red" },
+        { icon: "refresh", label: "Je reformule", sub: "les bons résultats sont presque toujours sur la 1re page", color: "purple" },
+        { icon: "hand", label: "Je demande", sub: "à la médiathèque, au médiateur numérique, à France Services", color: "yellow" }
+      ], { reveal: true })}` }
   ];
 
   /* =========================================================
@@ -157,11 +152,11 @@
       <div class="l-callout" data-reveal="3">👓 Dans la barre d'adresse, le navigateur écrit le vrai nom <b>plus foncé</b>, le reste en gris. C'est ce nom que je lis !</div>` },
 
     { title: "Le cadenas 🔒 : ce qu'il dit… et ce qu'il ne dit pas", html: `
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal="1"><h3>🔒 Cadenas = connexion chiffrée</h3><p>Ce que je tape voyage <b>sous enveloppe fermée</b> : personne ne peut le lire en chemin.</p></div>
-        <div class="l-risk" data-reveal="2"><h3>⚠️ « Non sécurisé »</h3><p>Ce que je tape voyage <b>en carte postale</b> : lisible en chemin. Je peux lire la page, mais je ne tape <b>rien</b> de personnel.</p></div>
-      </div>
-      <div class="l-never" data-reveal="3"><h3>🚨 Le cadenas ne dit PAS que le site est honnête</h3><p>Les escrocs aussi ont des cadenas ! Un faux site peut avoir une enveloppe fermée… qui part directement chez l'escroc. Je lis toujours <b>le vrai nom du site</b>.</p></div>` },
+      ${AN.sch.versus(
+        { title: "🔒 Cadenas = enveloppe fermée", icon: "envelope", color: "green", tone: "ok", items: ["Ce que je tape voyage <b>sous enveloppe fermée</b> : personne ne peut le lire en chemin."] },
+        { title: "« Non sécurisé » = carte postale", icon: "document", color: "orange", tone: "ko", items: ["Ce que je tape est <b>lisible en chemin</b>.", "Je peux lire la page, mais je ne tape rien de personnel."] })}
+      ${AN.sch.note("pirate", "red", "<b>Le cadenas ne dit PAS que le site est honnête.</b> Les escrocs aussi ont des cadenas : l'enveloppe fermée part… directement chez l'escroc.", 3)}
+      ${AN.sch.take("Je lis toujours le <b>vrai nom du site</b>.", 4)}` },
 
     { title: "Un faux site : les indices 🕵️", theme: "dense", html: `
       <div class="l-grid2 l-mid" style="grid-template-columns:1.6fr 1fr"><div>${bmock({ url: "www.impots-gouv-remboursement.com/dossier", secure: false, body: FAKE_BODY, tabs: [["🇫🇷", "Impots - Remboursement"]],
@@ -187,19 +182,18 @@
       <div class="l-callout" data-reveal="3">☎️ Microsoft, Apple, votre banque ou la police ne vous demandent <b>jamais</b> de les appeler depuis une page Internet.</div>` },
 
     { title: "J'ai appelé… que faire ? 🆘", html: `
-      <ol class="l-gestures">
-        <li data-reveal><span>📵</span><div><b>Je raccroche</b><small>Même si la personne est polie, insistante, ou se dit de Microsoft.</small></div></li>
-        <li data-reveal><span>🔌</span><div><b>On a pris la main sur mon ordinateur ? Je l'éteins</b><small>Ou je débranche Internet. Puis je le fais vérifier.</small></div></li>
-        <li data-reveal><span>🏦</span><div><b>J'ai payé ou donné ma carte ? J'appelle ma banque</b><small>Le numéro est au dos de la carte. Plus c'est rapide, mieux c'est.</small></div></li>
-        <li data-reveal><span>🔑</span><div><b>Je change mes mots de passe</b><small>Depuis un autre appareil.</small></div></li>
-      </ol>
-      <div class="l-callout" data-reveal>🫶 Aucune honte : ces arnaques sont faites par des professionnels. Aide gratuite : <b>cybermalveillance.gouv.fr</b>… et votre médiateur numérique !</div>` },
+      ${AN.sch.flow([
+        { icon: "call", label: "Je raccroche", sub: "même si la personne est polie, insistante, ou se dit de Microsoft", color: "red" },
+        { icon: "plug", label: "On a pris la main ? J'éteins", sub: "ou je débranche Internet, puis je le fais vérifier", color: "orange" },
+        { icon: "card", label: "J'ai payé ? J'appelle ma banque", sub: "le numéro est au dos de la carte. Vite !", color: "blue" },
+        { icon: "key", label: "Je change mes mots de passe", sub: "depuis un autre appareil", color: "green" }
+      ], { reveal: true })}
+      ${AN.sch.take("Aucune honte : ce sont des professionnels. Aide gratuite : <b>cybermalveillance.gouv.fr</b>… et votre médiateur numérique !", 5)}` },
 
     { title: "Cookies et fenêtres pièges 🍪", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🍪 Les cookies</h3><p>De petits fichiers qui permettent au site de <b>se souvenir</b> de moi (mes réglages, mes visites, la publicité).</p><p>✅ J'ai le droit de cliquer sur <b>« Tout refuser »</b> : le site marche pareil.</p><small>Accepter n'est pas dangereux : c'est surtout de la publicité ciblée.</small></div>
-        <div class="l-card big" data-reveal="2"><h3>🎁 « Vous avez gagné ! »</h3><p>Personne ne gagne un smartphone en visitant un site. C'est un piège pour récupérer mes coordonnées.</p><p>✅ Je ferme avec la petite croix <b>✕</b>, sans cliquer sur le gros bouton.</p><small>Et jamais de téléchargement proposé par une fenêtre surgissante.</small></div>
-      </div>` }
+      ${AN.sch.versus(
+        { title: "Les cookies", icon: "cookie", color: "yellow", tone: "info", items: ["De petits fichiers qui permettent au site de <b>se souvenir</b> de moi (réglages, visites, publicité).", "J'ai le droit de cliquer sur <b>« Tout refuser »</b> : le site marche pareil.", "Accepter n'est pas dangereux : c'est surtout de la publicité ciblée."] },
+        { title: "« Vous avez gagné ! »", icon: "gift", color: "red", tone: "ko", items: ["Personne ne gagne un smartphone en visitant un site : c'est un piège pour récupérer mes coordonnées.", "Je ferme avec la <b>petite croix ✕</b>, sans cliquer sur le gros bouton.", "Jamais de téléchargement proposé par une fenêtre surgissante."] })}` }
   ];
 
   /* =========================================================

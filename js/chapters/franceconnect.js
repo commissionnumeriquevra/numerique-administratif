@@ -13,48 +13,66 @@
 
   /* =================== SÉANCE 1 =================== */
   const s1 = () => [
-    { title: "Une seule clé pour l'État 🔑", html: `
-      <p class="l-lead">Avant : un compte et un mot de passe <b>par site</b>. Avec FranceConnect : <b>un compte que j'ai déjà</b> ouvre de nombreux sites publics.</p>
-      <div class="fc-keyring" data-reveal="1"><div class="fc-door" style="background:#000091;color:#fff"><span>🔑</span>Mon compte impots<br>(ou ameli…)</div><span style="font-size:2em">➜</span>
-        ${door("🏛️", "Ma mairie")}${door("👪", "La CAF")}${door("🧓", "Ma retraite")}${door("🪪", "L'ANTS")}${door("🎓", "Ma formation")}</div>
-      <div class="l-callout" data-reveal="2">🇫🇷 FranceConnect est un service <b>de l'État</b>, gratuit. Il n'y a <b>pas de « compte FranceConnect »</b> à créer : on utilise un compte qu'on a déjà.</div>` },
+    { title: "FranceConnect : comment ça marche ? 🔑", theme: "schema", html: `
+      ${AN.sch.hub({
+        alt: "Schéma FranceConnect",
+        center: { icon: "shield", label: "FranceConnect", sub: "le passage sécurisé de l'État", color: "blue", r: 2 },
+        around: [
+          { icon: "building", label: "Ma mairie", color: "blue", r: 1 },
+          { icon: "tax", label: "Les impôts", color: "orange", r: 1 },
+          { icon: "idcard", label: "L'ANTS", sub: "carte grise, permis", color: "pink", r: 1 },
+          { icon: "family", label: "La CAF", color: "teal", r: 1 },
+          { icon: "health", label: "L'Assurance Maladie", color: "red", r: 1 }
+        ],
+        side: { title: "un compte que j'ai DÉJÀ", r: 3, items: [{ icon: "key", label: "impots", color: "orange" }, { icon: "health", label: "ameli", color: "green" }, { icon: "phone", label: "La Poste", color: "yellow" }] },
+        bottom: { icon: "user", label: "Moi", sub: "je clique sur le bouton bleu", color: "red", r: 3 }
+      })}
+      ${AN.sch.take("Un seul compte que j'ai déjà ouvre de nombreux sites publics. Pas de « compte FranceConnect » à créer.", 4)}` },
 
     { title: "Le bouton FranceConnect 🔵", html: `
-      <div class="l-grid2 l-mid">
-        <div class="l-center" data-reveal="1">${fcButton(false)}<p style="margin-top:12px">${fcButton(true)}</p></div>
-        <ol class="mm-notes">
-          <li data-reveal="2"><i class="pin">1</i><div><b>Où ?</b><small>Sur la page de connexion de nombreux sites publics : mairie, CAF, ANTS, retraite…</small></div></li>
-          <li data-reveal="3"><i class="pin">2</i><div><b>Après le clic</b><small>L'adresse contient alors <b>franceconnect.gouv.fr</b> : je vérifie ce nom !</small></div></li>
-          <li data-reveal="4" class="ok"><i class="pin ok">3</i><div><b>FranceConnect+</b><small>La version renforcée, pour les démarches sensibles.</small></div></li>
-        </ol></div>` },
+      <div class="l-center fc-btn-big" data-reveal="1">${fcButton(false)} ${fcButton(true)}</div>
+        ${AN.sch.flow([
+          { icon: "browser", label: "Sur le site de ma démarche", sub: "mairie, CAF, ANTS…", color: "blue" },
+          { icon: "eye", label: "Je clique sur le bouton bleu", sub: "« S'identifier avec FranceConnect »", color: "purple" },
+          { icon: "lock", label: "Je vérifie l'adresse", sub: "franceconnect.gouv.fr", color: "green" }
+        ], { reveal: true, h: 300, alt: "Où trouver le bouton FranceConnect" })}
+      ${AN.sch.take("Le bouton bleu est sur le site de la démarche. Après le clic, l'adresse doit être <b>franceconnect.gouv.fr</b>.", 4)}` },
 
     { title: "Quel compte choisir ?", theme: "dense", html: `
-      <div class="fc-idps" data-reveal="1">${(K()?.IDP || []).map(i => `<div class="fc-idp" style="cursor:default"><span class="ic">${i.ic}</span>${i.label}<small>${i.sub}</small></div>`).join("")}</div>
-      <div class="l-grid2">
-        <div class="l-safe" data-reveal="2"><h3>✅ Celui que j'ai déjà</h3><p>Je déclare mes impôts en ligne ? <b>impots.gouv.fr</b>. J'ai un compte ameli ? <b>ameli</b>.</p></div>
-        <div class="l-card" data-reveal="3"><h3>🆕 Aucun compte ?</h3><p>J'en crée un d'abord (ameli, impots…). Il doit être à mon nom, avec mon <b>état civil exact</b>.</p></div>
-      </div>
-      <p class="l-note" data-reveal="4">ℹ️ La liste des comptes proposés peut changer : je choisis celui que j'ai déjà.</p>` }
+      ${AN.sch.cards([
+        { icon: "tax", label: "impots.gouv.fr", sub: "le compte des impôts", color: "orange" },
+        { icon: "health", label: "ameli", sub: "l'Assurance Maladie", color: "green" },
+        { icon: "house", label: "MSA", sub: "la sécurité sociale agricole", color: "teal" },
+        { icon: "phone", label: "L'Identité Numérique La Poste", sub: "une appli sur le téléphone", color: "yellow" },
+        { icon: "idcard", label: "France Identité", sub: "l'appli + la carte d'identité", color: "blue" }
+      ], { size: 84, r: 1 }).replace('class="sch-cards n5"', 'class="sch-cards n5" data-reveal="1"')}
+      ${AN.sch.versus(
+        { title: "J'ai déjà un de ces comptes", icon: "check", items: ["Je déclare mes impôts en ligne ? Je choisis <b>impots.gouv.fr</b>.", "J'ai un compte ameli ? Je choisis <b>ameli</b>."] },
+        { title: "Je n'en ai aucun", icon: "question", tone: "info", items: ["J'en crée un d'abord (ameli, impots…).", "Il doit être à mon nom, avec mon <b>état civil exact</b>."] }, { r1: 2, r2: 3 })}
+      ${AN.sch.take("Je choisis le compte que j'ai <b>déjà</b>. La liste peut changer : pas de panique.", 4)}` }
   ];
 
   /* =================== SÉANCE 2 =================== */
   const s2 = () => [
     { title: "Se connecter, en 5 étapes", theme: "dense", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>🔵</span><div><b>1. Le bouton FranceConnect</b><small>sur le site où je fais ma démarche</small></div></li>
-        <li data-reveal="2"><span>🔑</span><div><b>2. Je choisis mon compte</b><small>sur la page franceconnect.gouv.fr</small></div></li>
-        <li data-reveal="3"><span>⌨️</span><div><b>3. Mes identifiants</b><small>sur le site de ce compte (impots.gouv.fr…) : jamais ailleurs</small></div></li>
-        <li data-reveal="4"><span>👀</span><div><b>4. Je vérifie les informations transmises</b><small>nom, prénoms, date et lieu de naissance… puis « Continuer »</small></div></li>
-        <li data-reveal="5"><span>🏁</span><div><b>5. Retour sur le site</b><small>je suis identifié(e), mes informations sont remplies</small></div></li>
-      </ol>
-      <div class="l-callout" data-reveal="6">📧 Juste après, un e-mail de FranceConnect me dit « Vous vous êtes connecté(e) à… » : c'est <b>normal</b>.</div>` },
+      ${AN.sch.flow([
+        { icon: "browser", label: "Le bouton FranceConnect", sub: "sur le site de ma démarche", color: "blue" },
+        { icon: "key", label: "Je choisis mon compte", sub: "sur franceconnect.gouv.fr", color: "orange" },
+        { icon: "password", label: "Mes identifiants", sub: "sur le site de ce compte, jamais ailleurs", color: "purple" },
+        { icon: "eye", label: "Je vérifie mes infos", sub: "nom, prénoms, naissance… puis « Continuer »", color: "teal" },
+        { icon: "check", label: "Retour sur le site", sub: "je suis connecté(e)", color: "green" }
+      ], { reveal: true, h: 380, alt: "Se connecter avec FranceConnect en 5 étapes" })}
+      ${AN.sch.take("Juste après, FranceConnect m'envoie un e-mail « Vous vous êtes connecté(e) à… » : c'est <b>normal</b>.", 6)}` },
 
     { title: "Deux portes à fermer 🚪🚪", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🚪 1. Le site</h3><p>Je clique sur <b>Se déconnecter</b>.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>🚪 2. FranceConnect</h3><p>FranceConnect demande : « Voulez-vous aussi vous déconnecter ? » Sur un ordinateur <b>partagé</b> : <b>Oui</b>.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🏠 Chez moi, sur mon ordinateur, rester connecté à FranceConnect n'est pas grave. À la médiathèque, à l'hôtel, chez un ami : je ferme les deux portes, puis l'onglet.</div>` },
+      ${AN.sch.flow([
+        { icon: "browser", label: "1. Je quitte le site", sub: "« Se déconnecter »", color: "blue" },
+        { icon: "shield", label: "2. Je quitte FranceConnect", sub: "« Voulez-vous aussi vous déconnecter ? » → Oui", color: "red" },
+        { icon: "cross", label: "3. Je ferme l'onglet", sub: "et le navigateur", color: "gray" }
+      ], { reveal: true, numbers: false, h: 330, alt: "Se déconnecter : deux portes à fermer" })}
+      ${AN.sch.versus(
+        { title: "Ordinateur partagé", icon: "group", color: "orange", tone: "info", items: ["Médiathèque, hôtel, chez un ami : je ferme <b>les deux portes</b>."] },
+        { title: "Mon ordinateur, chez moi", icon: "house", color: "green", tone: "ok", items: ["Rester connecté à FranceConnect n'est pas grave."] }, { r1: 4, r2: 5 })}` },
 
     { title: "Ça bloque ? 🛠️", html: `
       <div class="l-flips">
@@ -68,11 +86,11 @@
   /* =================== SÉANCE 3 =================== */
   const s3 = () => [
     { title: "FranceConnect+ : l'identité renforcée 🪪", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>📮 L'Identité Numérique La Poste</h3><p>Une application sur le téléphone. Mon identité est vérifiée une fois (au bureau de poste, par exemple).</p><p>Pour me connecter : je <b>valide sur le téléphone</b>, avec mon code secret.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>🪪 France Identité</h3><p>L'application de l'État, avec la <b>carte d'identité au format carte bancaire</b> : le téléphone lit sa puce.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🎓 FranceConnect+ est demandé pour certaines démarches sensibles : tous les comptes ne sont pas acceptés.</div>` },
+      ${AN.sch.cards([
+        { icon: "phone", label: "L'Identité Numérique La Poste", sub: "Une appli sur le téléphone. Identité vérifiée une fois (au bureau de poste). Pour se connecter : je <b>valide sur le téléphone</b> avec mon code.", color: "yellow" },
+        { icon: "idcard", label: "France Identité", sub: "L'appli de l'État, avec la <b>carte d'identité au format carte bancaire</b> : le téléphone lit sa puce.", color: "blue" }
+      ], { reveal: true, size: 110 })}
+      ${AN.sch.take("FranceConnect+ est demandé pour les démarches <b>sensibles</b> : seuls ces comptes renforcés sont acceptés.", 3)}` },
 
     { title: "Valider sur le téléphone : seulement si c'est moi 📱", html: `
       <div class="l-grid2 l-mid">
@@ -110,7 +128,7 @@
     return [
       { id: "s1", title: "Séance 1 : une seule clé pour l'État", icon: "🔑", badge: "Séance 1 · Une seule clé", slides: () => [
         cover(1, "Une seule clé pour l'État", ["🔑 FranceConnect, c'est quoi ?", "🔵 Reconnaître le bouton", "🌐 Vérifier franceconnect.gouv.fr", "👤 Quel compte choisir ?"]),
-        pick(A, "Une seule clé"), game("fc_vf", "FranceConnect : vrai ou faux ?"),
+        pick(A, "FranceConnect : comment"), game("fc_vf", "FranceConnect : vrai ou faux ?"),
         pick(A, "Le bouton"), game("fc_adresse", "La vraie adresse"),
         pick(A, "Quel compte"), game("fc_quel_compte", "Quel compte pour qui ?"),
         end("les <b>niveaux 1 et 2</b> : reconnaître FranceConnect, choisir son compte", "fc_reconnaitre")] },

@@ -62,11 +62,12 @@
   const s1 = () => [
     { title: "Avant de commencer 🌱", html: `
       <p class="l-lead">Personne n'est né en sachant utiliser une souris. Ici, <b>on a le droit de se tromper</b>.</p>
-      <div class="l-grid3">
-        <div class="l-card big" data-reveal="1"><h3>🛟 Rien ne peut se casser</h3><p>Les exercices sont des <b>simulations</b> : on essaie, on recommence.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>🐢 Chacun son rythme</h3><p>La vitesse viendra toute seule. D'abord, <b>bien viser</b>.</p></div>
-        <div class="l-card big" data-reveal="3"><h3>✋ On lève la main</h3><p>Une question ? Il n'y a pas de question bête : je passe vous voir.</p></div>
-      </div>` },
+      ${AN.sch.cards([
+        { icon: "check", label: "Rien ne peut se casser", sub: "Les exercices sont des <b>simulations</b> : on essaie, on recommence.", color: "green" },
+        { icon: "clock", label: "Chacun son rythme", sub: "La vitesse viendra toute seule. D'abord, <b>bien viser</b>.", color: "blue" },
+        { icon: "hand", label: "On lève la main", sub: "Une question ? Il n'y a pas de question bête : je passe vous voir.", color: "yellow" }
+      ], { reveal: true, size: 110 })}
+      ${AN.sch.take("Ici, on apprend en essayant. Se tromper fait partie du jeu.", 4)}` },
 
     { title: "Votre souris 🖱️", theme: "dense", mount: mountMouse, html: `
       <div class="sc-mouse-wrap">
@@ -78,22 +79,21 @@
         </div></div>` },
 
     { title: "Bien tenir la souris ✋", html: `
-      <div class="sc-hold">
-        <div data-reveal="1"><span>🖐️</span><b>La main posée</b><small>sur la souris, sans serrer</small></div>
-        <div data-reveal="2"><span>1️⃣</span><b>L'index</b><small>sur le bouton de gauche</small></div>
-        <div data-reveal="3"><span>2️⃣</span><b>Le majeur</b><small>sur le bouton de droite</small></div>
-        <div data-reveal="4"><span>💪</span><b>Le poignet</b><small>posé sur la table, détendu</small></div>
-      </div>
-      <div class="l-callout" data-reveal="5">🧭 Au bord du tapis ? Je <b>soulève</b> la souris et je la repose plus loin : en l'air, la flèche ne bouge pas.</div>
-      <p class="l-note" data-reveal="6">🎯 Pour cliquer : je <b>vise</b> d'abord, je clique ensuite… et la souris ne bouge pas pendant le clic.</p>` },
+      ${AN.sch.cards([
+        { icon: "hand", label: "La main posée", sub: "sur la souris, <b>sans serrer</b>", color: "yellow" },
+        { icon: "mouse", label: "L'index à gauche", sub: "sur le bouton de <b>gauche</b>", color: "purple" },
+        { icon: "mouse", label: "Le majeur à droite", sub: "sur le bouton de <b>droite</b>", color: "blue" },
+        { icon: "check", label: "Le poignet posé", sub: "sur la table, <b>détendu</b>", color: "green" }
+      ], { reveal: true, size: 100 })}
+      ${AN.sch.versus(
+        { title: "Au bord du tapis ?", icon: "upload", tone: "info", items: ["Je <b>soulève</b> la souris et je la repose plus loin : en l'air, la flèche ne bouge pas."] },
+        { title: "Pour cliquer", icon: "eye", tone: "ok", items: ["Je <b>vise</b> d'abord, je <b>clique</b> ensuite… et la souris ne bouge pas pendant le clic."] }, { r1: 5, r2: 6 })}` },
 
     { title: "Agir ou explorer ? 🤔", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>👆 Clic gauche : j'agis</h3><p>J'ouvre, je valide, je coche, je suis un lien.</p></div>
-        <div class="l-safe" data-reveal="2"><h3>👉 Clic droit : j'explore</h3><p>Un <b>menu secret</b> s'ouvre : toutes les actions possibles (renommer, imprimer, faire pivoter…).</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">⏸️ Avant chaque clic, une seconde : <b>est-ce que je veux agir, ou voir les options ?</b></div>
-      <p class="l-note" data-reveal="4">😌 Le clic droit ne casse rien : il ouvre seulement un menu. Pour le refermer sans rien faire : ${kbd("Échap")} ou un clic à côté.</p>` }
+      ${AN.sch.versus(
+        { title: "Clic GAUCHE : j'agis", icon: "mouse", color: "purple", tone: "ok", items: ["J'ouvre, je valide, je coche, je suis un lien."] },
+        { title: "Clic DROIT : j'explore", icon: "magnifier", color: "blue", tone: "info", items: ["Un <b>menu secret</b> s'ouvre : toutes les actions possibles (renommer, imprimer, faire pivoter…).", `Il ne casse rien. Pour le refermer : ${kbd("Échap")} ou un clic à côté.`] })}
+      ${AN.sch.take("Avant chaque clic, une seconde : est-ce que je veux <b>agir</b>, ou <b>voir les options</b> ?", 3)}` }
   ];
 
   /* =================== SÉANCE 2 : double-clic, glisser, molette =================== */
@@ -109,21 +109,21 @@
       </div>` },
 
     { title: "Glisser-déposer ✊", theme: "dense", mount: mountDrag, html: `
-      <div class="sc-steps3">
-        <div data-reveal="1"><i>👇</i>J'appuie sur le bouton gauche…</div>
-        <div data-reveal="2"><i>✊➡️</i>…je le <b>garde enfoncé</b> et je déplace la souris…</div>
-        <div data-reveal="3"><i>🫳</i>…je lâche au-dessus de l'arrivée.</div>
-      </div>
+      ${AN.sch.flow([
+        { icon: "mouse", label: "J'appuie", sub: "sur le bouton gauche…", color: "purple" },
+        { icon: "hand", label: "Je garde enfoncé", sub: "…et je déplace la souris…", color: "orange" },
+        { icon: "folder", label: "Je lâche", sub: "…au-dessus de l'arrivée", color: "green" }
+      ], { reveal: true })}
       <div class="sc-live fx" style="margin-top:14px"><div class="sc-dragdemo"><div class="sc-file" data-drag><span>✉️</span>lettre.pdf</div><span style="font-size:2em">➡️</span><div class="sc-zone" data-drop style="min-height:90px;max-width:200px"><b>📁 Courrier</b><div class="sc-zin"></div></div></div><div class="sc-live-out">👉 Essayez : rangez la lettre dans le dossier.</div></div>
       <p class="l-note" data-reveal="4">↩️ Lâché au mauvais endroit ? ${kbd("Ctrl")} + ${kbd("Z")} annule, ou on recommence.</p>` },
 
     { title: "La molette 🛞", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>⬇️ Je la tourne vers moi</h3><p>La page <b>descend</b> : je lis la suite.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>⬆️ Je la tourne vers l'écran</h3><p>La page <b>remonte</b>.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🎯 La flèche doit être <b>sur</b> ce qu'on veut faire défiler (la page, la liste, le menu).</div>
-      <p class="l-note" data-reveal="4">💻 Sur un portable, sans souris : <b>deux doigts</b> glissés sur le pavé tactile. Et le clic droit : en bas à droite du pavé.</p>` }
+      ${AN.sch.flow([
+        { icon: "download", label: "Je la tourne vers moi", sub: "la page <b>descend</b> : je lis la suite", color: "blue" },
+        { icon: "upload", label: "Je la tourne vers l'écran", sub: "la page <b>remonte</b>", color: "purple" },
+        { icon: "laptop", label: "Sur un portable ?", sub: "<b>deux doigts</b> glissés sur le pavé tactile", color: "gray" }
+      ], { reveal: true, numbers: false })}
+      ${AN.sch.take("La flèche doit être <b>sur</b> ce qu'on veut faire défiler (la page, la liste, le menu).", 4)}` }
   ];
 
   /* =================== SÉANCE 3 : le clavier =================== */

@@ -19,36 +19,37 @@
   /* =================== SÉANCE 1 =================== */
   const s1 = () => [
     { title: "Un compte, c'est comme une maison 🏠", html: `
-      <div class="l-grid2 l-mid"><div class="l-center">${SVG_HOUSE}</div>
-        <div>${key([["📧", "L'identifiant", "C'est l'adresse : il dit QUELLE maison. Souvent, c'est votre adresse e-mail.", "On peut le donner"],
-          ["🔑", "Le mot de passe", "C'est la clé : il prouve que la maison est bien à vous.", "Il reste secret"]])}</div></div>
-      <div class="l-callout" data-reveal="3">👉 On <b>donne</b> son identifiant comme une adresse, mais on <b>garde</b> son mot de passe comme une clé. Le mot de passe, on ne le donne à personne !</div>` },
+      ${AN.sch.flow([
+        { icon: "house", label: "Mon compte", sub: "comme une <b>maison</b>, avec mes affaires dedans", color: "blue" },
+        { icon: "envelope", label: "L'identifiant", sub: "c'est l'<b>adresse</b> : il dit QUELLE maison. Souvent, mon adresse e-mail.<br>👉 <b>On peut le donner</b>", color: "green" },
+        { icon: "key", label: "Le mot de passe", sub: "c'est la <b>clé</b> : il prouve que la maison est bien à moi.<br>👉 <b>Il reste secret</b>", color: "red" }
+      ], { reveal: true, numbers: false })}
+      ${AN.sch.take("Je donne mon identifiant comme une adresse. Je garde mon mot de passe comme une clé : à personne !", 4)}` },
 
     { title: "Créer un compte, pas à pas", theme: "dense", html: `
-      <ol class="l-gestures">
-        <li data-reveal="1"><span>📝</span><div><b>Je remplis le formulaire</b><small>Nom, prénom, adresse e-mail. Les cases avec une étoile * sont obligatoires.</small></div></li>
-        <li data-reveal="2"><span>🔑</span><div><b>Je choisis un mot de passe, et je le confirme</b><small>Le retaper sert à vérifier qu'il n'y a pas de faute de frappe. Le bouton 👁 affiche ce que je tape.</small></div></li>
-        <li data-reveal="3"><span>☑️</span><div><b>J'accepte les conditions d'utilisation</b><small>Je laisse décochée la case « publicité » si je n'en veux pas.</small></div></li>
-        <li data-reveal="4"><span>📩</span><div><b>Je clique sur le lien de l'e-mail de confirmation</b><small>Il arrive dans ma messagerie… parfois dans les Indésirables !</small></div></li>
-      </ol>` },
+      ${AN.sch.flow([
+        { icon: "document", label: "Je remplis le formulaire", sub: "nom, prénom, e-mail. Les cases avec une étoile * sont obligatoires", color: "blue" },
+        { icon: "password", label: "Je choisis un mot de passe", sub: "et je le retape (pour éviter une faute de frappe). Le 👁 affiche ce que je tape", color: "purple" },
+        { icon: "check", label: "J'accepte les conditions", sub: "je laisse décochée la case « publicité » si je n'en veux pas", color: "green" },
+        { icon: "envelope", label: "Je clique le lien de l'e-mail", sub: "l'e-mail de confirmation… parfois dans les Indésirables !", color: "orange" }
+      ], { reveal: true })}` },
 
     { title: "Je me connecte, je me déconnecte", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>👁 Vérifier son mot de passe</h3><p>Le petit œil affiche ce que vous tapez : pratique pour corriger.</p><p>⚠️ Attention à la touche <kbd>Verr. Maj</kbd> : « Lilas » et « LILAS », ce n'est pas pareil !</p></div>
-        <div class="l-risk" data-reveal="2"><h3>🚪 Sur un ordinateur partagé</h3><p>À la médiathèque, chez un ami, à l'hôtel : <b>toujours se déconnecter</b> en partant.</p><p>Et ne <b>jamais</b> cocher « Se souvenir de moi ».</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🏠 Sur <b>votre</b> ordinateur ou <b>votre</b> téléphone (protégé par un code), vous pouvez rester connecté(e) : c'est fait pour ça.</div>` }
+      ${AN.sch.versus(
+        { title: "Ordinateur partagé", icon: "group", color: "orange", tone: "ko", items: ["Médiathèque, chez un ami, à l'hôtel : <b>toujours se déconnecter</b> en partant.", "Ne <b>jamais</b> cocher « Se souvenir de moi »."] },
+        { title: "Mon ordinateur, mon téléphone", icon: "house", color: "green", tone: "ok", items: ["Protégé par un code : je peux rester connecté(e). C'est fait pour ça."] }, { r1: 2, r2: 3 })}
+      ${AN.sch.note("eye", "blue", "<b>Le petit œil 👁</b> affiche ce que je tape : pratique pour corriger. Attention à <kbd>Verr. Maj</kbd> : « Lilas » et « LILAS », ce n'est pas pareil !", 1)}` }
   ];
 
   /* =================== SÉANCE 2 =================== */
   const s2 = () => [
     { title: "Comment les pirates devinent un mot de passe", theme: "dense", html: `
-      <div class="l-grid3">
-        <div class="l-risk" data-reveal="1"><h3>1️⃣ Les fuites</h3><p>Un site se fait voler ses mots de passe. Les pirates les essaient <b>automatiquement</b> ailleurs.</p><small>👉 D'où : un mot de passe <b>différent par site</b>.</small></div>
-        <div class="l-risk" data-reveal="2"><h3>2️⃣ Les plus courants</h3><p>Un logiciel essaie d'abord <b>123456, azerty, soleil, motdepasse…</b></p><small>👉 En quelques secondes.</small></div>
-        <div class="l-risk" data-reveal="3"><h3>3️⃣ Vos infos</h3><p>Le pirate fouille ce que vous <b>publiez</b> : prénom d'un proche, animal, date de naissance, ville.</p><small>👉 Puis il teste les combinaisons.</small></div>
-      </div>
-      <div class="l-callout" data-reveal="4">⚡ Un logiciel fait des <b>milliards</b> d'essais par seconde. « Rex1952 » tombe instantanément. Mais le pirate cherche une proie facile : si le mot de passe résiste, <b>il passe à quelqu'un d'autre</b>.</div>` },
+      ${AN.sch.cards([
+        { icon: "data", label: "Les fuites", sub: "Un site se fait voler ses mots de passe : les pirates les essaient ailleurs.<br>👉 <b>Un mot de passe différent par site.</b>", color: "red" },
+        { icon: "password", label: "Les plus courants", sub: "Un logiciel essaie d'abord 123456, azerty, soleil, motdepasse…<br>👉 En quelques secondes.", color: "orange" },
+        { icon: "eye", label: "Mes infos", sub: "Il fouille ce que je publie : prénom d'un proche, animal, date de naissance, ville.<br>👉 Puis il teste les combinaisons.", color: "purple" }
+      ], { reveal: true, numbers: true, size: 96 })}
+      ${AN.sch.take("« Rex1952 » tombe instantanément. Mais le pirate cherche une proie facile : si le mot de passe résiste, il passe à quelqu'un d'autre.", 4)}` },
 
     { title: "La parade : la phrase de passe 🛡️", html: `
       <p class="l-lead">Oubliez le mot compliqué impossible à retenir. La force, c'est la <b>longueur</b> : plusieurs mots qui font une image.</p>
@@ -61,30 +62,40 @@
 
     { title: "Le coffre-fort à mots de passe 🔐", html: `
       <p class="l-lead">Un mot de passe différent par site… impossible à retenir ? C'est le travail du <b>coffre-fort</b> !</p>
-      <div class="l-grid3">
-        <div class="l-card" data-reveal="1"><h3>🔒 Il invente</h3><p>Des mots de passe très solides, au hasard.</p></div>
-        <div class="l-card" data-reveal="2"><h3>💾 Il enregistre</h3><p>Dans votre compte Google ou Apple. Vous les retrouvez sur tous vos appareils.</p></div>
-        <div class="l-card" data-reveal="3"><h3>✍️ Il remplit</h3><p>Tout seul, à la connexion suivante. Vous ne tapez plus rien.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="4">🔑 Vous n'avez plus qu'<b>une seule</b> clé à retenir : celle de votre compte Google ou Apple (et le code de l'appareil). Celle-ci doit être <b>très solide</b> : une phrase de passe !</div>` }
+      ${AN.sch.flow([
+        { icon: "idea", label: "Il invente", sub: "des mots de passe très solides, au hasard", color: "yellow" },
+        { icon: "lock", label: "Il enregistre", sub: "dans mon compte Google ou Apple : je les retrouve sur tous mes appareils", color: "blue" },
+        { icon: "check", label: "Il remplit", sub: "tout seul, à la connexion suivante : je ne tape plus rien", color: "green" }
+      ], { reveal: true })}
+      ${AN.sch.take("Une seule clé à retenir : celle du compte Google ou Apple. Elle doit être très solide : une phrase de passe !", 4)}` }
   ];
 
   /* =================== SÉANCE 3 =================== */
   const s3 = () => [
     { title: "La double sécurité : le code par SMS 📱", html: `
-      <div class="l-grid2 l-mid">
-        <div>${key([["1️⃣", "Le mot de passe", "La première clé : ce que je sais."], ["2️⃣", "Le code reçu par SMS", "La deuxième clé : ce que j'ai (mon téléphone)."]])}</div>
-        <div class="l-safe" data-reveal="3"><h3>🛡️ Pourquoi c'est fort</h3><p>Même si un pirate vole mon mot de passe, il n'a <b>pas mon téléphone</b> : il ne reçoit pas le code. Il est bloqué.</p><p>Quand un site propose cette double sécurité, je dis <b>oui</b> !</p></div>
-      </div>
-      <div class="l-never" data-reveal="4"><h3>🚨 Le code par SMS ne se donne JAMAIS</h3><p>Je le tape <b>moi-même</b>, sur le site. Aucun conseiller, aucun technicien, aucune banque ne me le demandera jamais par téléphone.</p></div>` },
+      ${AN.sch.flow([
+        { icon: "password", label: "1re clé : le mot de passe", sub: "ce que je <b>sais</b>", color: "blue" },
+        { icon: "sms", label: "2e clé : le code par SMS", sub: "ce que j'<b>ai</b> : mon téléphone", color: "purple" },
+        { icon: "lock", label: "Le compte s'ouvre", sub: "un pirate qui a volé le mot de passe n'a pas mon téléphone : il est <b>bloqué</b>", color: "green" }
+      ], { reveal: true, links: ["+", "="] })}
+      ${AN.sch.note("stop", "red", "<b>Le code par SMS ne se donne JAMAIS.</b> Je le tape moi-même, sur le site. Aucun conseiller, technicien ou banque ne me le demandera par téléphone.", 4)}
+      ${AN.sch.take("Quand un site propose cette double sécurité : je dis <b>oui</b> !", 5)}` },
 
     { title: "FranceConnect : une seule clé pour l'État 🇫🇷", html: `
-      <p class="l-lead">Pour les sites publics, plus besoin d'un mot de passe par site : <b>FranceConnect</b> réutilise un compte que vous avez déjà.</p>
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>Comment ça marche</h3><p>Sur impots.gouv.fr, ameli, la CAF… je clique sur <b>« S'identifier avec FranceConnect »</b>, puis je choisis un compte que j'ai déjà (ameli, les impôts…).</p></div>
-        <div class="l-card big" data-reveal="2"><h3>L'avantage</h3><p>Une <b>seule</b> clé à retenir pour de nombreux services publics. Et c'est l'État qui gère la sécurité.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">👀 Le bouton porte le nom « FranceConnect ». Comme toujours, avant de cliquer, je vérifie le <b>vrai nom du site</b>.</div>` },
+      ${AN.sch.hub({
+        alt: "Schéma FranceConnect",
+        center: { icon: "shield", label: "FranceConnect", sub: "le passage sécurisé de l'État", color: "blue", r: 2 },
+        around: [
+          { icon: "building", label: "Ma mairie", color: "blue", r: 1 },
+          { icon: "tax", label: "Les impôts", color: "orange", r: 1 },
+          { icon: "idcard", label: "L'ANTS", color: "pink", r: 1 },
+          { icon: "family", label: "La CAF", color: "teal", r: 1 },
+          { icon: "health", label: "L'Assurance Maladie", color: "red", r: 1 }
+        ],
+        side: { title: "un compte que j'ai DÉJÀ", r: 3, items: [{ icon: "key", label: "impots", color: "orange" }, { icon: "health", label: "ameli", color: "green" }, { icon: "phone", label: "La Poste", color: "yellow" }] },
+        bottom: { icon: "user", label: "Moi", sub: "« S'identifier avec FranceConnect »", color: "red", r: 3 }
+      })}
+      ${AN.sch.take("Une seule clé pour de nombreux services publics. Avant de cliquer, je vérifie le vrai nom du site.", 4)}` },
 
     { title: "Le faux conseiller ☎️", html: `
       <div class="l-grid2 l-mid">
@@ -94,11 +105,10 @@
       <div class="l-callout" data-reveal="3">✅ Le réflexe : <b>je raccroche</b>, et si j'ai un doute, <b>j'appelle le numéro au dos de ma carte</b>. La vraie banque me dira ce qu'il en est.</div>` },
 
     { title: "Oubli et piratage : pas de panique 🆘", html: `
-      <div class="l-grid2">
-        <div class="l-card big" data-reveal="1"><h3>🔑 Mot de passe oublié</h3><p>Sous le bouton « Se connecter », je clique sur le lien <b>« Mot de passe oublié ? »</b>. Un e-mail arrive avec un lien (valable peu de temps) pour en choisir un nouveau.</p><p>👉 Je ne devine pas au hasard : le compte pourrait se bloquer.</p></div>
-        <div class="l-card big" data-reveal="2"><h3>🚨 Compte piraté ?</h3><p>Des messages bizarres envoyés en votre nom, une connexion inconnue, un mot de passe qui ne marche plus…</p><p>👉 Je change le mot de passe (en allant <b>moi-même</b> sur le site), je préviens mes contacts, j'active le code par SMS.</p></div>
-      </div>
-      <div class="l-callout" data-reveal="3">🫶 Aucune honte, et de l'aide gratuite : <b>cybermalveillance.gouv.fr</b>… et votre médiateur numérique !</div>` }
+      ${AN.sch.versus(
+        { title: "Mot de passe oublié", icon: "key", color: "blue", tone: "info", items: ["Sous « Se connecter », je clique sur <b>« Mot de passe oublié ? »</b>.", "Un e-mail arrive avec un lien (valable peu de temps) pour en choisir un nouveau.", "Je ne devine pas au hasard : le compte pourrait se bloquer."] },
+        { title: "Compte piraté ?", icon: "pirate", color: "red", tone: "ko", items: ["Signes : messages bizarres envoyés en mon nom, connexion inconnue, mot de passe qui ne marche plus.", "Je change le mot de passe (en allant <b>moi-même</b> sur le site), je préviens mes contacts, j'active le code par SMS."] })}
+      ${AN.sch.take("Aucune honte, et de l'aide gratuite : <b>cybermalveillance.gouv.fr</b>… et votre médiateur numérique !", 3)}` }
   ];
 
   /* =================== ASSEMBLAGE =================== */
