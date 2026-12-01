@@ -42,7 +42,7 @@
   const bars = (labels, counts, okIndex) => {
     const total = counts.reduce((a, b) => a + b, 0);
     return `<div class="lg-bars">${labels.map((l, i) => `<div class="lg-bar ${okIndex === i || (Array.isArray(okIndex) && okIndex.includes(i)) ? "ok" : ""}">
-      <div class="lg-bar-label">${okIndex === i ? "✅ " : ""}${l}</div><div class="lg-bar-track"><span style="width:${pct(counts[i], total)}%"></span></div><b>${counts[i]}</b></div>`).join("")}</div>`;
+      <div class="lg-bar-label">${okIndex === i && !/^\s*✅/.test(l) ? "✅ " : ""}${l}</div><div class="lg-bar-track"><span style="width:${pct(counts[i], total)}%"></span></div><b>${counts[i]}</b></div>`).join("")}</div>`;
   };
 
   /* =========================================================

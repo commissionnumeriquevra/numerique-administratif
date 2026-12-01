@@ -692,7 +692,7 @@
     const autoTraj = attempts.slice(-6).map(a => a.aided ? "avec aide" : "seul(e)").join(" → ");
     const confs = attempts.filter(a => a.conf != null);
     box.innerHTML = `
-      <div class="lg-head"><h3>${esc(p.name)} <small>${esc(p.group)} · niveau ${esc(levelName(p.seat.level || "beginner"))}</small></h3>
+      <div class="lg-fhead"><h3>${esc(p.name)} <small>${esc(p.group)} · niveau ${esc(levelName(p.seat.level || "beginner"))}</small></h3>
         <button type="button" class="cyber-btn secondary lg-cycle-btn" data-lg-cycle="${p.id}">📜 Bilan de fin de cycle</button>
         <p class="lg-status st-${ov.status}">${L.STATUS[ov.status].icon} <b>${esc(L.STATUS[ov.status].label)}</b> — ${esc(ov.why.join(" · "))}<br><small>${esc(L.STATUS[ov.status].hint)}</small></p>
         <div class="lg-kpis">
@@ -737,7 +737,7 @@
     const K = AN.knowledge;
     if (x.stage === 8) return `<small>Validée par vous</small>`;
     if (x.pL == null) return `<span class="muted">—</span>`;
-    const bar = v => `<span class="lg-bar"><i style="width:${Math.round(v * 100)}%"></i></span>`;
+    const bar = v => `<span class="lg-meter"><i style="width:${Math.round(v * 100)}%"></i></span>`;
     return `<div class="lg-est"><small>A appris le geste</small>${bar(x.pL)}<small>≈ ${Math.round(x.pL * 100)} % · ${K.certainty(x.att.length)}</small>
       ${x.mem ? `<small>S'en souvient aujourd'hui</small>${bar(x.mem.rNow)}<small>≈ ${Math.round(x.mem.rNow * 100)} % · dans 7 j ≈ ${Math.round(x.mem.r7 * 100)} %</small>` : ""}</div>`;
   }
