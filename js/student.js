@@ -168,7 +168,7 @@
     const retrying = ok && m.status !== "done";
     const b = bestOf(m);
     const perfect = b && b.s >= b.t;
-    const tlock = !!m.locked && !ok; // verrou formateur (mission pas encore vue en atelier)
+    const tlock = AN.gate.locked(m, state.workshop); // verrou formateur : s'ouvre pendant l'atelier, reste ouverte ensuite
     const status = tlock ? `<span class="status-tag">🔒 À découvrir en atelier</span>`
       : locked ? `<span class="status-tag">🔒 Pas encore</span>`
       : retrying ? `<span class="status-tag doing">↺ Nouvel essai en cours</span>`
@@ -187,8 +187,8 @@
       <div class="mission-card-icon" aria-hidden="true">${locked || tlock ? "🔒" : C.icon(m.type)}</div>
       <div class="mission-card-main"><strong>${esc(label)}</strong>
         <div><span class="level-tag">${esc(levelName(m.level))}</span> ${m.home ? `<span class="status-tag home">🏠 À faire à la maison</span> ` : ""}${status}${quiz}</div>
-        ${locked ? `<small>Se débloque après : ${esc(prevLabel)}</small>` : ""}
-        ${tlock ? `<small>Votre formateur l'ouvrira pendant la séance. Ensuite, vous pourrez la refaire chez vous.</small>` : ""}
+        ${locked && !tlock ? `<small>Se débloque après : ${esc(prevLabel)}</small>` : ""}
+        ${tlock ? `<small>Elle s'ouvrira pendant l'atelier. Ensuite, vous pourrez la refaire chez vous.</small>` : ""}
       </div>
       ${ok ? scoreBadge(m) : ""}
       <div class="mc-actions">${actions}</div>
@@ -305,7 +305,7 @@
 
   /** Recommencer une mission déjà réussie, depuis le tableau de bord. */
   function retryMission(id, level) {
-    const m = state.missions.find(x => x.id === id); if (!m || (m.locked && !succeeded(m))) return;
+    const m = state.missions.find(x => x.id === id); if (!m || AN.gate.locked(m, state.workshop)) return;
     openMission(id);
     AN.missions.restart(level ? { level } : {});
   }

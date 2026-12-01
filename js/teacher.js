@@ -356,7 +356,7 @@
 
     // missions en cours du groupe
     $("#assignedList").innerHTML = w ? w.seats.filter(s => missionsOf(s.id).length).map(s => `
-      <div class="assigned-row"><strong>${esc(seatName(s))}</strong><div class="assigned-chips">${missionsOf(s.id).sort((a, b) => a.createdAt - b.createdAt).map(m => `<span class="chip ${m.status} ${m.locked ? "is-locked" : ""}">${m.locked ? "🔒 " : m.home ? "🏠 " : ""}${C.icon(m.type)} ${esc(m.type === "custom" ? missionLabel(m) : C.missions[m.type]?.short || m.type)} · ${m.status === "done" ? "✓" : m.status === "in_progress" ? "en cours" : "à faire"}<button class="chip-x" data-lock-mission="${m.id}" data-seat="${s.id}" aria-label="${m.locked ? "Ouvrir cette mission" : "Verrouiller cette mission (en atelier)"}" title="${m.locked ? "Ouvrir" : "Verrouiller"}">${m.locked ? "🔓" : "🔒"}</button><button class="chip-x" data-del-mission="${m.id}" data-seat="${s.id}" aria-label="Retirer la mission">✕</button></span>`).join("")}</div></div>`).join("") || '<div class="empty-state">Aucune mission attribuée dans ce groupe.</div>' : "";
+      <div class="assigned-row"><strong>${esc(seatName(s))}</strong><div class="assigned-chips">${missionsOf(s.id).sort((a, b) => a.createdAt - b.createdAt).map(m => `<span class="chip ${m.status} ${!AN.gate.opened(m) ? "is-locked" : ""}">${!AN.gate.opened(m) ? "🔒 " : m.home ? "🏠 " : ""}${C.icon(m.type)} ${esc(m.type === "custom" ? missionLabel(m) : C.missions[m.type]?.short || m.type)} · ${m.status === "done" ? "✓" : m.status === "in_progress" ? "en cours" : "à faire"}<button class="chip-x" data-lock-mission="${m.id}" data-seat="${s.id}" aria-label="${!AN.gate.opened(m) ? "Ouvrir cette mission" : "Verrouiller cette mission (en atelier)"}" title="${!AN.gate.opened(m) ? "Ouvrir" : "Verrouiller"}">${!AN.gate.opened(m) ? "🔓" : "🔒"}</button><button class="chip-x" data-del-mission="${m.id}" data-seat="${s.id}" aria-label="Retirer la mission">✕</button></span>`).join("")}</div></div>`).join("") || '<div class="empty-state">Aucune mission attribuée dans ce groupe.</div>' : "";
 
     renderUnlock();
     renderTemplates();
@@ -365,7 +365,7 @@
   const missionKey = m => (m.type === "custom" ? "c:" + (m.custom?.templateId || m.custom?.title || m.id) : "m:" + m.type);
   function lockedByType(w) {
     const out = {};
-    (w?.seats || []).forEach(s => missionsOf(s.id).filter(m => m.locked).forEach(m => { const k = missionKey(m); (out[k] ||= { k, m, list: [] }).list.push({ m, s }); }));
+    (w?.seats || []).forEach(s => missionsOf(s.id).filter(m => !AN.gate.opened(m)).forEach(m => { const k = missionKey(m); (out[k] ||= { k, m, list: [] }).list.push({ m, s }); }));
     return Object.values(out);
   }
   function renderUnlock() {
@@ -460,7 +460,7 @@
     const already = new Set(seats.filter(s => missionsOf(s.id).some(m => m.parcoursLabel === p.label)).map(s => s.id));
     const targets = seats.filter(s => !already.has(s.id));
     if (!targets.length) return toast("Tous les participants ont déjà ce chapitre.", "info");
-    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux, au niveau de difficulté de chacun. Les niveaux sont verrouillés « en atelier » : vous les ouvrirez en séance, un par un (bouton 🔓 Ouvrir sur la carte du chapitre). Une fois ouverts, ils restent accessibles à la maison.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
+    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux, au niveau de difficulté de chacun. Pendant un atelier démarré (bouton 🏫 Démarrer l'atelier), les niveaux s'ouvrent tout seuls, l'un après l'autre. Chaque niveau commencé en atelier reste ouvert à la maison ; ceux pas encore vus restent verrouillés chez soi.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
     const list = [];
     targets.forEach(s => {
       const pid = uid().slice(0, 12);
@@ -835,7 +835,7 @@
     const L = AN.learning, lines = [];
     const order = { prereq: 0, simplify: 1, fade: 2, repeat: 3, recall: 4, transfer: 5, real: 6 };
     r.prof.map(x => ({ x, d: L.decide(x) })).filter(y => y.d && ["prereq", "simplify", "fade", "repeat", "recall"].includes(y.d.kind))
-      .filter(y => { const m = r.ms.find(mm => mm.id === y.d.missionId); return m && !(m.locked && !m.completedAt); })
+      .filter(y => { const m = r.ms.find(mm => mm.id === y.d.missionId); return m && AN.gate.opened(m); })
       .sort((a, b) => order[a.d.kind] - order[b.d.kind]).slice(0, 3).forEach(y => lines.push(`• ${y.x.sk.icon} ${y.x.sk.label} : ${y.d.me}`));
     if (r.prof.some(x => x.due)) lines.push("• Une révision express de 3 minutes vous attend en haut de « Mon espace ».");
     if (!lines.length) return null;

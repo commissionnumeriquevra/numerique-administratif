@@ -187,13 +187,13 @@
                 <div id="assignSeats" class="assign-seats"></div>
               </fieldset>
               <fieldset class="assign-box"><legend>Où se fait-elle ?</legend>
-                <label class="seat-check"><input type="radio" name="assignWhere" value="class" checked><span><b>🔒 En atelier</b> <small>verrouillée jusqu'à ce que vous l'ouvriez en séance, puis ouverte à la maison</small></span></label>
+                <label class="seat-check"><input type="radio" name="assignWhere" value="class" checked><span><b>🔒 En atelier</b> <small>s'ouvre pendant l'atelier démarré, puis reste ouverte à la maison</small></span></label>
                 <label class="seat-check"><input type="radio" name="assignWhere" value="open"><span><b>🔓 Ouverte tout de suite</b> <small>en atelier et à la maison</small></span></label>
                 <label class="seat-check"><input type="radio" name="assignWhere" value="home"><span><b>🏠 Mission maison</b> <small>ouverte, à faire chez soi pour s'entraîner</small></span></label>
               </fieldset>
               <button id="assignMissionBtn" class="cyber-btn primary big" type="button">Attribuer la mission</button>
             </section>
-            <section class="cyber-panel"><p class="terminal-kicker">// EN_SEANCE</p><h2>🔓 Ouvrir en séance</h2><p>Les missions « en atelier » restent verrouillées (🔒) jusqu'à ce que vous les ouvriez. Une fois ouvertes, chacun peut les faire et les refaire à la maison.</p><div id="unlockList"></div></section>
+            <section class="cyber-panel"><p class="terminal-kicker">// EN_SEANCE</p><h2>🔓 Ouvrir en séance</h2><p><b>Atelier démarré</b> (bouton 🏫 en haut) : les missions verrouillées s'ouvrent toutes seules pour le groupe. Chaque mission commencée en atelier reste ouverte à la maison. Hors atelier, celles pas encore vues restent verrouillées (🔒). Ce bouton sert seulement à ouvrir une mission sans démarrer l'atelier.</p><div id="unlockList"></div></section>
             <section class="cyber-panel"><p class="terminal-kicker">// ASSIGNED</p><h2>Missions du groupe</h2><div id="assignedList" class="assigned-list"></div></section>
             <section class="cyber-panel">
               <div class="panel-head"><div><p class="terminal-kicker">// CUSTOM_MISSIONS</p><h2>Mes missions personnalisées</h2><p>Créez vos propres exercices sans coder : une consigne, un message automatique et un petit quiz.</p></div><button id="newTemplateBtn" class="cyber-btn secondary" type="button">+ Nouvelle mission</button></div>
@@ -382,8 +382,8 @@
   <script src="js/cycle.js?v=20261129c"></script>
   <script src="js/knowledge.js?v=20261129a"></script>
   <script src="js/review.js?v=20261129b"></script>
-  <script src="js/learning.js?v=20261129j"></script>
-  <script src="js/missions/runtime.js?v=20261129i"></script>
+  <script src="js/learning.js?v=20261201a"></script>
+  <script src="js/missions/runtime.js?v=20261201a"></script>
   <script src="js/missions/basics.js?v=20261129d"></script>
   <script src="js/missions/documents.js?v=20261129d"></script>
   <script src="js/missions/demarches.js?v=20261129d"></script>
@@ -422,8 +422,8 @@
   <script src="js/games/peripheriques-games.js?v=20261113a"></script>
   <script src="js/games/franceconnect-games.js?v=20261113a"></script>
   <script src="js/games/souris-clavier-games.js?v=20261113a"></script>
-  <script src="js/student.js?v=20261129j"></script>
-  <script src="js/teacher.js?v=20261129j"></script>
+  <script src="js/student.js?v=20261201a"></script>
+  <script src="js/teacher.js?v=20261201a"></script>
   <script src="js/app.js?v=20261113a"></script>
 </body>
 </html>

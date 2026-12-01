@@ -182,7 +182,7 @@
   function decide(st) {
     if (!st.last || st.skipped) return null; // pas d'essai, ou suggestion écartée par le médiateur
     const K = AN.knowledge;
-    const open = st.ms.filter(m => !(m.locked && !m.completedAt)); // jamais une mission encore verrouillée
+    const open = st.ms.filter(m => AN.gate.opened(m)); // jamais une mission encore verrouillée
     const lastM = open.find(m => m.id === st.last?.missionId) || open[0] || null;
     const L = st.last, pL = st.pL, rec = st.recurring?.[0] || null, hp = st.hp || {};
     const est = pL != null ? `maîtrise estimée ≈ ${Math.round(pL * 100)} % (${K.certainty(st.att.length)})` : "";
@@ -282,7 +282,7 @@
   const lastAt = m => { const h = m.score?.history || []; return h.length ? h[h.length - 1].at : (m.completedAt || 0); };
   const dateFR = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
   // première mission « ouverte » d'une compétence prérequise (déjà attribuée au participant)
-  const firstOpen = q => (q?.ms || []).filter(m => !(m.locked && !m.completedAt)).sort((a, b) => pctOf(a) - pctOf(b))[0] || null;
+  const firstOpen = q => (q?.ms || []).filter(m => AN.gate.opened(m)).sort((a, b) => pctOf(a) - pctOf(b))[0] || null;
   const shortName = m => (m ? (m.type === "custom" ? (m.custom?.title || "Mission") : (AN.catalog.missions[m.type]?.short || AN.catalog.label(m.type))) : "cette mission");
 
   /* ---------- vue d'ensemble d'un participant (formateur) ----------
@@ -356,5 +356,13 @@
     new: { label: "Pas encore assez de données", icon: "⚪", hint: "Attendre 2 missions notées" }
   };
 
+  /* Verrou « à découvrir en atelier » : une mission verrouillée s'ouvre toute seule PENDANT un atelier démarré
+     par le formateur. Une fois commencée en atelier (startedAt), elle reste ouverte à la maison. */
+  const sessionOn = w => !!(w?.session && Date.now() >= w.session.start && Date.now() < w.session.end);
+  AN.gate = {
+    sessionOn,
+    opened: m => !m.locked || m.status === "done" || !!m.completedAt || !!m.startedAt,
+    locked: (m, w) => !AN.gate.opened(m) && !sessionOn(w)
+  };
   AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, profileFor, readyNext, decide, overview, STATUS, DAY, KIND };
 })(window.AN);
