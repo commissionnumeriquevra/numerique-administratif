@@ -109,19 +109,33 @@
     ({ dashboard: renderDashboard, live: renderLive, groups: renderGroups, participants: renderParticipants, missions: renderMissions, chapters: renderChapters, messages: renderMessages, stats: renderStats, analytics: renderAnalytics, quick: renderQuick })[T.view]?.();
   }
   /* ---------- séance en cours : distingue les essais « en atelier » et « à la maison » ---------- */
-  const SESSION_MS = 3 * 3600 * 1000;
+  /* L'atelier reste « en cours » seulement tant que la console du formateur est ouverte :
+     elle prolonge la séance de 15 min en 15 min. Console fermée → l'atelier se termine tout seul
+     (au plus 15 min après), et rien ne reste ouvert à la maison. Durée maximale : 4 h. */
+  const SESSION_STEP = 15 * 60 * 1000, SESSION_MAX = 4 * 3600 * 1000;
   const sessionOn = w => !!(w?.session && Date.now() >= w.session.start && Date.now() < w.session.end);
   function renderSession() {
     const b = $("#sessionBtn"); if (!b) return;
     const w = active(); b.disabled = !w;
-    if (sessionOn(w)) { b.textContent = `🟢 Atelier en cours (jusqu'à ${new Date(w.session.end).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}) · Terminer`; b.classList.add("on"); }
+    if (sessionOn(w)) { b.textContent = "🟢 Atelier en cours · Terminer l'atelier"; b.classList.add("on"); }
     else { b.textContent = "🏫 Démarrer l'atelier"; b.classList.remove("on"); }
   }
   async function startSession(w, silent = false) {
     if (!w || sessionOn(w)) return;
     const now = Date.now();
-    await T.store.updateWorkshop(w.id, { session: { start: now, end: now + SESSION_MS } });
-    if (!silent) toast("Atelier démarré : les essais des 3 prochaines heures seront notés « en atelier ». Le reste du temps, « à la maison ».", "good", 6000);
+    await T.store.updateWorkshop(w.id, { session: { start: now, end: now + SESSION_STEP } });
+    if (!silent) toast("Atelier démarré : les missions du chapitre s'ouvrent en séance. Pensez à cliquer sur « Terminer » à la fin ; sinon l'atelier se termine tout seul dès que vous fermez cette page.", "good", 7000);
+  }
+  // battement de cœur : prolonge les ateliers en cours tant que cette page est ouverte
+  async function keepSessionsAlive() {
+    const now = Date.now();
+    for (const w of groups() || []) {
+      if (!sessionOn(w)) continue;
+      const cap = w.session.start + SESSION_MAX;
+      if (w.session.end - now < 10 * 60 * 1000 && w.session.end < cap) {
+        try { await T.store.updateWorkshop(w.id, { session: { ...w.session, end: Math.min(cap, now + SESSION_STEP) } }); } catch (e) { console.warn(e); }
+      }
+    }
   }
   async function toggleSession() {
     const w = active(); if (!w) return;
@@ -943,7 +957,7 @@
     $("#teacherLogoutBtn").addEventListener("click", stop);
     $("#newGroupBtn").addEventListener("click", () => { switchView("groups"); $("#workshopName").focus(); });
     $("#sessionBtn")?.addEventListener("click", toggleSession);
-    setInterval(renderSession, 60000);
+    setInterval(() => { renderSession(); keepSessionsAlive(); }, 60000);
     $("#activeGroupSelect").addEventListener("change", e => { T.activeWid = e.target.value; T.thread = null; $("#teacherThread").dataset.thread = ""; render(); });
     $("#teacherGlobalSearch").addEventListener("input", renderDashboard);
     $("#groupFilterStatus").addEventListener("change", renderDashboard);

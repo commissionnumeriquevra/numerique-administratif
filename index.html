@@ -111,7 +111,7 @@
               <label class="sr-only" for="activeGroupSelect">Groupe actif</label>
               <select id="activeGroupSelect" class="cyber-select"></select>
               <button id="newGroupBtn" class="cyber-btn secondary" type="button">+ Nouveau groupe</button>
-              <button id="sessionBtn" class="cyber-btn secondary" type="button" title="Les essais faits pendant l'atelier sont notés « en atelier », les autres « à la maison »">🏫 Démarrer l'atelier</button>
+              <button id="sessionBtn" class="cyber-btn secondary" type="button" title="Pendant l'atelier, les missions du chapitre s'ouvrent pour le groupe. À la maison, chacun ne peut refaire que ce qu'il a commencé en atelier. L'atelier se termine quand vous cliquez sur Terminer, ou tout seul dès que cette page est fermée.">🏫 Démarrer l'atelier</button>
               <button id="teacherLogoutBtn" class="cyber-btn danger" type="button">Déconnexion</button>
             </div>
           </header>
@@ -193,7 +193,7 @@
               </fieldset>
               <button id="assignMissionBtn" class="cyber-btn primary big" type="button">Attribuer la mission</button>
             </section>
-            <section class="cyber-panel"><p class="terminal-kicker">// EN_SEANCE</p><h2>🔓 Ouvrir en séance</h2><p><b>Atelier démarré</b> (bouton 🏫 en haut) : les missions verrouillées s'ouvrent toutes seules pour le groupe. Chaque mission commencée en atelier reste ouverte à la maison. Hors atelier, celles pas encore vues restent verrouillées (🔒). Ce bouton sert seulement à ouvrir une mission sans démarrer l'atelier.</p><div id="unlockList"></div></section>
+            <section class="cyber-panel"><p class="terminal-kicker">// EN_SEANCE</p><h2>🔓 Ouvrir en séance</h2><p><b>Atelier démarré</b> (bouton 🏫 en haut) : les missions verrouillées s'ouvrent toutes seules pour le groupe. À la maison, chacun ne peut <b>refaire</b> que ce qu'il a commencé en atelier : le reste du chapitre reste verrouillé (🔒). L'atelier se termine quand vous cliquez sur « Terminer », ou tout seul dès que votre console est fermée. Ce bouton sert seulement à ouvrir une mission sans démarrer l'atelier.</p><div id="unlockList"></div></section>
             <section class="cyber-panel"><p class="terminal-kicker">// ASSIGNED</p><h2>Missions du groupe</h2><div id="assignedList" class="assigned-list"></div></section>
             <section class="cyber-panel">
               <div class="panel-head"><div><p class="terminal-kicker">// CUSTOM_MISSIONS</p><h2>Mes missions personnalisées</h2><p>Créez vos propres exercices sans coder : une consigne, un message automatique et un petit quiz.</p></div><button id="newTemplateBtn" class="cyber-btn secondary" type="button">+ Nouvelle mission</button></div>
@@ -424,7 +424,7 @@
   <script src="js/games/franceconnect-games.js?v=20261113a"></script>
   <script src="js/games/souris-clavier-games.js?v=20261113a"></script>
   <script src="js/student.js?v=20261201a"></script>
-  <script src="js/teacher.js?v=20261201a"></script>
+  <script src="js/teacher.js?v=20261201c"></script>
   <script src="js/app.js?v=20261113a"></script>
 </body>
 </html>
