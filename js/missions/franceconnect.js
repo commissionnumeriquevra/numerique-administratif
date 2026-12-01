@@ -195,7 +195,7 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const W = L.W ||= { svc: "mairie" };
       const f = frame(ctx, { level: 1, title: "Reconnaître FranceConnect", step: 0,
-        consigne: "Marie veut s'inscrire sur les listes électorales sur le site de sa mairie. Le site propose <b>FranceConnect</b> : découvrons ce bouton. Suivez les étapes dans l'ordre.",
+        consigne: { sit: "Vous jouez Marie, qui veut s'inscrire sur les listes électorales sur le site de sa mairie. Le site propose <b>FranceConnect</b>.", goal: "Découvrez ce bouton : suivez les étapes <b>dans l'ordre</b>.", done: "toutes les étapes sont cochées ✅." },
         help: "Le bouton FranceConnect porte le texte « S'identifier avec FranceConnect »." });
       const T = tasker(f.panel, [
         { k: "what", label: "Cliquez sur le petit lien <b>« Qu'est-ce que FranceConnect ? »</b> et lisez." },
@@ -240,7 +240,7 @@
       const W = L.W ||= { svc: "caf" };
       L.i ||= 0;
       const f = frame(ctx, { level: 2, title: "Quel compte choisir ?", step: 0,
-        consigne: "Sur la page FranceConnect, on choisit <b>un compte qu'on a déjà</b>. Pour chaque personne, cliquez sur le bon compte.",
+        consigne: { info: "Sur la page FranceConnect, on choisit <b>un compte qu'on a déjà</b>.", goal: "Pour chaque personne, cliquez sur le <b>bon compte</b>.", done: "vous avez choisi pour toutes les personnes." },
         help: "Pas de bon ou mauvais compte en général : le bon, c'est celui que la personne possède déjà." });
       const draw = () => {
         const w = WHO[L.i];
@@ -283,11 +283,11 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const W = L.W ||= { svc: "mairie" };
       const f = frame(ctx, { level: 3, title: "Se connecter avec FranceConnect, pas à pas", step: 0,
-        consigne: "Marie s'inscrit sur les listes électorales. Elle se connecte avec son <b>compte des impôts</b>, grâce à FranceConnect. Son carnet d'exercice est ci-dessous.",
+        consigne: { sit: "Vous jouez <b>Marie</b> : ses identifiants d'exercice sont dans le carnet affiché à l'écran. Elle s'inscrit sur les listes électorales.", goal: "<b>Connectez-vous</b> avec FranceConnect, en choisissant le <b>compte des impôts</b>.", done: "vous êtes de retour sur le site de la mairie, connecté(e)." },
         help: "Le chemin : bouton FranceConnect › impots.gouv.fr › numéro fiscal et mot de passe › « Continuer » › on revient sur le site de la mairie." });
       const T = tasker(f.panel, [
         { k: "fc", label: "Sur le site de la mairie, cliquez sur <b>S'identifier avec FranceConnect</b>." },
-        { k: "idp", label: "Choisissez le compte de Marie : <b>impots.gouv.fr</b>." },
+        { k: "idp", label: "Choisissez le compte des impôts : <b>impots.gouv.fr</b>." },
         { k: "login", label: "Tapez le <b>numéro fiscal</b> et le <b>mot de passe</b> du carnet." },
         { k: "consent", label: "Vérifiez les informations transmises, puis <b>Continuer</b>." },
         { k: "validate", label: "De retour sur le site de la mairie : <b>Valider mon inscription</b>." }
@@ -305,8 +305,8 @@
             G.ok("validate", "Terminer sa démarche");
             T.note(`<div class="wk-sms" style="max-width:none"><b>📧 Nouveau message · FranceConnect</b><p>Bonjour Marie, vous vous êtes connecté(e) à <b>Mairie de Valbourg</b> via FranceConnect, avec votre compte impots.gouv.fr, aujourd'hui à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.</p></div>`);
             quiz(T.slot(), { G, key: "q3", questions: [
-              { q: "Marie reçoit cet e-mail juste après sa connexion. C'est…", choices: ["Normal : FranceConnect prévient après chaque connexion", "Forcément une arnaque"], ok: 0, why: "FranceConnect envoie un e-mail après chaque connexion. Si vous en recevez un alors que vous n'avez rien fait : prudence, quelqu'un utilise peut-être vos identifiants." },
-              { q: "Sur quel site Marie a-t-elle tapé son mot de passe ?", choices: ["Le site de la mairie", "Le site de son compte (impots.gouv.fr), qui s'est ouvert via FranceConnect"], ok: 1, why: "On tape son mot de passe uniquement sur le site du compte choisi. La mairie ne le voit jamais." },
+              { q: "Vous recevez cet e-mail juste après votre connexion. C'est…", choices: ["Normal : FranceConnect prévient après chaque connexion", "Forcément une arnaque"], ok: 0, why: "FranceConnect envoie un e-mail après chaque connexion. Si vous en recevez un alors que vous n'avez rien fait : prudence, quelqu'un utilise peut-être vos identifiants." },
+              { q: "Sur quel site avez-vous tapé le mot de passe ?", choices: ["Le site de la mairie", "Le site de son compte (impots.gouv.fr), qui s'est ouvert via FranceConnect"], ok: 1, why: "On tape son mot de passe uniquement sur le site du compte choisi. La mairie ne le voit jamais." },
               { q: "Avant de taper le mot de passe, je vérifie…", choices: ["Le vrai nom du site dans la barre d'adresse", "La couleur de la page"], ok: 0, why: "impots.gouv.fr, ameli.fr, franceconnect.gouv.fr… le vrai nom, toujours." }
             ], onDone: () => finish(ctx, G, { key: "fc_connexion", label: "Je sais me connecter avec FranceConnect", intro: "Vous savez faire tout le chemin : bouton FranceConnect, choix du compte, identifiants, vérification des informations, retour sur le site." }) });
           }
@@ -325,7 +325,7 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const W = L.W ||= { svc: "caf" };
       const f = frame(ctx, { level: 4, title: "Se déconnecter, sur un ordinateur partagé", step: 0,
-        consigne: "Marie a consulté ses paiements sur l'<b>ordinateur de la médiathèque</b>, en passant par FranceConnect. Elle a fini : elle doit fermer <b>toutes les portes</b> derrière elle.",
+        consigne: { sit: "Vous avez consulté des paiements sur l'<b>ordinateur de la médiathèque</b>, en passant par FranceConnect.", goal: "Fermez <b>toutes les portes</b> derrière vous : le site, puis FranceConnect.", done: "vous êtes déconnecté(e) des deux." },
         help: "Avec FranceConnect, il y a deux portes : celle du site (la Caisse des aides), et celle de FranceConnect." });
       const T = tasker(f.panel, [
         { k: "logout", label: "Cliquez sur <b>Se déconnecter</b>, en haut du site." },
@@ -363,9 +363,9 @@
       if (step === 0) {
         const W = { svc: "mairie" };
         const f = frame(ctx, { level: 5, title: "Problème 1 / 3 : le mot de passe oublié", step: 0,
-          consigne: "Marie ne se souvient plus de son mot de passe des impôts. Elle est sur la page FranceConnect. Où cliquer ?",
+          consigne: { sit: "Vous ne vous souvenez plus du mot de passe des impôts. Vous êtes sur la page FranceConnect.", goal: "Trouvez <b>où cliquer</b>.", done: "vous avez cliqué au bon endroit." },
           help: "Le mot de passe appartient au compte choisi (impots.gouv.fr) : c'est sur SA page qu'on le récupère." });
-        const T = tasker(f.panel, [{ k: "go", label: "Allez sur la page de connexion du compte de Marie (impots.gouv.fr)." }, { k: "forgot", label: "Cliquez sur le lien pour <b>récupérer le mot de passe</b>. Tapez le numéro fiscal du carnet, puis cliquez sur « Continuer »." }], { head: card("") });
+        const T = tasker(f.panel, [{ k: "go", label: "Allez sur la page de connexion du compte des impôts (impots.gouv.fr)." }, { k: "forgot", label: "Cliquez sur le lien pour <b>récupérer le mot de passe</b>. Tapez le numéro fiscal du carnet, puis cliquez sur « Continuer »." }], { head: card("") });
         let tries = 0;
         mountFC(ctx, f.host, W, { start: FC + "/choix", onEvent: (type, d, c) => {
           if (type !== "action") return;
@@ -382,7 +382,7 @@
       if (step === 1) {
         const W = { svc: "caf", ameliFill: true, wrongName: true };
         const f = frame(ctx, { level: 5, title: "Problème 2 / 3 : « Identité non reconnue »", step: 1,
-          consigne: "Marie a créé son compte ameli il y a longtemps… avec une <b>faute dans son nom</b>. Elle essaie de se connecter à la Caisse des aides avec ce compte (déjà rempli). Regardez bien les informations transmises.",
+          consigne: { sit: "Le compte ameli a été créé il y a longtemps… avec une <b>faute dans le nom</b>. Vous essayez de vous connecter à la Caisse des aides avec ce compte (déjà rempli).", goal: "Regardez bien les <b>informations transmises</b>, puis choisissez quoi faire.", done: "vous avez choisi la bonne solution." },
           help: "Sur la page « Informations transmises », lisez le nom : est-ce exactement celui de Marie (DUPONT) ?" });
         const T = tasker(f.panel, [{ k: "ameli", label: "Choisissez <b>ameli</b> et connectez-vous (les identifiants sont déjà remplis)." }, { k: "check", label: "Lisez les informations transmises… et réagissez." }], { head: card("") });
         let continued = false;
@@ -404,7 +404,7 @@
       }
       const W = { svc: "form" };
       const f = frame(ctx, { level: 5, title: "Problème 3 / 3 : « FranceConnect+ »", step: 2,
-        consigne: "Marie veut consulter ses droits à la formation. Ce service demande <b>FranceConnect+</b>. Elle essaie avec son compte des impôts…",
+        consigne: { sit: "Vous voulez consulter vos droits à la formation. Ce service demande <b>FranceConnect+</b>. Vous essayez avec le compte des impôts…", goal: "Regardez ce qui se passe, puis choisissez quoi faire.", done: "vous avez choisi la bonne solution." },
         help: "FranceConnect+ n'accepte que les identités numériques renforcées." });
       const T = tasker(f.panel, [{ k: "fc", label: "Cliquez sur le bouton FranceConnect+." }, { k: "try", label: "Essayez avec <b>impots.gouv.fr</b>. Que se passe-t-il ?" }]);
       mountFC(ctx, f.host, W, { start: SVC.form.host + "/connexion", onEvent: (type, d, c) => {
@@ -415,7 +415,7 @@
             quiz(T.slot(), { G, key: "q5", questions: [
               { q: "Pourquoi le compte des impôts est-il refusé ici ?", choices: ["Le site est en panne", "Ce service demande FranceConnect+ : une identité numérique renforcée", "Le mot de passe est faux"], ok: 1, why: "Pour certaines démarches sensibles, il faut FranceConnect+." },
               { q: "Pour FranceConnect+, Marie peut utiliser…", choices: ["L'Identité Numérique La Poste ou France Identité", "Son compte Facebook"], ok: 0, why: "Ces identités renforcées vérifient vraiment qui vous êtes (au bureau de poste, ou avec la puce de la carte d'identité)." },
-              { q: "Marie a oublié son mot de passe des impôts. Où le récupère-t-elle ?", choices: ["Sur la page de connexion d'impots.gouv.fr (« Mot de passe oublié ? »)", "En appelant FranceConnect"], ok: 0, why: "Chaque compte gère son propre mot de passe. FranceConnect ne connaît pas vos mots de passe." }
+              { q: "Vous avez oublié le mot de passe des impôts. Où le récupérer ?", choices: ["Sur la page de connexion d'impots.gouv.fr (« Mot de passe oublié ? »)", "En appelant FranceConnect"], ok: 0, why: "Chaque compte gère son propre mot de passe. FranceConnect ne connaît pas vos mots de passe." }
             ], onDone: () => finish(ctx, G, { key: "fc_problemes", label: "Je sais réagir quand FranceConnect bloque", intro: "Mot de passe oublié, état civil inexact, FranceConnect+ exigé : vous savez où chercher la solution." }) });
           }
         });
@@ -433,12 +433,12 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const W = L.W ||= { svc: "form" };
       const f = frame(ctx, { level: 6, title: "FranceConnect+ : valider sur son téléphone", step: 0,
-        consigne: "Marie a créé son <b>Identité Numérique La Poste</b>. Elle se connecte à son espace formation avec FranceConnect+, et <b>valide sur son téléphone</b>.",
+        consigne: { sit: "L'<b>Identité Numérique La Poste</b> est installée sur le téléphone.", goal: "Connectez-vous à l'espace formation avec FranceConnect+, et <b>validez sur le téléphone</b>.", done: "l'espace formation s'affiche." },
         help: "Sur le téléphone, on vérifie le NOM du service qui demande, puis on valide avec le code secret." });
       f.host.innerHTML = `<div class="fc-duo"><div class="fc-br"></div><div><div class="fc-phone"><div class="fc-phone-scr"></div></div></div></div>`;
       const T = tasker(f.panel, [
         { k: "fc", label: "Cliquez sur <b>S'identifier avec FranceConnect+</b>." },
-        { k: "idp", label: "Choisissez <b>L'Identité Numérique La Poste</b>, puis tapez l'adresse e-mail de Marie." },
+        { k: "idp", label: "Choisissez <b>L'Identité Numérique La Poste</b>, puis tapez l'adresse e-mail du carnet." },
         { k: "phone", label: "Sur le <b>téléphone</b>, lisez la demande, validez, et tapez le code secret." },
         { k: "consent", label: "Vérifiez les informations, puis <b>Continuer</b>." },
         { k: "twist", label: "Une nouvelle demande arrive sur le téléphone… lisez-la bien !" }
@@ -499,7 +499,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 7, title: "Les faux FranceConnect", step: 0, noClient: true,
-          consigne: "Les escrocs se font passer pour FranceConnect, par e-mail, SMS ou téléphone. Pour chaque message : <b>arnaque</b> ou <b>normal</b> ?" });
+          consigne: { info: "Les escrocs se font passer pour FranceConnect, par e-mail, SMS ou téléphone.", goal: "Pour chaque message : <b>arnaque</b> ou <b>normal</b> ?", done: "vous avez répondu pour tous les messages." } });
         const box = (who, body) => `<div class="wk-sms" style="max-width:none"><b>${who}</b>${body}</div>`;
         const A = ["🚩 Arnaque", "✅ Normal"];
         quiz(f.panel, { G, key: "scam", questions: [
@@ -513,7 +513,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 7, title: "Enquête sur un faux site", step: 1,
-          consigne: "Marie a cliqué sur un lien reçu par e-mail. La page ressemble à FranceConnect… Trouvez <b>les 4 indices</b> qui prouvent que c'est un faux, en cliquant dessus. Puis fermez l'onglet (✕), sans rien remplir.",
+          consigne: { sit: "Un lien reçu par e-mail ouvre une page qui ressemble à FranceConnect…", goal: "Trouvez <b>les 4 indices</b> qui prouvent que c'est un faux, en cliquant dessus. Puis fermez l'onglet (✕), <b>sans rien remplir</b>.", done: "les 4 indices sont trouvés et l'onglet est fermé." },
           help: "Commencez par la barre d'adresse : cliquez sur le petit cadenas ou sur l'adresse." });
         const T = tasker(f.panel, [{ k: "clues", label: "Trouvez les 4 indices (cliquez dessus) : <b><span class=\"fc-n\">0</span> / 4</b>" }, { k: "leave", label: "Ne remplissez rien : fermez l'onglet (✕)." }]);
         const found = new Set(), WHY = { addr: "L'adresse : franceconnect-verification.com, et non franceconnect.gouv.fr", urgence: "L'urgence : « suspendu dans 24 h »", faute: "Une faute : « vous devez confirmé »", carte: "On demande la carte bancaire : FranceConnect ne la demande jamais" };
@@ -560,14 +560,14 @@
       if (step > 0 && !L.pick) step = 0;
       if (step === 0) {
         const f = frame(ctx, { level: 8, title: "Mission réelle : choisissez un site", step: 0, noClient: true,
-          consigne: "Sur le <b>vrai Internet</b>, on va observer le bouton FranceConnect d'un vrai site public. On regarde, <b>on ne se connecte pas</b>." });
+          consigne: { sit: "Sur le <b>vrai Internet</b>, vous observez le bouton FranceConnect d'un vrai site public.", goal: "On regarde, <b>on ne se connecte pas</b>.", done: "vous avez répondu aux questions d'observation." } });
         f.panel.innerHTML = `<div class="nv-pick">${REAL.map(r => `<button type="button" data-pick="${r.id}"><b>${r.icon} ${r.title}</b><span>${r.site}</span></button>`).join("")}</div>`;
         f.panel.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { L.pick = REAL.find(r => r.id === b.dataset.pick); ctx.go(1); }));
         return;
       }
       const r = L.pick;
       if (step === 1) {
-        const f = frame(ctx, { level: 8, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: "Lisez toute la mission, puis suivez les étapes." });
+        const f = frame(ctx, { level: 8, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: { goal: "Lisez toute la mission, puis suivez les étapes." } });
         f.panel.innerHTML = `<ol class="nv-steps"><li>Ouvrez un <b>nouvel onglet</b> : <kbd>Ctrl</kbd> + <kbd>T</kbd>. Ne fermez pas l'atelier !</li><li>Allez sur <b>${r.site}</b> (tapez l'adresse, ou cherchez-la). Vérifiez le vrai nom du site.</li><li>Cherchez le bouton pour <b>se connecter</b>, puis le bouton <b>FranceConnect</b>.</li><li>Cliquez dessus, et regardez : l'<b>adresse</b> de la page qui s'ouvre, et les <b>comptes</b> proposés.</li><li><b>Ne choisissez aucun compte</b> : revenez en arrière, et revenez ici par l'onglet « Atelier numérique ».</li></ol>
           <div class="alert bad">🛑 On ne tape <b>aucun</b> identifiant, <b>aucun</b> mot de passe. Un doute ? On lève la main ✋.</div>
           <div class="final-actions"><button type="button" class="secondary" data-change>← Choisir un autre site</button><button type="button" class="primary" data-found>J'ai observé : je réponds →</button></div>`;
@@ -576,7 +576,7 @@
         return;
       }
       if (step === 2) {
-        const f = frame(ctx, { level: 8, title: `${r.icon} Mes observations`, step: 2, noClient: true, consigne: `Site observé : <b>${r.site}</b>` });
+        const f = frame(ctx, { level: 8, title: `${r.icon} Mes observations`, step: 2, noClient: true, consigne: { goal: `Site observé : <b>${r.site}</b>` } });
         f.panel.innerHTML = `<div class="nv-real">
           <fieldset class="nv-check"><legend><b>🔵 J'ai trouvé le bouton FranceConnect</b></legend>${["Oui", "Non, je ne l'ai pas trouvé"].map(x => `<label><input type="radio" name="btn" value="${x}"> ${x}</label>`).join("")}</fieldset>
           <fieldset class="nv-check"><legend><b>🌐 Après le clic, l'adresse de la page contenait…</b></legend>${["franceconnect.gouv.fr", "autre chose", "je n'ai pas regardé"].map(x => `<label><input type="radio" name="addr" value="${x}"> ${x}</label>`).join("")}</fieldset>

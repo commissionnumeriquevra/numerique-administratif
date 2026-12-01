@@ -76,7 +76,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 1, title: "Se repérer dans l'Explorateur", step: 0,
-        consigne: "Voici l'<b>Explorateur de fichiers</b> de Marie : c'est là que l'ordinateur range tout ce qu'elle garde. Suivez les tâches dans l'ordre.",
+        consigne: { info: "L'<b>Explorateur de fichiers</b>, c'est là que l'ordinateur range tout ce qu'il garde.", goal: "Suivez les tâches <b>dans l'ordre</b>.", done: "toutes les tâches sont cochées ✅." },
         help: "Pour ouvrir un dossier ou un fichier : un <b>double-clic</b> (deux clics rapides) dessus. La colonne de gauche mène directement aux grands dossiers." });
       const { pc, file, folder } = F();
       const fs = pc({
@@ -152,7 +152,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 2, title: "La famille d'un fichier : l'extension", step: 0,
-        consigne: "La fin du nom d'un fichier (<b>.pdf</b>, <b>.jpg</b>, <b>.docx</b>…) s'appelle l'<b>extension</b> : elle indique la <b>famille</b> du fichier. Windows la cache souvent… on va l'afficher !",
+        consigne: { info: "La fin du nom d'un fichier (<b>.pdf</b>, <b>.jpg</b>, <b>.docx</b>…) s'appelle l'<b>extension</b> : elle indique la <b>famille</b> du fichier. Windows la cache souvent.", goal: "<b>Affichez</b> les extensions, puis suivez les tâches.", done: "toutes les tâches sont cochées ✅." },
         help: "Afficher les extensions : bouton <b>👁️ Afficher</b>, puis <b>Extensions de noms de fichiers</b>." });
       const { pc, file } = F();
       const fs = pc({ telechargements: [
@@ -225,7 +225,7 @@
       const prev = monthBack(1);
       const showExt = !ctx.isBeginner();
       const f = frame(ctx, { level: 3, title: "Bien nommer ses fichiers", step: 0,
-        consigne: "Dans les Téléchargements, les fichiers ont des noms qui ne veulent rien dire. Ouvrez chaque fichier pour voir ce que c'est. Puis <b>renommez-le</b> avec un nom clair.",
+        consigne: { sit: "Dans les Téléchargements, les fichiers ont des noms qui ne veulent rien dire.", goal: "Ouvrez chaque fichier pour voir ce que c'est, puis <b>renommez-le</b> avec un nom clair.", done: "chaque fichier a un nom clair." },
         help: "Renommer : cliquez <b>une fois</b> sur le fichier, puis sur <b>✏️ Renommer</b> (ou la touche F2). Tapez le nom, puis <b>Entrée</b>." });
       const { pc, file } = F();
       const fs = pc({ telechargements: [
@@ -293,7 +293,7 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const expert = ctx.level === "expert";
       const f = frame(ctx, { level: 4, title: "Ranger : créer des dossiers", step: 0,
-        consigne: "Dans <b>Documents</b>, tout est en vrac ! Créez des dossiers. Puis rangez chaque document dans le bon dossier.",
+        consigne: { sit: "Dans <b>Documents</b>, tout est en vrac !", goal: "<b>Créez</b> des dossiers, puis <b>rangez</b> chaque document dans le bon dossier.", done: "chaque document est dans le bon dossier." },
         help: "Nouveau dossier : <b>＋ Nouveau</b> › <b>Dossier</b>, tapez son nom, puis Entrée. Pour déplacer un fichier : <b>glissez-le</b> sur le dossier, ou bien <b>✂️ Couper</b>, ouvrez le dossier, <b>📋 Coller</b>." });
       const { pc, file, folder } = F();
       const prev = monthBack(1), prev2 = monthBack(2);
@@ -354,7 +354,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 5, title: "Supprimer… et récupérer", step: 0,
-        consigne: "Josiane a téléchargé trois fois la même attestation. Faites le ménage… puis rattrapez une erreur grâce à la <b>Corbeille</b>.",
+        consigne: { sit: "La même attestation a été téléchargée trois fois.", goal: "<b>Faites le ménage</b>… puis rattrapez une erreur grâce à la <b>Corbeille</b>.", done: "toutes les tâches sont cochées ✅." },
         help: "Supprimer : cliquez une fois sur le fichier, puis <b>🗑️ Supprimer</b> (ou la touche Suppr). Le fichier va dans la <b>Corbeille</b>, en bas à gauche." });
       const { pc, file } = F();
       const att = doc("Attestation de paiement", [`Paiement du mois de ${moisLabel(monthBack(0))}.`], "Caisse des aides (simulation)");
@@ -370,7 +370,7 @@
       });
       const T = tasker(f.panel, [
         { k: "dups", label: "Dans <b>Téléchargements</b>, supprimez les <b>deux copies</b> en trop : <code>(1)</code> et <code>(2)</code>. Gardez l'original." },
-        { k: "restore", label: "😱 Josiane a supprimé hier, par erreur, la photo de son <b>mariage</b> ! Ouvrez la <b>Corbeille</b> et <b>restaurez</b>-la." },
+        { k: "restore", label: "😱 Hier, la photo du <b>mariage</b> a été supprimée par erreur ! Ouvrez la <b>Corbeille</b> et <b>restaurez</b>-la." },
         { k: "check", label: "Vérifiez : retournez dans <b>Images</b> et ouvrez la photo du mariage." }
       ]);
       let x;
@@ -426,7 +426,7 @@
       const { pc, file, folder } = F();
       if (step === 0) {
         const f = frame(ctx, { level: 6, title: "Retrouver le fichier qu'on vient de télécharger", step: 0,
-          consigne: "Marie vient de télécharger son <b>attestation de paiement</b> sur le site de la CAF… mais le fichier s'appelle n'importe comment, au milieu de plein d'autres. Retrouvez son attestation !",
+          consigne: { sit: "Vous venez de télécharger votre <b>attestation de paiement</b> sur le site de la CAF… mais le fichier a un nom bizarre, au milieu de plein d'autres.", goal: "<b>Retrouvez</b> cette attestation.", done: "l'attestation est ouverte." },
           help: "Le fichier qu'on vient de télécharger est le <b>plus récent</b>. <b>⇅ Trier</b> › <b>Date de modification</b> › <b>Décroissant</b> : il passe en haut de la liste." });
         const noise = [["recette_gateau_yaourt.pdf", 12, D.recette], ["horaires_piscine.pdf", 45], ["photo_mairie.jpg", 9], ["document.pdf", 70, D.mairie], ["document (1).pdf", 31, D.loyer(monthBack(1))], ["IMG_4821.jpg", 5], ["formulaire_inscription.pdf", 90], ["plan_bus_valbourg.pdf", 150], ["menu_cantine.pdf", 20], ["document (2).pdf", 3, D.edf(monthBack(1))]];
         const fs = pc({ telechargements: [...noise.map(([n, a, c]) => file(n, { ago: a, content: c, emoji: "📷", size: n.endsWith("jpg") ? 1700 : 110 })), file("document (3).pdf", { tag: "goal", ago: 0, h: new Date().getHours(), min: Math.max(0, new Date().getMinutes() - 2), content: D.caf })] });
@@ -455,7 +455,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 6, title: "La recherche 🔍", step: 1,
-          consigne: "L'an dernier, Marie a scanné son <b>permis de conduire</b>. Elle ne sait plus du tout où elle l'a rangé ! Utilisez la <b>recherche</b>.",
+          consigne: { sit: "L'an dernier, un <b>permis de conduire</b> a été scanné et rangé… mais où ?", goal: "Utilisez la <b>recherche</b> 🔍 pour le retrouver.", done: "le permis est ouvert et vous avez dit dans quel dossier il était." },
           help: "Placez-vous dans <b>Ce PC</b> (tout en haut), puis tapez un mot dans la case <b>🔍 Rechercher</b>, en haut à droite. Un seul mot suffit : « permis »." });
         const fs = pc({
           documents: [folder("Santé", [file("ordonnance_dr_martin.pdf", { content: D.ordonnance })]), folder("Divers", [folder("Vieux papiers", [file("permis_conduire_scan.jpg", { tag: "goal", ago: 380, size: 900, emoji: "🪪", bg: "#fde7ef", caption: "Permis de conduire (fictif)" }), file("garantie_frigo.pdf", { ago: 700 })])]), file("lettre_mairie.docx", { content: D.mairie })],
@@ -528,7 +528,7 @@
       ];
       const r = req[step]; if (!r) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 7, title: step === 0 ? "Envoyer un justificatif de domicile" : "Envoyer sa pièce d'identité", step, noClient: true,
-        consigne: `Le site de la Caisse des aides demande une pièce pour compléter le dossier de Marie : ${r.rule}. Cliquez sur <b>Parcourir…</b> et choisissez le bon fichier sur l'ordinateur.`,
+        consigne: { sit: `Le site de la Caisse des aides demande une pièce pour compléter le dossier : ${r.rule}.`, goal: "Cliquez sur <b>Parcourir…</b> et choisissez le <b>bon fichier</b> sur l'ordinateur.", done: "le bon fichier apparaît sur le site." },
         help: "Dans la fenêtre « Ouvrir », allez dans le bon dossier (colonne de gauche), cliquez une fois sur le fichier, puis sur <b>Ouvrir</b>." });
       const tries = L["tries" + step] ||= { n: 0 };
       const draw = (picked, err) => {
@@ -587,7 +587,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 8, title: "Mission réelle : sur le vrai ordinateur", step: 0, noClient: true,
-          consigne: "Cette fois, on utilise le <b>vrai</b> Explorateur de fichiers de l'ordinateur. Lisez toute la mission, puis faites les étapes. Gardez cette fenêtre ouverte !" });
+          consigne: { sit: "Cette fois, sur le <b>vrai</b> Explorateur de fichiers de l'ordinateur.", goal: "Lisez toute la mission, puis faites les étapes. <b>Gardez cette fenêtre ouverte !</b>", done: "toutes les étapes sont faites." } });
         f.panel.innerHTML = `<ol class="nv-steps">
             <li>Ouvrez l'Explorateur : touches <kbd>⊞ Windows</kbd> + <kbd>E</kbd> en même temps (ou l'icône 📁 jaune en bas de l'écran).</li>
             <li>Ouvrez <b>Téléchargements</b>, puis <b>triez par date</b> (cliquez sur « Modifié le »). Regardez le fichier le plus récent : de quel <b>type</b> est-il ?</li>
@@ -600,7 +600,7 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 8, title: "Mes observations", step: 1, noClient: true, consigne: "Répondez à partir de ce que vous avez vu sur le vrai ordinateur." });
+        const f = frame(ctx, { level: 8, title: "Mes observations", step: 1, noClient: true, consigne: { goal: "Répondez à partir de ce que vous avez vu sur le vrai ordinateur.", done: "vous avez répondu à toutes les questions." } });
         f.panel.innerHTML = `<div class="nv-real">
           <fieldset class="nv-check"><legend><b>⌨️ Comment avez-vous ouvert l'Explorateur ?</b></legend>${["Avec ⊞ Windows + E", "Avec l'icône 📁 jaune", "Je n'ai pas réussi"].map(v => `<label><input type="radio" name="open" value="${v}"> ${v}</label>`).join("")}</fieldset>
           <fieldset class="nv-check"><legend><b>⬇️ Combien de fichiers y a-t-il environ dans Téléchargements ?</b></legend>${["Aucun", "Moins de 10", "Entre 10 et 50", "Plus de 50"].map(v => `<label><input type="radio" name="count" value="${v}"> ${v}</label>`).join("")}</fieldset>

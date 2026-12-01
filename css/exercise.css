@@ -213,3 +213,17 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 .status-tag.home{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc}
 .lg-cycle-btn{float:right}
 .cy-tags span.ready{background:#ecfdf5;border-color:#86efac;color:#14532d;font-weight:700}
+
+/* ---------- consigne structurée : situation · ce que vous devez faire · c'est réussi quand ---------- */
+#missionContent .consigne.c-struct,.demo-stage .consigne.c-struct{padding-top:32px}
+.consigne.c-struct p{margin:0}
+.consigne .c-sit,.consigne .c-info{font-size:1rem;color:#475569;line-height:1.45;margin-bottom:8px!important}
+.consigne .c-sit span,.consigne .c-info span,.consigne .c-done span{display:inline-block;margin-right:8px;font-size:.74rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 9px;vertical-align:1px}
+.consigne .c-sit span{background:#f1f5f9;color:#475569}
+.consigne .c-info span{background:#fef3c7;color:#92400e}
+.consigne .c-goal{font-size:1.28rem;font-weight:700;line-height:1.45;color:#0f172a}
+.consigne .c-goal b{color:#1d4ed8}
+.consigne .c-done{margin-top:10px!important;padding-top:9px;border-top:2px dashed #dbeafe;font-size:1.05rem;color:#14532d;line-height:1.4}
+.consigne .c-done span{background:#dcfce7;color:#166534}
+body.hc .consigne .c-goal b{color:#000;text-decoration:underline}
+.consigne.c-struct > .speak-btn{position:absolute;top:6px;right:10px;margin:0}

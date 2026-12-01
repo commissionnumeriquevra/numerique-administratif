@@ -64,7 +64,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 1, title: "Lire les icônes du réseau", step: 0, noClient: true,
-          consigne: "En bas à droite de l'écran de l'ordinateur, et tout en haut du téléphone, de petites icônes disent <b>comment</b> l'appareil est relié à Internet. Apprenons à les lire !" });
+          consigne: { info: "En bas à droite de l'écran de l'ordinateur, et tout en haut du téléphone, de petites icônes disent <b>comment</b> l'appareil est relié à Internet.", goal: "Apprenez à lire ces icônes : répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         const S = N().signal;
         quiz(f.panel, { G, key: "ico", questions: [
           { label: "Reconnaître l'icône du Wi-Fi qui marche", q: `Sur l'ordinateur, je vois cette icône. Cela veut dire…${tray(S(4, { color: "#fff" }), "Wi-Fi")}`, choices: ["Je suis connecté(e) au Wi-Fi, Internet marche", "Il n'y a pas de Wi-Fi", "Le son est coupé"], ok: 0, why: "L'éventail plein : connecté au Wi-Fi, avec un bon signal." },
@@ -78,7 +78,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 1, title: "À vous de jouer, sur le téléphone", step: 1,
-          consigne: "Suivez les étapes sur le téléphone. Après chaque action, regardez la <b>barre d'état</b> (tout en haut de l'écran).",
+          consigne: { goal: "Suivez les étapes sur le téléphone. Après chaque action, regardez la <b>barre d'état</b> (tout en haut de l'écran).", done: "toutes les étapes sont cochées ✅." },
           help: "Tout se règle dans l'application <b>⚙️ Réglages</b>." });
         const st = stage(ctx, f.host, "wk-tel");
         const T = tasker(st.a, [
@@ -120,7 +120,7 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const key = ctx.byLevel(KEY);
       const f = frame(ctx, { level: 2, title: "Connecter l'ordinateur à la box", step: 0,
-        consigne: `Marie a une nouvelle box. Son ordinateur n'est pas encore connecté. Les informations sont sur l'<b>étiquette</b>, sous la box. C'est réussi quand la page s'affiche dans le navigateur.`,
+        consigne: { sit: "Une nouvelle box est installée. L'ordinateur n'est pas encore connecté. Le nom du réseau et la clé sont sur l'<b>étiquette</b>, sous la box.", goal: "<b>Connectez l'ordinateur</b> au Wi-Fi de la box.", done: "la page s'affiche dans le navigateur." },
         help: "Le menu Wi-Fi s'ouvre en cliquant sur les icônes en bas à droite (🌐 🔊 🔋), puis sur la petite flèche <b>›</b> à côté du Wi-Fi." });
       const st = stage(ctx, f.host);
       st.a.innerHTML = `<div class="wk-tasks"></div><div class="wk-boxslot" style="margin-top:12px"></div>`;
@@ -181,13 +181,13 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const key = ctx.byLevel(KEY);
       const f = frame(ctx, { level: 3, title: "Le téléphone : Wi-Fi ou 4G ?", step: 0,
-        consigne: "Connectez le téléphone de Marie au Wi-Fi de sa box, puis découvrez quand il utilise son <b>forfait</b>.",
+        consigne: { goal: "<b>Connectez le téléphone</b> au Wi-Fi de la box, puis découvrez quand il utilise le <b>forfait</b>.", done: "toutes les étapes sont cochées ✅." },
         help: "⚙️ Réglages › Wi-Fi › le nom de la box › mot de passe. Le mot de passe est sur l'étiquette, au-dessus de la liste des étapes." });
       const st = stage(ctx, f.host, "wk-tel");
       const T = tasker(st.a, [
         { k: "join", label: `Connectez le téléphone au Wi-Fi <b>${HOME}</b> (clé : <code>${key}</code>).` },
-        { k: "usage", label: "Ouvrez <b>Réglages › Consommation des données</b> : combien Marie a-t-elle utilisé ce mois-ci ?" },
-        { k: "out", label: "Marie sort de chez elle. Cliquez sur le bouton ci-dessous, puis regardez la barre d'état." }
+        { k: "usage", label: "Ouvrez <b>Réglages › Consommation des données</b> : combien de données ont été utilisées ce mois-ci ?" },
+        { k: "out", label: "Vous sortez de chez vous : cliquez sur le bouton ci-dessous, puis regardez la barre d'état." }
       ], { head: `<div class="nk-label" style="max-width:280px;margin-bottom:8px">Étiquette de la box :<br>Réseau <b class="mono">${HOME}</b><br>Clé <b class="mono big">${key}</b></div>` });
       const home = N().net(HOME, { key, bars: 4, hidden: () => !!L.out });
       const ph = st.keep(N().phone(st.b, { big: ctx.demo, nets: [home, N().net("Livebox-7A3E", { key: "zzz", bars: 2 }), N().net("Wifi_Gratuit_Valbourg", { secure: false, bars: 1, internet: false })], connected: null, wifiOn: true, data: true,
@@ -197,7 +197,7 @@
           if (t === "connect" && d.net.id !== HOME) ph.msg(`Ce réseau n'est pas la box de Marie : l'étiquette indique « ${HOME} ». Cliquez sur ce nom dans la liste Wi-Fi pour vous y connecter.`, "warn", 6000);
           if (t === "screen" && d.screen === "usage" && T.is("join") && T.done("usage")) {
             quiz(T.slot(), { G, key: "q3u", questions: [
-              { q: "D'après l'écran, combien de Go Marie a-t-elle utilisés ce mois-ci ?", choices: ["3,2 Go sur 5 Go", "5 Go sur 3,2 Go", "Rien du tout"], ok: 0, why: "3,2 Go utilisés sur les 5 Go du forfait. Il reste 1,8 Go jusqu'au 1er du mois." },
+              { q: "D'après l'écran, combien de Go ont été utilisés ce mois-ci ?", choices: ["3,2 Go sur 5 Go", "5 Go sur 3,2 Go", "Rien du tout"], ok: 0, why: "3,2 Go utilisés sur les 5 Go du forfait. Il reste 1,8 Go jusqu'au 1er du mois." },
               { q: "Quelle application a le plus consommé ?", choices: ["Les messages", "Les vidéos", "Les plans"], ok: 1, why: "Les vidéos consomment énormément. Mieux vaut les regarder en Wi-Fi !" }
             ], onDone: () => { T.slot().innerHTML = `<button type="button" class="primary" data-out>🚶 Marie sort de chez elle</button>`; T.slot().querySelector("[data-out]").addEventListener("click", goOut); } });
           }
@@ -208,7 +208,7 @@
           T.done("out"); G.ok("out", "Voir le téléphone passer tout seul en 4G");
           T.note(`<div class="alert">📶 Loin de la box, le téléphone a perdu le Wi-Fi : il est passé <b>tout seul</b> en <b>4G</b> (regardez en haut). Internet marche toujours… avec le forfait.</div>`);
           quiz(T.slot(), { G, key: "q3", questions: [
-            { q: "Dehors, Marie veut regarder une vidéo d'une heure. Que se passe-t-il ?", choices: ["Rien de spécial", "Elle consomme beaucoup de son forfait (1 à 3 Go)", "C'est impossible"], ok: 1, why: "Une heure de vidéo peut consommer de 1 à 3 Go. Avec 1,8 Go restants, elle risque d'épuiser son forfait." },
+            { q: "Dehors, vous regardez une vidéo d'une heure. Que se passe-t-il ?", choices: ["Rien de spécial", "Elle consomme beaucoup de forfait (1 à 3 Go)", "C'est impossible"], ok: 1, why: "Une heure de vidéo peut consommer de 1 à 3 Go. Avec 1,8 Go restants, elle risque d'épuiser son forfait." },
             { q: "Quand le forfait est épuisé, que se passe-t-il le plus souvent ?", choices: ["Internet devient très lent jusqu'au mois suivant", "Le téléphone s'éteint", "On est forcément facturé 100 €"], ok: 0, why: "La plupart des forfaits ralentissent fortement (ou proposent une recharge). Le compteur repart à zéro au début du mois." },
             { q: "Faut-il couper le Wi-Fi en sortant de chez soi ?", choices: ["Oui, sinon ça coûte cher", "Non : le téléphone passe tout seul de l'un à l'autre"], ok: 1, why: "Pas besoin : le téléphone choisit seul le Wi-Fi quand il est là, la 4G sinon." }
           ], onDone: () => finish(ctx, G, { key: "wifi_phone", label: "Je comprends Wi-Fi et données mobiles", intro: "Vous savez connecter le téléphone au Wi-Fi et vous comprenez quand il utilise le forfait (4G)." }) });
@@ -226,7 +226,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 4, title: "Le Wi-Fi public", step: 0,
-        consigne: "Marie est à la médiathèque avec son ordinateur portable. Une affiche indique le Wi-Fi gratuit. Connectez-vous au <b>bon</b> réseau.",
+        consigne: { sit: "Vous êtes à la médiathèque avec un ordinateur portable. Une affiche indique le Wi-Fi gratuit.", goal: "Connectez-vous au <b>bon</b> réseau.", done: "vous êtes connecté(e) au Wi-Fi de l'affiche." },
         help: "Comparez le nom avec l'<b>affiche</b>, lettre par lettre. Un faux réseau peut ressembler au vrai !" });
       const st = stage(ctx, f.host);
       const T = tasker(st.a, [
@@ -291,7 +291,7 @@
       const P = PANNES[step]; if (!P) return ctx.finalScreen({ theme: null });
       const key = "Kp7mVx2eRt9q";
       const f = frame(ctx, { level: 5, title: `« Pas d'Internet » : ${P.title} / 4`, step,
-        consigne: "Le navigateur affiche « Aucune connexion Internet ». Menez l'enquête : regardez <b>l'icône en bas à droite</b>, et les <b>voyants de la box</b>. Réparez, puis vérifiez avec <b>⟳</b> : c'est réussi quand la page s'affiche.",
+        consigne: { sit: "Le navigateur affiche « Aucune connexion Internet ».", goal: "Menez l'enquête : regardez l'<b>icône en bas à droite</b> et les <b>voyants de la box</b>. Réparez, puis vérifiez avec <b>⟳</b>.", done: "la page s'affiche." },
         help: "Ordre conseillé : 1) l'icône en bas à droite (✈ ? globe barré ? point d'exclamation ?) 2) le menu Wi-Fi 3) les voyants de la box." });
       const st = stage(ctx, f.host);
       st.a.innerHTML = `<div class="wk-tasks"></div><div class="wk-boxslot" style="margin-top:12px"></div>`;
@@ -335,7 +335,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 6, title: "Les arnaques autour de la box et du forfait", step: 0, noClient: true,
-        consigne: "Messages, appels, Wi-Fi gratuits… Pour chaque situation, répondez : <b>arnaque</b> ou <b>normal</b> ? Les escrocs aiment parler de box et de forfait, parce que presque tout le monde en a." });
+        consigne: { info: "Les escrocs aiment parler de box et de forfait, parce que presque tout le monde en a.", goal: "Pour chaque situation : <b>arnaque</b> ou <b>normal</b> ?", done: "vous avez répondu pour toutes les situations." } });
       const A = ["🚩 Arnaque", "✅ Normal"];
       quiz(f.panel, { G, key: "scam", questions: [
         { label: "SMS « forfait épuisé, rechargez 1,99 € » : arnaque", q: `${sms("+33 7 56 12 98 40", "<p>Votre forfait mobile est épuisé. Rechargez 1,99 € pour éviter la coupure : <u>recharge-forfait-fr.info</u></p>")}`, choices: A, ok: 0, why: "Numéro inconnu, petit montant, lien bizarre, urgence : arnaque. Votre opérateur ne vous envoie pas de lien de paiement comme ça." },
@@ -363,7 +363,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 7, title: "Le partage de connexion", step: 0,
-        consigne: "La box de Marie est en panne, et le technicien ne vient que demain. Or elle doit envoyer un formulaire <b>aujourd'hui</b>. Son téléphone peut servir de « box de secours » !",
+        consigne: { sit: "La box est en panne, le technicien ne vient que demain… et un formulaire doit partir <b>aujourd'hui</b>.", info: "Le téléphone peut servir de « box de secours ».", goal: "Activez le <b>partage de connexion</b> du téléphone, puis connectez-y l'ordinateur.", done: "la page s'affiche sur l'ordinateur." },
         help: "Sur le téléphone : ⚙️ Réglages › Données mobiles, puis Partage de connexion. Sur l'ordinateur : le menu Wi-Fi, comme pour une box." });
       f.host.innerHTML = `<div class="wk-tasks"></div><div class="wk-duo wk-tel" style="margin-top:10px"><div class="wk-pc"></div><div class="wk-ph"></div></div>`;
       ctx.local.sims?.forEach(s => s.destroy()); ctx.local.sims = [];
@@ -417,7 +417,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 8, title: "Mission réelle : mon téléphone et la médiathèque", step: 0, noClient: true,
-          consigne: "Cette fois, vous utilisez votre <b>vrai téléphone</b> (ou une tablette), ici, à la médiathèque. Vous observez et vous notez, sans rien changer d'important." });
+          consigne: { sit: "Cette fois, vous utilisez votre <b>vrai téléphone</b> (ou une tablette), ici, à la médiathèque.", goal: "Observez et notez, <b>sans rien changer d'important</b>.", done: "toutes les étapes sont faites." } });
         f.panel.innerHTML = `<ol class="nv-steps">
             <li>Regardez la <b>barre d'état</b> de votre téléphone (tout en haut) : quelles icônes voyez-vous ?</li>
             <li>Ouvrez <b>Réglages</b> (ou Paramètres) et trouvez le <b>mode avion</b>. <b>Ne l'activez pas</b> : trouvez-le seulement.</li>
@@ -429,7 +429,7 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 8, title: "Mes observations", step: 1, noClient: true, consigne: "Répondez à partir de ce que vous avez vu." });
+        const f = frame(ctx, { level: 8, title: "Mes observations", step: 1, noClient: true, consigne: { goal: "Répondez à partir de ce que vous avez vu.", done: "vous avez répondu à toutes les questions." } });
         const chk = (name, vals) => vals.map(v => `<label><input type="radio" name="${name}" value="${v}"> ${v}</label>`).join("");
         f.panel.innerHTML = `<div class="nv-real">
           <fieldset class="nv-check"><legend><b>📱 Mon appareil</b></legend>${chk("dev", ["Mon téléphone", "Une tablette", "L'ordinateur de la médiathèque"])}</fieldset>

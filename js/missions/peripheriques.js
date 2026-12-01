@@ -49,7 +49,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Souris et clavier", level: "révision", title: "La souris : les 5 gestes", step: 0, noClient: true,
-        consigne: "Cinq gestes suffisent pour presque tout faire. Entraînez-vous ici, sans risque : rien ne peut se casser.",
+        consigne: { info: "Cinq gestes suffisent pour presque tout faire. Ici, rien ne peut se casser.", goal: "Entraînez-vous à chaque geste de la liste.", done: "les 5 gestes sont cochés ✅." },
         help: "Tenez la souris sans serrer, le poignet posé. L'index sur le bouton de <b>gauche</b>, le majeur sur celui de <b>droite</b>." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div class="pm" style="position:relative;margin-top:10px"><div class="pm-zone"></div></div>`;
       const T = tasker(f.panel.querySelector(".wk-tasks"), [
@@ -135,7 +135,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Souris et clavier", level: "révision", title: "Le clavier : majuscules, chiffres, @, accents", step: 0, noClient: true,
-        consigne: "Tapez chaque texte demandé dans la case, puis appuyez sur <b>Entrée</b>. Le clavier dessiné s'allume quand vous appuyez sur les touches : regardez-le !",
+        consigne: { info: "Le clavier dessiné s'allume quand vous appuyez sur les touches : regardez-le !", goal: "Tapez chaque texte demandé dans la case, puis appuyez sur <b>Entrée</b>.", done: "chaque texte tapé est identique au modèle." },
         help: "Les touches clignotantes en bleu vous montrent par où commencer." });
       const euro = ctx.isBeginner() ? "Café à 3 euros" : "Café à 3 €";
       const ex = [
@@ -194,7 +194,7 @@
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const NUM = "CAF-2026-048731", MAIL = "etat-civil@mairie-valbourg.fr";
       const f = frame(ctx, { level: 1, title: "Copier, coller… et annuler", step: 0, noClient: true,
-        consigne: "Recopier un long numéro à la main, c'est risquer une erreur. Le <b>copier-coller</b> le fait sans faute !",
+        consigne: { info: "Recopier un long numéro à la main, c'est risquer une erreur. Le <b>copier-coller</b> le fait sans faute.", goal: "Remplissez le formulaire avec le <b>copier-coller</b> : sans rien recopier à la main.", done: "toutes les étapes sont cochées ✅." },
         help: "<b>Ctrl + C</b> = copier · <b>Ctrl + V</b> = coller · <b>Ctrl + Z</b> = annuler. On garde Ctrl enfoncée, et on appuie sur la lettre. (Le clic droit propose aussi Copier et Coller.)" });
       f.panel.innerHTML = `<div class="wk-tasks"></div>
         <div class="fk-split" style="margin-top:10px;display:grid;gap:12px">
@@ -259,7 +259,7 @@
       const HP = "HP LaserJet - Accueil médiathèque";
       if (step === 0) {
         const f = frame(ctx, { level: 2, title: "Imprimer seulement ce qu'il faut", step: 0, noClient: true,
-          consigne: "Marie doit imprimer son attestation pour un rendez-vous. Le document fait 3 pages, mais seule la <b>page 1</b> est utile. Imprimez-la en <b>noir et blanc</b>, en <b>1 exemplaire</b>, sur l'imprimante de la médiathèque.",
+          consigne: { sit: "Vous devez imprimer une attestation de 3 pages pour un rendez-vous. Seule la <b>page 1</b> est utile.", goal: "Imprimez la <b>page 1</b>, en <b>noir et blanc</b>, en <b>1 exemplaire</b>, sur l'imprimante de la médiathèque.", done: "l'impression est lancée avec les bons réglages." },
           help: "Ouvrir la fenêtre d'impression : le bouton 🖨️, ou les touches <b>Ctrl + P</b>. Pour une seule page : Pages › <b>Personnalisées</b> › tapez <b>1</b>." });
         f.panel.innerHTML = `<div class="wk-tasks"></div><div class="fk-site" style="margin-top:10px"><div class="fk-site-head" style="background:#3d4451">📕 attestation_caf.pdf <button type="button" data-print style="margin-left:auto;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" title="Imprimer (Ctrl + P)">🖨️ Imprimer</button></div>
           <div class="fk-site-body" style="background:#525659;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">${[1, 2, 3].map(n => `<div class="pp-ph" style="width:150px">${pageHTML("Attestation CAF", "")(n)}</div>`).join("")}</div></div>`;
@@ -294,7 +294,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 2, title: "« Imprimer »… en PDF", step: 1, noClient: true,
-          consigne: "Marie vient de prendre rendez-vous en ligne. Elle veut <b>garder la confirmation</b> sur son ordinateur, sans l'imprimer sur papier. Astuce : la fenêtre d'impression sait créer un fichier PDF !",
+          consigne: { sit: "Vous venez de prendre rendez-vous en ligne. Vous voulez <b>garder la confirmation</b>, sans papier.", info: "La fenêtre d'impression sait créer un fichier PDF.", goal: "<b>Enregistrez</b> la confirmation au format <b>PDF</b>.", done: "le PDF est enregistré dans Téléchargements." },
           help: "Ctrl + P, puis Destination › <b>Enregistrer au format PDF</b>, puis <b>Enregistrer</b>." });
         f.panel.innerHTML = `<div class="wk-tasks"></div><div class="fk-site" style="margin-top:10px"><div class="fk-site-head" style="background:#0b5d8a">🏥 Cabinet du Dr Martin · Rendez-vous confirmé <button type="button" data-print style="margin-left:auto;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">🖨️ Imprimer</button></div><div class="fk-site-body"><h3 style="margin:0">✅ Votre rendez-vous est confirmé</h3><p>Mardi 14 octobre, 10 h 30, avec le Dr Martin.</p><p>Référence : RDV-58214</p></div></div>`;
         const T = tasker(f.panel.querySelector(".wk-tasks"), [{ k: "pdf", label: "Enregistrez cette page en <b>PDF</b> (sans papier)." }]);
@@ -340,7 +340,7 @@
       const step = ctx.m.step || 0, Pn = list[step];
       if (!Pn) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 3, title: `L'imprimante n'imprime pas : ${Pn.title} (${step + 1} / ${list.length})`, step: Math.min(step, 3), noClient: true,
-        consigne: "Marie a cliqué sur « Imprimer »… et rien ne sort. Regardez l'<b>écran de l'imprimante</b> et la <b>file d'attente</b> de Windows, puis réparez la panne.",
+        consigne: { sit: "Vous avez cliqué sur « Imprimer »… et rien ne sort.", goal: "Regardez l'<b>écran de l'imprimante</b> et la <b>file d'attente</b> de Windows, puis <b>réparez la panne</b>.", done: "la feuille sort de l'imprimante." },
         help: "Ne cliquez pas dix fois sur « Imprimer » ! Chaque clic ajoute un document dans la file d'attente." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><span>📕 attestation.pdf</span><button type="button" class="secondary" data-again>🖨️ Imprimer à nouveau</button></div><div class="pq-slot"></div>`;
       const T = tasker(f.panel.querySelector(".wk-tasks"), [{ k: "fix", label: "Trouvez la panne et réparez-la." }, { k: "out", label: "Vérifiez que la feuille sort (une seule !)." }]);
@@ -383,7 +383,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 4, title: "La clé USB : brancher, copier, éjecter", step: 0,
-        consigne: "Marie veut emporter son CV à la médiathèque pour l'imprimer. Aidez-la : <b>copiez</b> le CV sur la clé USB. Puis <b>éjectez</b> la clé avant de la retirer.",
+        consigne: { sit: "Vous voulez emporter votre CV à la médiathèque pour l'imprimer.", goal: "<b>Copiez</b> le CV sur la clé USB, puis <b>éjectez</b> la clé avant de la retirer.", done: "le CV est sur la clé et la clé est éjectée." },
         help: "Pour copier : cliquez sur le fichier, puis <b>📄 Copier</b>. Ouvrez la clé USB, puis <b>📋 Coller</b>. (Ou glissez le fichier sur la clé, dans la colonne de gauche.)" });
       const { pc, file, folder } = AN.files;
       const fs = pc({ documents: [file("CV_Marie_Dupont.pdf", { tag: "cv", ago: 4, content: "<h3>Marie Dupont</h3><p>Curriculum vitae (fictif)</p>" }), file("lettre_motivation.docx", { ago: 4 }), folder("Santé", [])] });
@@ -448,7 +448,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 5, title: "Le zoom : agrandir une page", step: 0, noClient: true,
-          consigne: "Le texte d'un site est trop petit ? Pas besoin de lunettes : on <b>zoome</b> ! Cliquez d'abord dans la page, puis utilisez le clavier.",
+          consigne: { sit: "Le texte d'un site est trop petit.", goal: "Cliquez d'abord dans la page, puis <b>zoomez</b> avec le clavier.", done: "vous avez agrandi, réduit, puis remis la page à 100 %." },
           help: "<b>Ctrl</b> + <b>+</b> agrandit · <b>Ctrl</b> + <b>-</b> réduit · <b>Ctrl</b> + <b>0</b> (zéro) remet à 100 %. On peut aussi garder Ctrl et tourner la molette." });
         f.panel.innerHTML = `<div class="wk-tasks"></div><div class="pz" style="margin-top:10px"><div class="pz-bar">🌐 <span class="pz-url">www.service-public.fr</span><button type="button" data-z="-1" title="Réduire">－</button><span class="pz-z">100 %</span><button type="button" data-z="1" title="Agrandir">＋</button></div>
           <div class="pz-page" tabindex="0"><div class="pz-in"><h3 style="margin:.2em 0">Carte d'identité : les démarches</h3><p>Vous pouvez faire une pré-demande en ligne, puis prendre rendez-vous en mairie. Pensez à préparer une photo d'identité récente et un justificatif de domicile.</p><p style="font-size:.75em;color:#555">Les petits caractères : le délai moyen est de 3 à 6 semaines selon les communes.</p></div></div></div>`;
@@ -484,7 +484,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 5, title: "Le confort de l'écran", step: 1, noClient: true,
-          consigne: "Dans les <b>Paramètres de Windows</b>, on peut tout agrandir pour de bon, et régler la luminosité. Réglez l'écran de Marie, qui a du mal à lire.",
+          consigne: { info: "Dans les <b>Paramètres de Windows</b>, on peut tout agrandir pour de bon, et régler la luminosité.", goal: "<b>Réglez l'écran</b> en suivant les étapes.", done: "toutes les étapes sont cochées ✅." },
           help: "Sur le vrai ordinateur : ⊞ Démarrer › ⚙️ Paramètres › Système › Affichage." });
         f.panel.innerHTML = `<div class="wk-tasks"></div><div class="pd-slot" style="margin-top:10px"></div>`;
         const T = tasker(f.panel.querySelector(".wk-tasks"), [
@@ -520,7 +520,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 6, title: "Mission réelle : l'ordinateur de la médiathèque", step: 0, noClient: true,
-          consigne: "Cette fois, sur le <b>vrai</b> ordinateur : on observe et on essaie… <b>sans rien imprimer</b> et sans rien supprimer." });
+          consigne: { sit: "Cette fois, sur le <b>vrai</b> ordinateur.", goal: "On observe et on essaie… <b>sans rien imprimer</b> et sans rien supprimer.", done: "toutes les étapes sont faites." } });
         f.panel.innerHTML = `<ol class="nv-steps">
             <li>Regardez l'ordinateur : combien de <b>prises USB</b> voyez-vous (devant, sur le côté, derrière l'écran) ?</li>
             <li>Sur une page Internet (cet onglet, par exemple), appuyez sur <b>Ctrl + P</b>. Regardez la liste <b>Destination</b> : quel est le nom de l'imprimante ? Puis cliquez sur <b>Annuler</b>.</li>
@@ -532,7 +532,7 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 6, title: "Mes observations", step: 1, noClient: true, consigne: "Répondez à partir de ce que vous avez vu sur le vrai ordinateur." });
+        const f = frame(ctx, { level: 6, title: "Mes observations", step: 1, noClient: true, consigne: { goal: "Répondez à partir de ce que vous avez vu sur le vrai ordinateur.", done: "vous avez répondu à toutes les questions." } });
         const chk = (name, vals) => vals.map(v => `<label><input type="radio" name="${name}" value="${v}"> ${v}</label>`).join("");
         f.panel.innerHTML = `<div class="nv-real">
           <fieldset class="nv-check"><legend><b>🔌 Prises USB trouvées</b></legend>${chk("usb", ["Aucune", "1 ou 2", "3 ou 4", "5 ou plus"])}</fieldset>

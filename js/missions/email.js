@@ -19,10 +19,23 @@
   const hasAddr = (field, addr) => String(field || "").toLowerCase().split(/[,;\s]+/).includes(addr.toLowerCase());
   const shouting = t => { const l = String(t).replace(/[^a-zA-ZÀ-ÿ]/g, ""); return l.length > 12 && l.replace(/[^A-ZÀ-Þ]/g, "").length / l.length > 0.6; };
 
+  /** Consigne structurée : { sit (la situation), info (à savoir), goal (ce que vous devez faire), done (c'est réussi quand…) }.
+      Une simple chaîne reste acceptée (ancien format). */
+  function consigneHTML(c) {
+    if (!c || typeof c === "string") return `<p class="consigne" data-speak>${c || ""}</p>`;
+    return `<div class="consigne c-struct" data-speak>
+      ${c.sit ? `<p class="c-sit"><span>📖 La situation</span>${c.sit}</p>` : ""}
+      ${c.info ? `<p class="c-info"><span>💡 À savoir</span>${c.info}</p>` : ""}
+      <p class="c-goal">${c.goal}</p>
+      ${c.done ? `<p class="c-done"><span>✅ C'est réussi quand</span>${c.done}</p>` : ""}
+    </div>`;
+  }
+  AN.consigneHTML = consigneHTML;
+
   /** Cadre d'un niveau : en-tête, consigne, panneau (tâches / questions / retours) et boîte mail. */
   function frame(ctx, { level, title, step, consigne, help, noClient, chapter = "E-mail" }) {
     ctx.html(`${ctx.header(`Chapitre ${chapter} · Niveau ${level}`, title, step)}
-      <p class="consigne" data-speak>${consigne}</p>
+      ${consigneHTML(consigne)}
       ${help ? ctx.help(help) : ""}
       <div class="mk-mission ${ctx.demo ? "mk-demo" : ""}">
         <div class="mk-panel" aria-live="polite"></div>
@@ -135,7 +148,7 @@
       if (step === 0) {
         const unread = L.mails.filter(m => m.unread).length;
         const f = frame(ctx, { level: 1, title: "Lire ses e-mails", step: 0,
-          consigne: "Voici votre boîte de réception. Les messages <b>en gras</b>, avec un point bleu, ne sont <b>pas encore lus</b>. Comptez-les, puis répondez à la question.",
+          consigne: { info: "Les messages <b>en gras</b>, avec un point bleu, ne sont <b>pas encore lus</b>.", goal: "<b>Comptez</b> les messages non lus, puis répondez à la question.", done: "vous avez donné le bon nombre." },
           help: "Regardez la liste au milieu : le gras signifie « pas encore ouvert »." });
         let quizDone = false;
         const c = mount(f.host, { onEvent: (type, d) => {
@@ -156,7 +169,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 1, title: "Lire ses e-mails", step: 1,
-          consigne: "Le message est ouvert à droite. Lisez-le, puis répondez aux questions." });
+          consigne: { goal: "Le message est ouvert à droite : <b>lisez-le</b>, puis répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         const c = mount(f.host);
         c.select("r_media");
         inlineQuiz(f.panel, { G, key: "read", questions: [
@@ -169,7 +182,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 1, title: "Ouvrir une pièce jointe", step: 2,
-          consigne: "Le trombone 📎 signale une <b>pièce jointe</b> : un document attaché au message. Faites les 2 étapes ci-dessous.",
+          consigne: { info: "Le trombone 📎 signale une <b>pièce jointe</b> : un document attaché au message.", goal: "<b>Ouvrez</b> la pièce jointe en suivant les 2 étapes.", done: "le document s'affiche." },
           help: "La pièce jointe se trouve en bas du message, sous le texte." });
         const tasks = [{ id: "open", label: "Ouvrez le message de la <b>Mairie de Valbourg</b> (il a un trombone 📎)." }, { id: "att", label: "Cliquez sur la pièce jointe <b>programme_animations.pdf</b>." }];
         f.panel.innerHTML = tasksHTML(tasks);
@@ -236,7 +249,7 @@
         L.p ||= 0;
         const part = PARTS[L.p];
         const f = frame(ctx, { level: 2, title: "Comprendre une adresse e-mail", step: 0, noClient: true,
-          consigne: "Chaque partie d'une adresse e-mail a un rôle. Lisez la question, puis cliquez sur la bonne partie de l'adresse." });
+          consigne: { info: "Chaque partie d'une adresse e-mail a un rôle.", goal: "Lisez la question, puis <b>cliquez sur la bonne partie</b> de l'adresse.", done: "vous avez répondu à toutes les questions." } });
         f.panel.innerHTML = `<div class="addr-anatomy" role="group" aria-label="Adresse marie.dupont@laposte.net">${PARTS.map(x => `<button type="button" class="addr-part ${L.done?.includes(x.id) ? "found" : ""}" data-p="${x.id}">${esc(x.text)}</button>`).join("")}</div>
           <h3 data-speak>${part.q}</h3><div class="mk-fb"></div>`;
         f.panel.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => {
@@ -254,7 +267,7 @@
         const list = ctx.byLevel({ beginner: ADDRS.slice(0, 5), intermediate: ADDRS.slice(0, 7), expert: ADDRS });
         L.v ||= {};
         const f = frame(ctx, { level: 2, title: "Adresse correcte ou erreur ?", step: 1, noClient: true,
-          consigne: "Pour chaque adresse, dites si elle est <b>correcte</b> ou si elle contient une <b>erreur</b>.",
+          consigne: { goal: "Pour chaque adresse, dites si elle est <b>correcte</b> ou si elle contient une <b>erreur</b>.", done: "vous avez répondu pour toutes les adresses." },
           help: "Cherchez : un seul @, pas d'espace, pas d'accent, un point et une extension à la fin." });
         const draw = () => {
           f.panel.innerHTML = `<div class="addr-check">${list.map((x, i) => {
@@ -281,7 +294,7 @@
         L.d ||= 0;
         const target = targets[L.d];
         const f = frame(ctx, { level: 2, title: "Écrire une adresse sans erreur", step: 2, noClient: true,
-          consigne: `Recopiez exactement cette adresse dans la case, puis cliquez sur « Vérifier » (${L.d + 1} / ${targets.length}).`,
+          consigne: { goal: `<b>Recopiez exactement</b> cette adresse dans la case, puis cliquez sur « Vérifier » (${L.d + 1} / ${targets.length}).`, done: "l'adresse tapée est identique." },
           help: "L'arobase @ : maintenez la touche AltGr et appuyez sur la touche à (0)." });
         f.panel.innerHTML = `<div class="addr-model">${esc(target)}</div>
           <div class="keys-hint"><span><kbd>AltGr</kbd> + <kbd>à 0</kbd> = @</span><span><kbd>Maj</kbd> + <kbd>; .</kbd> = .</span><span><kbd>6</kbd> = -</span><span><kbd>8</kbd> = _</span></div>
@@ -321,7 +334,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 3, title: "Répondre, répondre à tous ou transférer ?", step: 0, noClient: true,
-          consigne: "Pour chaque situation, choisissez le bon bouton.",
+          consigne: { goal: "Pour chaque situation, choisissez le bon bouton : <b>Répondre</b>, <b>Répondre à tous</b> ou <b>Transférer</b>.", done: "vous avez répondu pour toutes les situations." },
           help: "Répondre = à l'expéditeur seulement. Répondre à tous = à l'expéditeur et aux personnes en copie. Transférer = envoyer le message à quelqu'un d'autre." });
         const B = ["↩️ Répondre", "↩️↩️ Répondre à tous", "↪️ Transférer"];
         const qs = [
@@ -338,7 +351,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 3, title: "Répondre à un message", step: 1,
-          consigne: "La médiathèque vous pose une question. <b>Répondez-lui</b> pour confirmer votre présence.",
+          consigne: { sit: "La médiathèque vous pose une question.", goal: "<b>Répondez-lui</b> pour confirmer votre présence.", done: "votre réponse est envoyée." },
           help: "Ouvrez le message, cliquez sur « ↩️ Répondre », écrivez quelques mots (Bonjour… Cordialement), puis « Envoyer »." });
         const tasks = [{ label: "Ouvrez le message de la médiathèque." }, { label: "Cliquez sur <b>↩️ Répondre</b>." }, { label: "Écrivez votre réponse, avec « Bonjour » au début et « Cordialement » à la fin." }, { label: "Cliquez sur <b>📤 Envoyer</b>." }];
         const upd = () => { f.panel.innerHTML = tasksHTML(tasks) + `<div class="mk-fb"></div>`; };
@@ -372,7 +385,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 3, title: "Transférer un message", step: 2,
-          consigne: `Transférez la facture du plombier à votre fille Claire : <b class="mono">${P.claire.email}</b>`,
+          consigne: { sit: "Vous avez reçu la facture du plombier.", goal: `<b>Transférez</b> cette facture à votre fille Claire : <b class="mono">${P.claire.email}</b>`, done: "le message est envoyé à Claire, avec la facture." },
           help: "Ouvrez le message, cliquez sur « ↪️ Transférer », écrivez l'adresse de Claire dans « À », puis « Envoyer »." });
         const tasks = [{ label: "Ouvrez le message de <b>Plomberie Martin</b>." }, { label: "Cliquez sur <b>↪️ Transférer</b>." }, { label: `Dans « À », écrivez l'adresse de Claire.` }, { label: "Cliquez sur <b>📤 Envoyer</b>. La facture part avec le message." }];
         const upd = () => { f.panel.innerHTML = tasksHTML(tasks) + `<div class="mk-fb"></div>`; };
@@ -416,7 +429,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 4, title: "Les champs d'un message", step: 0, noClient: true,
-          consigne: "Avant d'écrire, quelques questions sur les champs <b>Cc</b>, <b>Cci</b> et <b>Objet</b>." });
+          consigne: { goal: "Avant d'écrire, répondez aux questions sur les champs <b>Cc</b>, <b>Cci</b> et <b>Objet</b>.", done: "vous avez répondu à toutes les questions." } });
         inlineQuiz(f.panel, { G, key: "fields", questions: [
           { q: "Que veut dire <b>Cc</b> ?", choices: ["Copie : la personne reçoit aussi le message, et tout le monde voit son adresse", "Message confidentiel", "Message à envoyer plus tard"], ok: 0, why: "Cc veut dire « copie carbone » : la personne est informée, et son adresse est visible par tous." },
           { q: "Vous écrivez à 20 voisins qui ne se connaissent pas, pour la fête du quartier. Où mettre leurs adresses ?", choices: ["Dans « À »", "Dans « Cc »", "Dans « Cci »"], ok: 2, why: "« Cci » = copie cachée : chacun reçoit le message sans voir l'adresse des autres. On protège leur vie privée." },
@@ -427,7 +440,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 4, title: "Écrire un e-mail complet", step: 1,
-          consigne: `Écrivez à la médiathèque (<b class="mono">${P.media.email}</b>) pour vous <b>inscrire à l'atelier de jeudi</b>. Mettez votre fille Claire (<b class="mono">${P.claire.email}</b>) <b>en copie</b>.${expert ? ` Ajoutez votre voisin Paul (<b class="mono">${P.paul.email}</b>) en <b>copie cachée</b>.` : ""}`,
+          consigne: { goal: `<b>Écrivez</b> à la médiathèque (<b class="mono">${P.media.email}</b>) pour vous <b>inscrire à l'atelier de jeudi</b>. Mettez votre fille Claire (<b class="mono">${P.claire.email}</b>) <b>en copie</b>.${expert ? ` Ajoutez votre voisin Paul (<b class="mono">${P.paul.email}</b>) en <b>copie cachée</b>.` : ""}`, done: "le message est envoyé, avec un objet clair." },
           help: "Cliquez sur « ✏️ Nouveau message ». Pour la copie, cliquez sur « + Cc / Cci »." });
         const tasks = [{ label: "Cliquez sur <b>✏️ Nouveau message</b>." }, { label: "Remplissez « À » (la médiathèque) et « Cc » (Claire)." + (expert ? " Mettez Paul dans « Cci »." : "") }, { label: "Écrivez un objet clair." }, { label: "Écrivez votre demande, avec « Bonjour » et « Cordialement »." }, { label: "Cliquez sur <b>📤 Envoyer</b>." }];
         const upd = () => { f.panel.innerHTML = tasksHTML(tasks) + `<div class="mk-fb"></div>`; };
@@ -492,7 +505,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 5, title: "Recevoir et télécharger une pièce jointe", step: 0,
-          consigne: "Vous avez reçu une attestation. <b>Ouvrez-la</b>, puis <b>téléchargez-la</b> pour la garder sur l'ordinateur.",
+          consigne: { sit: "Vous avez reçu une attestation par e-mail.", goal: "<b>Ouvrez-la</b>, puis <b>téléchargez-la</b> pour la garder sur l'ordinateur.", done: "le fichier est téléchargé." },
           help: "Ouvrez le message, cliquez sur le document 📕, puis sur « ⬇️ Télécharger »." });
         const tasks = [{ label: "Ouvrez le message de la <b>Caisse des aides</b>." }, { label: "Cliquez sur la pièce jointe <b>attestation_droits.pdf</b>." }, { label: "Cliquez sur <b>⬇️ Télécharger</b>." }];
         const upd = () => { f.panel.innerHTML = tasksHTML(tasks) + `<div class="mk-q-slot"></div>`; };
@@ -521,7 +534,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 5, title: "Envoyer une pièce jointe", step: 1,
-          consigne: "La mairie vous demande un <b>justificatif de domicile de moins de 3 mois</b>. Répondez-lui en joignant le <b>bon fichier</b>.",
+          consigne: { sit: "La mairie vous demande un <b>justificatif de domicile de moins de 3 mois</b>.", goal: "Répondez à la mairie en <b>joignant le bon fichier</b>.", done: "votre réponse est envoyée, avec le bon justificatif." },
           help: "Ouvrez le message de la mairie, cliquez sur « ↩️ Répondre », puis sur « 📎 Joindre un fichier ». Une facture d'électricité récente est un justificatif de domicile." });
         const tasks = [{ label: "Ouvrez le message de la mairie et cliquez sur <b>↩️ Répondre</b>." }, { label: "Cliquez sur <b>📎 Joindre un fichier</b> et choisissez le bon document." }, { label: "Écrivez quelques mots, puis envoyez." }];
         const upd = () => { f.panel.innerHTML = `<div class="mouse-hint">📅 Nous sommes en ${new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}.</div>` + tasksHTML(tasks) + `<div class="mk-fb"></div>`; };
@@ -555,7 +568,7 @@
       }
 
       if (step === 2) {
-        const f = frame(ctx, { level: 5, title: "Les bons réflexes", step: 2, noClient: true, consigne: "Trois questions pour finir." });
+        const f = frame(ctx, { level: 5, title: "Les bons réflexes", step: 2, noClient: true, consigne: { goal: "Répondez aux trois questions pour finir.", done: "vous avez répondu aux trois questions." } });
         inlineQuiz(f.panel, { G, key: "reflex", questions: [
           { q: "Quelle est la différence entre <b>joindre</b> et <b>télécharger</b> ?", choices: ["Joindre = ajouter un fichier à un message que j'envoie ; télécharger = enregistrer sur mon ordinateur un fichier reçu", "C'est la même chose", "Joindre = supprimer un fichier"], ok: 0, why: "On joint pour ENVOYER, on télécharge pour GARDER un fichier reçu." },
           { q: "Un inconnu vous envoie « facture.exe ». Que faites-vous ?", choices: ["Je l'ouvre pour voir", "Je ne l'ouvre pas et je supprime le message", "Je le transfère à mes amis"], ok: 1, why: "« .exe » est un programme : il peut installer un virus. Une vraie facture est un .pdf." },
@@ -607,7 +620,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 7, title: "Le défi de la boîte mail", step: 0, noClient: true,
-          consigne: "Votre boîte mail déborde ! Voici les tâches à accomplir, <b>dans l'ordre que vous voulez</b>. Prenez votre temps." });
+          consigne: { sit: "Votre boîte mail déborde !", goal: "Faites les tâches de la liste, <b>dans l'ordre que vous voulez</b>. Prenez votre temps.", done: "toutes les tâches sont cochées ✅." } });
         f.panel.innerHTML = tasksHTML(T) + `<button type="button" class="primary" data-go>Ouvrir ma boîte mail →</button>`;
         f.panel.querySelector("[data-go]").addEventListener("click", () => ctx.go(1));
         return;
@@ -616,7 +629,7 @@
       if (step === 1) {
         L.done ||= {};
         const f = frame(ctx, { level: 7, title: "Le défi de la boîte mail", step: 1,
-          consigne: "Faites toutes les tâches de la liste. Chaque tâche réussie se coche toute seule ✅.",
+          consigne: { goal: "Faites <b>toutes les tâches</b> de la liste.", done: "chaque tâche est cochée ✅ (elle se coche toute seule)." },
           help: "Pour un message frauduleux : ouvrez-le puis cliquez sur « 🚫 Indésirable ». Attention : ne cliquez sur aucun lien !" });
         const upd = () => {
           const all = T.every(t => L.done[t.id]);
@@ -770,7 +783,7 @@
         const list = ctx.byLevel({ beginner: SENDERS.slice(0, 4), intermediate: SENDERS.slice(0, 5), expert: SENDERS });
         L.s ||= {};
         const f = frame(ctx, { level: 6, title: "Qui m'écrit vraiment ? 🔍", step: 0, noClient: true,
-          consigne: "Le nom affiché peut être un <b>costume</b>. Pour chaque expéditeur, cliquez sur « 👁 Voir l'adresse », puis choisissez <b>✅ Fiable</b> ou <b>🚩 Suspect</b>.",
+          consigne: { info: "Le nom affiché peut être un <b>costume</b> : seule l'adresse dit la vérité.", goal: "Pour chaque expéditeur, cliquez sur <b>« 👁 Voir l'adresse »</b>, puis choisissez <b>✅ Fiable</b> ou <b>🚩 Suspect</b>.", done: "vous avez jugé tous les expéditeurs." },
           help: "Regardez ce qui est écrit APRÈS le @, et surtout la fin. « .gouv.fr » = l'État. Gmail, Hotmail… = jamais une administration." });
         const draw = () => {
           f.panel.innerHTML = reassure + `<div class="sender-grid">${list.map((x, i) => {
@@ -799,7 +812,7 @@
         const list = ctx.byLevel({ beginner: LINKS.slice(0, 5), intermediate: LINKS.slice(0, 6), expert: LINKS });
         L.l ||= {};
         const f = frame(ctx, { level: 6, title: "Où mène ce lien ? 🔗", step: 1, noClient: true,
-          consigne: "Le vrai nom d'un site se trouve <b>juste avant le premier « / »</b>. C'est la <b>fin</b> de ce nom qui compte : le début peut être un déguisement. Pour chaque lien, choisissez <b>✅ Officiel</b> ou <b>🚩 Piège</b>.",
+          consigne: { info: "Le vrai nom d'un site est <b>juste avant le premier « / »</b>. C'est la <b>fin</b> de ce nom qui compte : le début peut être un déguisement.", goal: "Pour chaque lien, choisissez <b>✅ Officiel</b> ou <b>🚩 Piège</b>.", done: "vous avez jugé tous les liens." },
           help: "Exemple : dans https://www.impots.gouv.fr/accueil, le vrai nom est impots.gouv.fr." });
         const draw = () => {
           f.panel.innerHTML = `<div class="url-demo">Exemple : ${urlAnatomy("https://www.impots.gouv.fr/accueil")} <small>→ en vert : le vrai nom du site</small></div>
@@ -826,7 +839,7 @@
         L.mails ||= fraudMails(ctx);
         L.dec ||= {};
         const f = frame(ctx, { level: 6, title: "L'enquête dans la boîte mail 🕵️", step: 2,
-          consigne: "Ouvrez <b>chaque message</b> et posez-vous les 5 questions. Choisissez <b>✅ Normal</b> ou <b>🚩 Une arnaque</b> : une fiche d'enquête vous explique la réponse. Rangez chaque arnaque avec <b>🚫 Indésirable</b>.",
+          consigne: { goal: "Ouvrez <b>chaque message</b> et posez-vous les 5 questions. Choisissez <b>✅ Normal</b> ou <b>🚩 Une arnaque</b>, puis rangez chaque arnaque avec <b>🚫 Indésirable</b>.", done: "tous les messages sont jugés et les arnaques rangées." },
           help: "Cliquez sur « ▾ voir l'adresse » à côté du nom. Posez la souris sur les boutons SANS cliquer pour voir où ils mènent (en bas de la boîte)." });
         const total = L.mails.length;
         const panelFor = m => {
@@ -879,7 +892,7 @@
 
       if (step === 3) {
         const f = frame(ctx, { level: 6, title: "Et si… ? 🆘", step: 3, noClient: true,
-          consigne: "Voici des situations qui font peur. Choisissez ce qu'il faut faire, calmement. Se faire piéger n'est pas une honte : ces escrocs sont des professionnels." });
+          consigne: { info: "Se faire piéger n'est pas une honte : ces escrocs sont des professionnels.", goal: "Pour chaque situation qui fait peur, choisissez ce qu'il faut faire, calmement.", done: "vous avez répondu pour toutes les situations." } });
         inlineQuiz(f.panel, { G, key: "etsi", questions: [
           { q: "Vous avez cliqué sur le lien d'un faux message, mais vous n'avez <b>rien rempli</b>. Que faites-vous ?", choices: ["Je ferme la page et je supprime le message", "J'éteins l'ordinateur et je ne m'en sers plus", "Je remplis quand même, pour voir"], ok: 0, why: "En général, il ne s'est rien passé : le danger, c'est de remplir. On ferme la page, on garde son ordinateur à jour, et on continue sa journée." },
           { q: "Vous avez donné votre <b>numéro de carte bancaire</b> sur un faux site. Que faites-vous ?", choices: ["J'attends de voir mon prochain relevé", "J'appelle ma banque tout de suite pour bloquer la carte", "Je réponds à l'e-mail pour annuler"], ok: 1, why: "Le numéro de la banque est au dos de la carte. Plus on bloque vite, moins l'escroc peut l'utiliser." },

@@ -142,7 +142,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 1, title: "Se connecter à son compte", step: 0,
-          consigne: "Un compte, c'est comme une maison : l'<b>identifiant</b> dit quelle maison, le <b>mot de passe</b> est la clé. Connectez-vous au compte lecteur de Marie avec les informations de son carnet d'exercice.",
+          consigne: { sit: "Vous jouez <b>Marie</b> : ses identifiants d'exercice sont dans le carnet affiché à l'écran.", info: "L'<b>identifiant</b> dit quelle maison, le <b>mot de passe</b> est la clé.", goal: "<b>Connectez-vous</b> au compte lecteur de la médiathèque.", done: "la page « Mon compte » s'affiche." },
           help: "Cliquez sur « Se connecter » en haut du site. Le bouton 👁 permet de vérifier ce que vous avez tapé dans le mot de passe." });
         const tasks = [{ label: "Cliquez sur « 👤 Se connecter », en haut du site." }, { label: "Tapez l'identifiant et le mot de passe du carnet, puis cliquez sur « Se connecter »." }];
         const draw = (x = "") => { f.panel.innerHTML = `${SAFE}<div class="acc-card" style="margin:8px 0">🗂️ <b>Le carnet de Marie</b><span>Identifiant : <code>${ME.email}</code></span><span>Mot de passe : <code>${ME.pw}</code></span></div>${tasksHTML(tasks)}${x}`; };
@@ -174,7 +174,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 1, title: "Mon compte, puis je me déconnecte", step: 1,
-          consigne: "Vous êtes dans le compte de Marie. Lisez la page, répondez aux questions, puis <b>déconnectez-vous</b>." });
+          consigne: { sit: "Vous êtes connecté(e) au compte de Marie.", goal: "Lisez la page, répondez aux questions, puis <b>déconnectez-vous</b>.", done: "vous êtes revenu(e) à la page de connexion." } });
         mountB(ctx, f.host, { start: ACC, onEvent: (type, d, c) => {
           if (type === "action" && d.name === "logout" && L.q1) {
             G.ok("logout", "Se déconnecter"); goPage(c, ACC + "/deconnecte");
@@ -183,14 +183,14 @@
           } else if (type === "action" && d.name === "logout") c.flash("Attendez avant de vous déconnecter : les questions portent sur cette page, qui va disparaître. Répondez-y d'abord, puis cliquez sur « Se déconnecter » 🙂", "info", 3000);
         } });
         quiz(f.panel, { G, key: "acc", questions: [
-          { q: "Combien de documents Marie a-t-elle empruntés ?", choices: ["2", "3", "5"], ok: 1, why: "Le tableau « Mes emprunts » en compte 3 : deux livres et un DVD." },
+          { q: "Combien de documents sont empruntés sur ce compte ?", choices: ["2", "3", "5"], ok: 1, why: "Le tableau « Mes emprunts » en compte 3 : deux livres et un DVD." },
           { q: "Quand faut-il rendre <b>Le Petit Prince</b> ?", choices: ["Le 12", "Le 18", "Le 20"], ok: 0, why: "Le tableau indique : à rendre le 12." }
         ], onDone: () => { L.q1 = true; f.panel.innerHTML = tasksHTML([{ label: "Cliquez sur <b>« 🚪 Se déconnecter »</b>, en haut à droite." }]); } });
         return;
       }
       if (step === 2) {
         const f = frame(ctx, { level: 1, title: "L'ordinateur partagé", step: 2,
-          consigne: "Vous vous installez devant un ordinateur de la médiathèque. Surprise : <b>Gérard, l'usager d'avant, ne s'est pas déconnecté</b> ! Que faites-vous ?",
+          consigne: { sit: "Vous vous installez devant un ordinateur de la médiathèque. <b>Gérard, l'usager d'avant, ne s'est pas déconnecté</b> !", goal: "Choisissez ce qu'il faut faire.", done: "vous avez choisi le bon geste." },
           help: "Les informations de Gérard sont privées. Le bon geste le protège." });
         let done = false;
         f.panel.innerHTML = tasksHTML([{ label: "Protégez le compte de Gérard : trouvez le bon bouton sur le site." }]);
@@ -220,7 +220,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 2, title: "Créer un compte", step: 0,
-          consigne: "Créez le compte lecteur de Marie sur le site de la médiathèque.",
+          consigne: { sit: "Vous jouez <b>Marie</b> : ses identifiants d'exercice sont dans le carnet affiché à l'écran.", goal: "<b>Créez</b> le compte lecteur de Marie sur le site de la médiathèque.", done: "le site annonce qu'un e-mail de confirmation est envoyé." },
           help: "Prenez votre temps : chaque case a son rôle. Les champs avec * sont obligatoires." });
         const tasks = [{ label: "Trouvez la page « Créer un compte »." }, { label: `Remplissez le formulaire : <b>Marie</b> · <b>Dupont</b> · <code>${ME.email}</code>` }, { label: "Inventez un <b>mot de passe d'exercice</b> solide (pas un vrai !), puis retapez-le dans la case « Confirmez »." }, { label: "Acceptez les conditions, puis cliquez sur « Créer mon compte »." }];
         f.panel.innerHTML = SAFE + tasksHTML(tasks);
@@ -256,7 +256,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 2, title: "L'e-mail de confirmation", step: 1,
-          consigne: "Dernière étape : ouvrez l'e-mail de la médiathèque et <b>cliquez sur le lien</b> pour activer le compte." });
+          consigne: { sit: "Dernière étape de l'inscription.", goal: "Ouvrez l'e-mail de la médiathèque et <b>cliquez sur le lien</b> pour activer le compte.", done: "le compte est activé." } });
         const tasks = [{ label: "Trouvez l'e-mail de confirmation de la médiathèque." }, { label: "Ouvrez-le et cliquez sur « Activer mon compte »." }];
         f.panel.innerHTML = tasksHTML(tasks);
         const mails = [
@@ -305,7 +305,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 3, title: "Le simulateur : pourquoi un mot de passe tient", step: 0, noClient: true,
-          consigne: "Un outil mesure la solidité d'un mot de passe : il affiche le <b>temps qu'un logiciel de pirate</b> mettrait à le trouver. Testons des mots de passe que les gens choisissent <u>très souvent</u>. Cliquez sur « Exemple suivant » pour passer au suivant.",
+          consigne: { info: "L'outil affiche le <b>temps qu'un logiciel de pirate</b> mettrait à trouver le mot de passe.", goal: "Testez les mots de passe que les gens choisissent très souvent : cliquez sur <b>« Exemple suivant »</b> pour passer au suivant.", done: "vous avez vu tous les exemples." },
           help: "On ne tape jamais de vrai mot de passe : ici, on observe des exemples." });
         L.i ||= 0;
         const draw = () => {
@@ -323,7 +323,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 3, title: "Les 3 méthodes des pirates", step: 1, noClient: true,
-          consigne: "Les pirates ont trois grandes méthodes. Les connaître, c'est déjà se protéger. Répondez aux questions." });
+          consigne: { info: "Les pirates ont trois grandes méthodes. Les connaître, c'est déjà se protéger.", goal: "Répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "meth", title: `<div class="acc-split" style="margin-bottom:10px"><div>${AN.social.profile(AN.social.JOSIANE, { static: true })}</div><div class="alert">👆 Josiane publie son chien <b>Rex</b>, son année de naissance <b>1952</b>, son petit-fils <b>Lucas</b>… Tout ça peut servir à deviner son mot de passe.</div></div>`, questions: [
           { q: "Un site marchand se fait voler ses mots de passe. Pourquoi est-ce grave si j'utilise <b>le même mot de passe partout</b> ?", choices: ["Ce n'est pas grave", "Les pirates l'essaient automatiquement sur ma messagerie, ma banque…", "Le site me rembourse"], ok: 1, why: "C'est la méthode la plus fréquente : les mots de passe volés sont essayés sur des milliers d'autres sites. Un mot de passe <b>différent par site</b> limite les dégâts." },
           { q: "Quels mots de passe un logiciel essaie-t-il en tout premier ?", choices: ["Les plus courants : 123456, azerty, soleil…", "Les plus longs", "Ceux avec des accents"], ok: 0, why: "Des listes de millions de mots de passe courants circulent. Ils sont testés en quelques secondes." },
@@ -333,7 +333,7 @@
       }
       if (step === 2) {
         const f = frame(ctx, { level: 3, title: "Et le mien ?", step: 2, noClient: true,
-          consigne: "Petit bilan personnel, <b>sans jamais taper votre vrai mot de passe</b> : cochez seulement ce qui est vrai pour vous." });
+          consigne: { info: "<b>Ne tapez jamais votre vrai mot de passe</b>, ici ni ailleurs.", goal: "Petit bilan personnel : <b>cochez seulement ce qui est vrai pour vous</b>.", done: "vous avez coché vos réponses." } });
         const items = [["perso", "Il contient le nom d'un proche ou d'un animal"], ["date", "Il contient une date (naissance, mariage…)"], ["same", "Je l'utilise sur plusieurs sites"], ["short", "Il fait moins de 12 caractères"], ["word", "C'est un seul mot, avec parfois un chiffre au bout"]];
         f.panel.innerHTML = `${SAFE}<div class="acc-checklist">${items.map(([k, t]) => `<label><input type="checkbox" data-k="${k}"> ${t}</label>`).join("")}</div><div class="mk-fb"></div><button type="button" class="primary" data-end>Voir mon bilan →</button>`;
         f.panel.querySelector("[data-end]").addEventListener("click", () => {
@@ -366,7 +366,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 4, title: "Fabriquer une phrase de passe", step: 0, noClient: true,
-          consigne: "La recette : <b>4 mots ou plus, qui n'ont rien à voir avec votre vie</b>, pour faire une petite image farfelue. Exemple : « Trois tomates dansent sous la pluie ! »" });
+          consigne: { info: "La recette : <b>4 mots ou plus, qui n'ont rien à voir avec votre vie</b>, pour faire une petite image farfelue. Exemple : « Trois tomates dansent sous la pluie ! »", goal: "<b>Fabriquez</b> une phrase de passe d'exercice en suivant la recette." } });
         f.panel.innerHTML = `${SAFE}<p>Cliquez sur des mots pour composer une phrase, ou écrivez la vôtre. Puis cliquez sur « Valider ma phrase ✔ ».</p>
           ${WORDS.map(([t, ws]) => `<div style="margin:6px 0"><small><b>${t}</b></small><div class="acc-words">${ws.map(w => `<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div></div>`).join("")}
           <p><input class="acc-phrase" data-phrase placeholder="Votre phrase de passe d'exercice…" autocomplete="off" spellcheck="false"></p>
@@ -392,12 +392,12 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 4, title: "Solide ou fragile ?", step: 1, noClient: true, consigne: "Pour chaque mot de passe, cliquez sur votre réponse : solide ou fragile ?" });
+        const f = frame(ctx, { level: 4, title: "Solide ou fragile ?", step: 1, noClient: true, consigne: { goal: "Pour chaque mot de passe, cliquez sur votre réponse : <b>solide</b> ou <b>fragile</b> ?", done: "vous avez répondu pour tous les mots de passe." } });
         quiz(f.panel, { G, key: "sf", questions: TESTS.map(([p, ok, why]) => ({ q: `<code class="mono" style="font-size:1.3em">${esc(p)}</code>`, choices: ["🔓 Fragile", "🔒 Solide"], ok: ok ? 1 : 0, why: `${why} Un logiciel de pirate le trouve <b>${AN.pw.strength(p).time === "instantanément" ? "instantanément" : "en " + AN.pw.strength(p).time}</b>.` })), onDone: () => ctx.go(2) });
         return;
       }
       if (step === 2) {
-        const f = frame(ctx, { level: 4, title: "Les bonnes habitudes", step: 2, noClient: true, consigne: "Un bon mot de passe, c'est bien. Bien s'en servir, c'est mieux !" });
+        const f = frame(ctx, { level: 4, title: "Les bonnes habitudes", step: 2, noClient: true, consigne: { info: "Un bon mot de passe, c'est bien. Bien s'en servir, c'est mieux !", goal: "Répondez aux questions sur les bonnes habitudes.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "hab", questions: [
           { q: "J'ai une super phrase de passe. Je l'utilise…", choices: ["Partout, comme ça je ne l'oublie pas", "Pour un seul compte : un mot de passe différent par site"], ok: 1, why: "Si un site se fait voler ses mots de passe, les pirates essaieront cette phrase partout. Le niveau 5 montre comment tout retenir sans effort : le coffre-fort." },
           { q: "Où noter mes mots de passe ?", choices: ["Sur un post-it collé à l'écran", "Dans un carnet rangé chez moi, ou dans le coffre-fort du navigateur ou du téléphone", "Dans un e-mail envoyé à moi-même"], ok: 1, why: "Un carnet à la maison, c'est très bien (pas dans le sac avec le téléphone !). Le coffre-fort numérique, c'est encore plus pratique." },
@@ -422,7 +422,7 @@
       if (step > 0 && step < 3 && !L.plat) step = 0;
       if (step === 0) {
         const f = frame(ctx, { level: 5, title: "Le coffre-fort à mots de passe", step: 0, noClient: true,
-          consigne: "Un <b>coffre-fort à mots de passe</b> retient tout à votre place : il <b>invente</b> des mots de passe solides, les <b>enregistre</b> et les <b>remplit</b> tout seul. Vous n'avez plus qu'une seule clé à connaître : celle de votre compte Google ou Apple, ou le code de votre téléphone." });
+          consigne: { info: "Le <b>coffre-fort à mots de passe</b> <b>invente</b> des mots de passe solides, les <b>enregistre</b> et les <b>remplit</b> tout seul. Il ne reste qu'une clé à connaître : celle de votre compte Google ou Apple, ou le code du téléphone.", goal: "Répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         f.panel.innerHTML = `<p><b>Sur quel appareil voulez-vous vous entraîner ?</b></p><div class="acc-choice">
           <button type="button" data-p="pc"><span>💻</span><b>Sur ordinateur</b><small>Comme avec Chrome (le gestionnaire de mots de passe Google)</small></button>
           <button type="button" data-p="ios"><span>📱</span><b>Sur iPhone</b><small>Comme avec l'app « Mots de passe » d'Apple</small></button></div>
@@ -434,7 +434,7 @@
       /* ---------- Ordinateur ---------- */
       if (pc && step === 1) {
         const f = frame(ctx, { level: 5, title: "💻 Le mot de passe suggéré", step: 1,
-          consigne: "Marie s'inscrit à la piscine. Laissez le navigateur <b>inventer</b> le mot de passe, puis <b>enregistrez-le</b> dans le coffre-fort.",
+          consigne: { sit: "Vous jouez Marie, qui s'inscrit à la piscine sur l'ordinateur.", goal: "Laissez le navigateur <b>inventer</b> le mot de passe, puis <b>enregistrez-le</b> dans le coffre-fort.", done: "l'inscription est faite et le mot de passe est enregistré." },
           help: "Cliquez dans la case « Mot de passe » : une petite fenêtre apparaît sous la barre d'adresse." });
         const tasks = [{ label: "Cliquez dans la case <b>Mot de passe</b>." }, { label: "Choisissez <b>« Utiliser le mot de passe suggéré »</b>." }, { label: "Cliquez sur <b>« Créer mon compte »</b>, puis <b>enregistrez</b> le mot de passe." }];
         const draw = () => { f.panel.innerHTML = tasksHTML(tasks); };
@@ -468,7 +468,7 @@
       }
       if (pc && step === 2) {
         const f = frame(ctx, { level: 5, title: "💻 Reconnexion et coffre-fort", step: 2,
-          consigne: "Une semaine plus tard, Marie revient sur le site de la piscine. Elle ne se souvient pas du mot de passe… mais le coffre-fort, si !",
+          consigne: { sit: "Une semaine plus tard, vous revenez sur le site de la piscine. Vous ne vous souvenez pas du mot de passe… mais le coffre-fort, si !", goal: "<b>Connectez-vous</b> en laissant le coffre-fort remplir, puis retrouvez le mot de passe dans le coffre-fort.", done: "toutes les étapes sont cochées ✅." },
           help: "Cliquez dans la case « Adresse e-mail » : le navigateur propose le compte enregistré. Pour voir un mot de passe enregistré : la clé 🔑 en haut à droite." });
         const tasks = [{ label: "Cliquez dans la case <b>Adresse e-mail</b> et choisissez le compte proposé." }, { label: "Cliquez sur <b>« Se connecter »</b>." }, { label: "Ouvrez le coffre-fort (la clé <b>🔑</b> en haut) et affichez le mot de passe de la piscine avec le code <code>2580</code>." }];
         const draw = (x = "") => { f.panel.innerHTML = `<div class="acc-card">💻 Code de l'ordinateur d'exercice : <code>2580</code></div>${tasksHTML(tasks)}${x}`; };
@@ -510,9 +510,9 @@
       /* ---------- iPhone ---------- */
       if (!pc && (step === 1 || step === 2)) {
         const f = frame(ctx, step === 1 ? { level: 5, title: "📱 Le mot de passe fort", step: 1,
-          consigne: "Sur son iPhone, Marie s'inscrit dans l'appli de la piscine. Laissez le téléphone <b>inventer</b> le mot de passe : il l'enregistre tout seul.",
+          consigne: { sit: "Vous jouez Marie, qui s'inscrit dans l'appli de la piscine, sur son iPhone.", goal: "Laissez le téléphone <b>inventer</b> le mot de passe : il l'enregistre tout seul.", done: "l'inscription est faite." },
           help: "Touchez la case « Mot de passe » sur l'écran du téléphone." } : { level: 5, title: "📱 L'app « Mots de passe »", step: 2,
-          consigne: "Marie veut retrouver le mot de passe de la piscine. Ouvrez l'app <b>« Mots de passe »</b> du téléphone.",
+          consigne: { sit: "Vous voulez retrouver le mot de passe de la piscine.", goal: "Ouvrez l'appli <b>« Mots de passe »</b> du téléphone et trouvez-le.", done: "le mot de passe de la piscine s'affiche." },
           help: "Revenez à l'écran d'accueil du téléphone (la barre en bas), puis touchez l'icône 🔑." });
         const tasks = step === 1 ? [{ label: "Touchez la case <b>Mot de passe</b> dans l'appli." }, { label: "Choisissez <b>« Utiliser le mot de passe fort »</b>." }, { label: "Touchez <b>« S'inscrire »</b>." }]
           : [{ label: "Ouvrez l'app <b>🔑 Mots de passe</b>." }, { label: "Déverrouillez avec <b>Face ID</b> (votre visage)." }, { label: "Ouvrez <b>piscine-valbourg.fr</b> et affichez le mot de passe." }];
@@ -557,7 +557,7 @@
         return;
       }
       if (step === 3) {
-        const f = frame(ctx, { level: 5, title: "Le coffre-fort : les questions qu'on se pose", step: 3, noClient: true, consigne: "Répondez aux questions que tout le monde se pose sur le coffre-fort." });
+        const f = frame(ctx, { level: 5, title: "Le coffre-fort : les questions qu'on se pose", step: 3, noClient: true, consigne: { goal: "Répondez aux questions que tout le monde se pose sur le coffre-fort.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "vq", questions: [
           { q: "Avec un coffre-fort, combien de mots de passe dois-je retenir ?", choices: ["Tous", "Un seul : celui du compte Google ou Apple (et le code du téléphone ou de l'ordinateur)", "Aucun"], ok: 1, why: "Le coffre-fort retient tout le reste. Ce seul mot de passe doit donc être <b>très solide</b> : une phrase de passe !" },
           { q: "Je perds mon téléphone. Est-ce que mes mots de passe sont perdus ?", choices: ["Oui, tout est perdu", "Non : ils sont sauvegardés dans mon compte Google ou Apple, et je les retrouve sur un nouvel appareil"], ok: 1, why: "Ils sont synchronisés avec votre compte. Sur un nouveau téléphone, on se connecte à son compte et tout revient." },
@@ -581,7 +581,7 @@
       const mkPhone = (el, onEvent) => { L.phone?.destroy(); L.phone = AN.phone.create(el, { onEvent }); if (!L.hookedP) { L.hookedP = true; ctx.onCleanup(() => L.phone?.destroy()); } return L.phone; };
       if (step === 0) {
         const f = frame(ctx, { level: 6, title: "La double sécurité : le code par SMS", step: 0,
-          consigne: "Marie se connecte à sa banque. Après le mot de passe, la banque envoie un <b>code par SMS</b> : c'est une <b>deuxième clé</b>. Même si un pirate avait le mot de passe, il n'aurait pas le téléphone !",
+          consigne: { sit: "Vous jouez Marie, qui se connecte à sa banque.", info: "Après le mot de passe, la banque envoie un <b>code par SMS</b> : c'est une <b>deuxième clé</b>. Un pirate qui aurait le mot de passe n'aurait pas le téléphone.", goal: "<b>Connectez-vous</b> : tapez le mot de passe, puis le code reçu par SMS.", done: "l'espace bancaire s'affiche." },
           help: "Le SMS arrive sur le téléphone, à droite. Touchez la notification pour le lire." });
         const tasks = [{ label: "Cliquez sur <b>« Se connecter »</b> (les identifiants d'exercice sont déjà remplis)." }, { label: "Lisez le <b>code</b> reçu par SMS sur le téléphone." }, { label: "Tapez ce code sur le site de la banque." }];
         const draw = () => { f.panel.innerHTML = tasksHTML(tasks); };
@@ -607,7 +607,7 @@
       }
       if (step === 1) {
         const f = frame(ctx, { level: 6, title: "Le faux conseiller", step: 1,
-          consigne: "Le lendemain, le téléphone de Marie sonne. Le numéro affiché ressemble à celui de sa banque… Décrochez et écoutez bien.",
+          consigne: { sit: "Le lendemain, le téléphone sonne. Le numéro ressemble à celui de la banque…", goal: "<b>Décrochez</b>, écoutez bien, et choisissez quoi répondre.", done: "vous avez réagi au faux conseiller." },
           help: "Lisez bien les SMS qui arrivent pendant l'appel : ils disent à quoi sert le code." });
         f.panel.innerHTML = tasksHTML([{ label: "Touchez « Répondre », écoutez, puis choisissez votre réponse." }]);
         const [, pEl] = split(f);
@@ -634,7 +634,7 @@
         return;
       }
       if (step === 2) {
-        const f = frame(ctx, { level: 6, title: "Ce SMS, j'en fais quoi ?", step: 2, noClient: true, consigne: "Un code arrive par SMS. Selon la situation, le bon geste change. Choisissez le bon geste." });
+        const f = frame(ctx, { level: 6, title: "Ce SMS, j'en fais quoi ?", step: 2, noClient: true, consigne: { info: "Selon la situation, le bon geste change.", goal: "Un code arrive par SMS : pour chaque situation, choisissez le <b>bon geste</b>.", done: "vous avez répondu pour toutes les situations." } });
         quiz(f.panel, { G, key: "smsq", questions: [
           { q: "« Votre code de connexion : 482913 ». Vous êtes en train de vous connecter à votre banque. Que faites-vous ?", choices: ["Je le tape sur le site de la banque", "Je le transfère à ma fille", "Je l'ignore"], ok: 0, why: "C'est vous qui vous connectez : le code se tape sur le site, et nulle part ailleurs." },
           { q: "Le même SMS arrive… alors que vous ne faites <b>rien</b>. Que faites-vous ?", choices: ["Je le tape quelque part pour voir", "Quelqu'un essaie d'entrer dans mon compte : je change mon mot de passe", "Je réponds au SMS"], ok: 1, why: "Le pirate a sans doute votre mot de passe, mais pas votre téléphone : le code l'a bloqué. Changez vite ce mot de passe." },
@@ -655,9 +655,9 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 7, title: "Mot de passe oublié : pas de panique", step: 0,
-          consigne: "Marie a oublié son mot de passe de la médiathèque. Pas besoin de deviner : il y a un lien prévu pour ça.",
+          consigne: { sit: "Vous jouez Marie, qui a oublié son mot de passe de la médiathèque.", info: "Pas besoin de deviner : un lien est prévu pour ça.", goal: "Trouvez et cliquez sur le lien <b>« Mot de passe oublié ? »</b>.", done: "le site annonce l'envoi d'un e-mail." },
           help: "Sous le bouton « Se connecter », cherchez le petit lien." });
-        const tasks = [{ label: "Cliquez sur <b>« Mot de passe oublié ? »</b>." }, { label: `Tapez l'adresse e-mail de Marie (<code>${ME.email}</code>) et envoyez.` }];
+        const tasks = [{ label: "Cliquez sur <b>« Mot de passe oublié ? »</b>." }, { label: `Tapez l'adresse e-mail du carnet (<code>${ME.email}</code>) et envoyez.` }];
         const draw = () => { f.panel.innerHTML = tasksHTML(tasks); };
         draw();
         let guesses = 0;
@@ -678,7 +678,7 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 7, title: "L'e-mail de réinitialisation", step: 1, consigne: "Ouvrez l'e-mail de la médiathèque et cliquez sur le lien. (Il n'est valable que 30 minutes !)" });
+        const f = frame(ctx, { level: 7, title: "L'e-mail de réinitialisation", step: 1, consigne: { info: "Le lien n'est valable que <b>30 minutes</b>.", goal: "Ouvrez l'e-mail de la médiathèque et <b>cliquez sur le lien</b>.", done: "la page « Nouveau mot de passe » s'affiche." } });
         f.panel.innerHTML = tasksHTML([{ label: "Ouvrez l'e-mail et cliquez sur <b>« Choisir un nouveau mot de passe »</b>." }]);
         L.client?.destroy();
         L.client = AN.mail.client(f.host, { me: { name: "Marie Dupont", email: ME.email }, big: ctx.demo, features: { compose: false, reply: false, replyAll: false, forward: false, search: false }, mails: [
@@ -692,7 +692,7 @@
         return;
       }
       if (step === 2) {
-        const f = frame(ctx, { level: 7, title: "Un nouveau mot de passe", step: 2, consigne: "Choisissez un nouveau mot de passe d'exercice, solide, et confirmez-le.", help: "Une phrase de 4 mots ou plus, comme au niveau 4 !" });
+        const f = frame(ctx, { level: 7, title: "Un nouveau mot de passe", step: 2, consigne: { goal: "Choisissez un <b>nouveau mot de passe</b> d'exercice, solide, et confirmez-le.", done: "le site confirme le changement." }, help: "Une phrase de 4 mots ou plus, comme au niveau 4 !" });
         f.panel.innerHTML = SAFE;
         let first = true;
         mountB(ctx, f.host, { start: ACC + "/nouveau-mot-de-passe", onEvent: (type, d, c) => {
@@ -708,7 +708,7 @@
         return;
       }
       if (step === 3) {
-        const f = frame(ctx, { level: 7, title: "Mon compte est-il piraté ?", step: 3, noClient: true, consigne: "Les signes qui doivent alerter… et les bons gestes, calmement." });
+        const f = frame(ctx, { level: 7, title: "Mon compte est-il piraté ?", step: 3, noClient: true, consigne: { info: "Des signes doivent alerter… et il existe de bons gestes, à faire calmement.", goal: "Répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "hack", questions: [
           { q: "Vous recevez « Nouvelle connexion depuis un appareil inconnu » alors que ce n'est pas vous. Que faire ?", choices: ["Rien, c'est sûrement une erreur", "Je change tout de suite mon mot de passe, en allant moi-même sur le site", "Je clique sur le lien de l'e-mail"], ok: 1, why: "On va soi-même sur le site (pas par le lien de l'e-mail, qui pourrait être un piège) et on change le mot de passe." },
           { q: "Vos amis reçoivent de votre part des messages bizarres que vous n'avez pas écrits. Que faites-vous ?", choices: ["Mon compte est sans doute piraté : je change le mot de passe et je préviens mes contacts", "Ce n'est pas grave"], ok: 0, why: "C'est un signe classique. Changez le mot de passe, activez le code par SMS, et prévenez vos contacts de ne pas cliquer." },
@@ -738,14 +738,14 @@
       if (step > 0 && !L.pick) step = 0;
       if (step === 0) {
         const f = frame(ctx, { level: 8, title: "Mission réelle : choisissez votre mission", step: 0, noClient: true,
-          consigne: "Cette fois, sur le <b>vrai Internet</b>, avec le vrai navigateur. Mission d'observation : on regarde, <b>on ne se connecte pas</b>." });
+          consigne: { sit: "Cette fois, sur le <b>vrai Internet</b>, avec le vrai navigateur.", goal: "Choisissez votre mission d'<b>observation</b> : on regarde, <b>on ne se connecte pas</b>.", done: "vous avez choisi une mission." } });
         f.panel.innerHTML = `<div class="nv-pick">${REAL.map(r => `<button type="button" data-pick="${r.id}"><b>${r.icon} ${r.title}</b><span>${r.task}</span></button>`).join("")}</div>`;
         f.panel.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { L.pick = REAL.find(r => r.id === b.dataset.pick); ctx.go(1); }));
         return;
       }
       const r = L.pick;
       if (step === 1) {
-        const f = frame(ctx, { level: 8, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: "Lisez la mission en entier, puis suivez les étapes." });
+        const f = frame(ctx, { level: 8, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: { goal: "Lisez la mission <b>en entier</b>, puis suivez les étapes." } });
         f.panel.innerHTML = `<div class="nv-mission"><h3>🎯 ${r.task}</h3><p>Puis, <b>sans vous connecter</b>, observez la page de connexion :</p>
             <ol><li>Peut-on se connecter avec <b>FranceConnect</b> ? (un bouton « S'identifier avec FranceConnect »)</li><li>Quel est le <b>texte exact</b> du lien quand on a oublié son mot de passe ?</li><li>Quelle est l'<b>adresse</b> de la page (dans la barre d'adresse) ?</li></ol></div>
           <ol class="nv-steps"><li>Ouvrez un <b>nouvel onglet</b> : <kbd>Ctrl</kbd> + <kbd>T</kbd>. Ne fermez pas l'atelier !</li><li>Tapez l'adresse${r.site ? ` <b>${r.site}</b>` : ""}, ou cherchez-la. Vérifiez le <b>vrai nom</b> du site.</li><li>Cliquez sur le bouton de connexion, et <b>observez seulement</b>.</li><li>Revenez ici par l'onglet <b>« Atelier numérique »</b>.</li></ol>
@@ -756,7 +756,7 @@
         return;
       }
       if (step === 2) {
-        const f = frame(ctx, { level: 8, title: `${r.icon} Mes observations`, step: 2, noClient: true, consigne: `Rappel : ${r.task}` });
+        const f = frame(ctx, { level: 8, title: `${r.icon} Mes observations`, step: 2, noClient: true, consigne: { goal: `Rappel : ${r.task}` } });
         f.panel.innerHTML = `<div class="nv-real">
           <fieldset class="nv-check"><legend><b>🔵 FranceConnect est-il proposé ?</b></legend>${["Oui", "Non", "Je n'ai pas trouvé"].map(x => `<label><input type="radio" name="fc" value="${x}"> ${x}</label>`).join("")}</fieldset>
           <label>🔑 Le texte exact du lien « mot de passe oublié »<input type="text" data-f="forgot" placeholder="exemple : Mot de passe oublié ?" autocomplete="off"></label>

@@ -191,7 +191,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 1, title: "Taper l'adresse d'un site", step: 0,
-          consigne: `Voici un navigateur. Allez sur le site de la médiathèque en tapant son adresse : <code class="mono">${MED}</code>. C'est réussi quand la page de la médiathèque s'affiche.`,
+          consigne: { goal: `Allez sur le site de la médiathèque en <b>tapant son adresse</b> dans la barre d'adresse : <code class="mono">${MED}</code>`, done: "la page de la médiathèque s'affiche." },
           help: "Cliquez dans la grande barre en haut (la barre d'adresse), tapez l'adresse, puis appuyez sur la touche Entrée." });
         const tasks = [{ label: "Cliquez dans la <b>barre d'adresse</b>, tout en haut." }, { label: `Tapez <code class="mono">${MED}</code> puis appuyez sur <kbd>Entrée</kbd>.` }];
         const draw = () => { f.panel.innerHTML = tasksHTML(tasks); };
@@ -221,7 +221,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 1, title: "Trouver une information sur un site", step: 1,
-          consigne: "Sur le site de la médiathèque, trouvez les <b>horaires d'ouverture</b>.",
+          consigne: { goal: "Sur le site de la médiathèque, trouvez les <b>horaires d'ouverture</b>.", done: "la page des horaires s'affiche." },
           help: "Regardez le menu en haut du site (la bande violette) : chaque mot est un lien." });
         f.panel.innerHTML = tasksHTML([{ label: "Cliquez sur <b>Horaires</b> dans le menu du site." }]);
         let asked = false;
@@ -241,7 +241,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 1, title: "Passer d'un site à l'autre", step: 2,
-          consigne: "Depuis le site de la médiathèque, allez sur le site de la <b>mairie</b> en cliquant sur un lien.",
+          consigne: { goal: "Depuis le site de la médiathèque, allez sur le site de la <b>mairie</b> en cliquant sur un lien.", done: "le site de la mairie s'affiche." },
           help: "Un lien est souvent souligné ou en couleur. Quand la souris passe dessus, l'adresse s'affiche en bas du navigateur." });
         const tasks = [{ label: "Ouvrez la page <b>Liens utiles</b> de la médiathèque." }, { label: "Cliquez sur le lien vers le <b>site de la mairie</b>." }];
         f.panel.innerHTML = tasksHTML(tasks);
@@ -273,7 +273,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 2, title: "Précédent, suivant, actualiser", step: 0,
-          consigne: "Les flèches en haut à gauche permettent de <b>revenir en arrière</b> ou d'<b>aller en avant</b>, comme les pages d'un livre. Suivez les étapes une par une.",
+          consigne: { info: "Les flèches en haut à gauche permettent de <b>revenir en arrière</b> ou d'<b>aller en avant</b>, comme les pages d'un livre.", goal: "Suivez les étapes <b>une par une</b>.", done: "toutes les étapes sont cochées ✅." },
           help: "← = page précédente · → = page suivante · ⟳ = actualiser (recharger la page)." });
         const tasks = [
           { id: "agenda", label: "Cliquez sur <b>Agenda</b> dans le menu du site." },
@@ -308,7 +308,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 2, title: "Les onglets", step: 1,
-          consigne: "Un <b>onglet</b>, c'est comme un intercalaire dans un classeur : plusieurs sites ouverts en même temps, dans la même fenêtre.",
+          consigne: { info: "Un <b>onglet</b>, c'est comme un intercalaire dans un classeur : plusieurs sites ouverts dans la même fenêtre.", goal: "Suivez les étapes une par une.", done: "toutes les étapes sont cochées ✅." },
           help: "Le bouton ＋ est à droite des onglets. Pour fermer un onglet : la petite croix ✕ sur l'onglet." });
         const tasks = [
           { id: "new", label: "Ouvrez un <b>nouvel onglet</b> avec le bouton <b>＋</b>." },
@@ -347,7 +347,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 2, title: "Les favoris", step: 2,
-          consigne: "Les <b>favoris</b> gardent l'adresse d'un site qu'on aime : un clic, et on y retourne, sans rien taper.",
+          consigne: { info: "Les <b>favoris</b> gardent l'adresse d'un site : un clic, et on y retourne, sans rien taper.", goal: "Suivez les étapes une par une.", done: "toutes les étapes sont cochées ✅." },
           help: "L'étoile ☆ est au bout de la barre d'adresse. Les favoris s'affichent juste en dessous." });
         const tasks = [
           { id: "star", label: "Ajoutez la médiathèque à vos favoris en cliquant sur l'étoile <b>☆</b>." },
@@ -387,7 +387,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 3, title: "Choisir ses mots-clés", step: 0, noClient: true,
-          consigne: "Un moteur de recherche fonctionne avec des <b>mots-clés</b> : quelques mots importants, pas besoin de faire une phrase." });
+          consigne: { info: "Un moteur de recherche fonctionne avec des <b>mots-clés</b> : quelques mots importants, pas une phrase.", goal: "Pour chaque question, choisissez les <b>meilleurs mots-clés</b>.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "kw", title: `<div class="alert good">💡 La recette : <b>quoi</b> + <b>où</b> (+ <b>quand</b>). Exemple : <b>horaires piscine Valbourg</b></div>`, questions: [
           { q: "Vous cherchez les horaires de la <b>piscine de Valbourg</b>. Quelle est la meilleure recherche ?", choices: ["Bonjour, je voudrais savoir à quelle heure ouvre la piscine s'il vous plaît", "horaires piscine Valbourg", "piscine"], ok: 1, why: "Les mots importants suffisent : <b>horaires</b> (quoi), <b>piscine</b>, <b>Valbourg</b> (où). « piscine » tout seul donnerait des piscines du monde entier." },
           { q: "Vous voulez une <b>recette de soupe de potiron</b>. Quelle recherche ?", choices: ["recette soupe potiron", "soupe", "comment on fait à manger"], ok: 0, why: "<b>recette soupe potiron</b> : trois mots précis, et le moteur trouve exactement ce qu'il faut." },
@@ -423,12 +423,12 @@
         } });
       };
 
-      if (step === 1) return searchStep({ key: "pharma", title: "Trouver la pharmacie de garde", consigne: "Nous sommes dimanche. Cherchez quelle <b>pharmacie de garde</b> est ouverte à Valbourg.",
+      if (step === 1) return searchStep({ key: "pharma", title: "Trouver la pharmacie de garde", consigne: { sit: "Nous sommes dimanche.", goal: "Cherchez quelle <b>pharmacie de garde</b> est ouverte à Valbourg.", done: "vous avez trouvé la pharmacie de garde." },
         need: ["pharmacie", "garde"], target: MAIRIE + "/pharmacies-de-garde", ad: "www.pharma-promo-valbourg.com",
         qs: [{ q: "Quelle pharmacie est de garde <b>ce dimanche</b> ?", choices: ["Pharmacie du Centre", "Pharmacie des Tilleuls", "Pharma Promo"], ok: 1, why: "La page de la mairie indique : ce dimanche, <b>Pharmacie des Tilleuls</b>, 8 place du Marché." },
              { q: "Et la nuit, quel numéro appeler ?", choices: ["Le 3237", "Le 17", "Le numéro de la mairie"], ok: 0, why: "Le <b>3237</b> donne la pharmacie de garde la plus proche." }],
         next: () => ctx.go(2) });
-      if (step === 2) return searchStep({ key: "dech", title: "Les horaires de la déchetterie", consigne: "Vous voulez apporter un vieux meuble samedi. Cherchez les <b>horaires de la déchetterie</b> de Valbourg.",
+      if (step === 2) return searchStep({ key: "dech", title: "Les horaires de la déchetterie", consigne: { sit: "Vous voulez apporter un vieux meuble samedi.", goal: "Cherchez les <b>horaires de la déchetterie</b> de Valbourg.", done: "vous avez trouvé les horaires." },
         need: ["dech"], say: "déchetterie", target: MAIRIE + "/dechetterie",
         qs: [{ q: "Le <b>samedi</b>, quels sont les horaires de la déchetterie ?", choices: ["De 14 h à 18 h seulement", "De 9 h à 12 h et de 14 h à 18 h", "Elle est fermée"], ok: 1, why: "Le tableau de la déchetterie indique, le samedi : 9 h – 12 h et 14 h – 18 h. Lisez bien la ligne du jour qui vous intéresse." }],
         next: () => finish(ctx, G, { key: "nav_search", label: "Je sais faire une recherche sur Internet", intro: "Vous savez choisir vos mots-clés, lancer une recherche et ouvrir le résultat qui répond à votre question." }) });
@@ -447,7 +447,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 4, title: "Trouver le site officiel", step: 0,
-          consigne: "Vous devez renouveler votre <b>passeport</b>. La recherche est faite : ouvrez le <b>site officiel</b> pour faire la pré-demande (elle est <b>gratuite</b>).",
+          consigne: { sit: "Vous devez renouveler votre <b>passeport</b>. La recherche est déjà faite.", goal: "Ouvrez le <b>site officiel</b> pour faire la pré-demande (elle est <b>gratuite</b>).", done: "le site officiel s'affiche." },
           help: "Lisez au-dessus de chaque résultat : le mot « Sponsorisé » et le nom du site. Les sites de l'État finissent par .gouv.fr." });
         f.panel.innerHTML = tasksHTML([{ label: "Ouvrez le site officiel de la pré-demande de passeport." }]);
         mount(ctx, f.host, { start: `${B().RESULTS}?q=renouveler passeport`, onEvent: (type, d, c) => {
@@ -473,7 +473,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 4, title: "Annonce ou site officiel ?", step: 1, noClient: true,
-          consigne: "Pour chaque résultat, dites ce que c'est. Regardez bien : le mot « Sponsorisé » et le <b>nom du site</b>." });
+          consigne: { info: "Regardez bien le mot « Sponsorisé » et le <b>nom du site</b>.", goal: "Pour chaque résultat, dites ce que c'est : <b>annonce</b> ou <b>site officiel</b> ?", done: "vous avez répondu pour tous les résultats." } });
         const card = url => { const e = INDEX.find(x => x.url === url); return `<div class="ct-results">${B().resultHTML(e)}</div>`; };
         const C = ["📢 Une annonce (publicité)", "🇫🇷 Le site officiel", "💬 Des avis de particuliers"];
         quiz(f.panel, { G, key: "kind", questions: [
@@ -487,7 +487,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 4, title: "À vous de chercher", step: 2,
-          consigne: "Prenez <b>rendez-vous à la mairie de Valbourg</b> pour une carte d'identité : faites la recherche, choisissez le bon site, puis un créneau.",
+          consigne: { goal: "Prenez <b>rendez-vous à la mairie de Valbourg</b> pour une carte d'identité : faites la recherche, choisissez le bon site, puis un créneau.", done: "le rendez-vous est confirmé." },
           help: "Mots-clés possibles : rendez-vous carte identité Valbourg. Puis évitez les annonces « Sponsorisé »." });
         const tasks = [{ label: "Faites la recherche." }, { label: "Ouvrez le site <b>officiel</b> de la mairie." }, { label: "Choisissez un créneau." }];
         const draw = () => { f.panel.innerHTML = tasksHTML(tasks); };
@@ -541,7 +541,7 @@
         const ids = Object.keys(CLUES);
         L.found ||= new Set();
         const f = frame(ctx, { level: 5, title: "L'enquête : trouvez les 6 indices", step: 0,
-          consigne: "Ce site prétend être celui des impôts. Cliquez sur tout ce qui vous paraît <b>suspect</b> : dans la page, mais aussi <b>en haut, dans la barre d'adresse</b>. Le compteur indique combien d'indices vous avez trouvés. À la fin, cliquez sur « J'ai fini ».",
+          consigne: { sit: "Ce site prétend être celui des impôts.", goal: "Cliquez sur tout ce qui vous paraît <b>suspect</b> : dans la page, et aussi <b>en haut, dans la barre d'adresse</b>. Le compteur montre combien d'indices vous avez trouvés.", done: "vous avez cliqué sur « J'ai fini »." },
           help: "Regardez : le nom du site (en gras dans la barre d'adresse), ce qui est écrit juste devant, le logo, l'orthographe, ce qu'on vous presse de faire, ce qu'on vous demande." });
         const draw = (last) => {
           f.panel.innerHTML = `<div class="mk-spot-count"><b>${L.found.size}</b> / ${ids.length} indices trouvés · <button type="button" class="secondary" data-done>J'ai fini ✔</button></div>
@@ -579,7 +579,7 @@
         L.vi ||= 0;
         const v = VOTES[L.vi];
         const f = frame(ctx, { level: 5, title: "Vrai ou faux site ?", step: 1,
-          consigne: `Site ${L.vi + 1} sur ${VOTES.length} : regardez la barre d'adresse et la page. Vrai site ou faux site ?`,
+          consigne: { goal: `Site ${L.vi + 1} sur ${VOTES.length} : regardez la <b>barre d'adresse</b> et la page. <b>Vrai</b> site ou <b>faux</b> site ?` },
           help: "Lisez le vrai nom du site, en gras dans la barre d'adresse. Le cadenas 🔒 ne suffit pas !" });
         f.panel.innerHTML = `<div class="choice-stack mk-quiz inline"><button type="button" class="secondary" data-v="1">✅ Vrai site</button><button type="button" class="secondary" data-v="0">🚩 Faux site</button></div><div class="mk-fb"></div>`;
         f.panel.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
@@ -595,7 +595,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 5, title: "Le cadenas 🔒", step: 2, noClient: true,
-          consigne: "Le cadenas veut dire « connexion <b>chiffrée</b> » : ce que vous tapez voyage sous enveloppe fermée. Mais il ne dit <b>pas</b> si le site est honnête." });
+          consigne: { info: "Le cadenas veut dire « connexion <b>chiffrée</b> » : ce que vous tapez voyage sous enveloppe fermée. Mais il ne dit <b>pas</b> si le site est honnête.", goal: "Répondez aux questions.", done: "vous avez répondu à toutes les questions." } });
         quiz(f.panel, { G, key: "lock", questions: [
           { q: "Un site a un cadenas 🔒. Cela veut dire…", choices: ["Que le site est officiel et sans danger", "Que la connexion est chiffrée, rien de plus", "Que la police a vérifié le site"], ok: 1, why: "Le cadenas protège le <b>trajet</b> des informations. Les escrocs peuvent en avoir un aussi : il faut toujours lire le vrai nom du site." },
           { q: "Devant l'adresse, il est écrit « ⚠️ Non sécurisé ». Je peux…", choices: ["Taper ma carte bancaire, si le site est joli", "Lire la page, mais ne rien taper de personnel", "Rien du tout, mon ordinateur est infecté"], ok: 1, why: "Lire n'est pas dangereux. Mais on n'y tape <b>jamais</b> de mot de passe ni de carte bancaire." },
@@ -617,7 +617,7 @@
 
       if (step === 0) {
         const f = frame(ctx, { level: 6, title: "La fausse alerte virus", step: 0,
-          consigne: "Vous cherchez une recette de tarte aux pommes… Cliquez sur <b>« Voir la recette »</b>. Et s'il se passe quelque chose d'inquiétant : <b>pas de panique</b>, on va voir ensemble quoi faire.",
+          consigne: { sit: "Vous cherchez une recette de tarte aux pommes…", goal: "Cliquez sur <b>« Voir la recette »</b>. Si quelque chose d'inquiétant se passe : <b>pas de panique</b>, faites les bons gestes.", done: "la fausse alerte est fermée." },
           help: "La touche Échap (Esc) est tout en haut à gauche du clavier." });
         const tasks = [{ id: "open", label: "Cliquez sur « Voir la recette de la tarte aux pommes »." }];
         const T = id => tasks.find(t => t.id === id);
@@ -651,7 +651,7 @@
 
       if (step === 1) {
         const f = frame(ctx, { level: 6, title: "Cookies et fenêtres surgissantes", step: 1,
-          consigne: "Sur beaucoup de sites, des fenêtres s'ouvrent par-dessus la page. Fermez-les calmement, puis trouvez <b>la météo de demain</b>.",
+          consigne: { sit: "Des fenêtres s'ouvrent par-dessus la page.", goal: "<b>Fermez-les calmement</b>, puis trouvez <b>la météo de demain</b>.", done: "la météo de demain s'affiche." },
           help: "La croix ✕ en haut à droite d'une fenêtre la ferme. Pour les cookies, on a le droit de « Tout refuser » : le site marche pareil." });
         const tasks = [{ id: "popup", label: "Fermez la fenêtre « Félicitations » avec sa croix <b>✕</b>." }, { id: "cookie", label: "Répondez au bandeau des <b>cookies</b>, en bas." }];
         const T = id => tasks.find(t => t.id === id);
@@ -683,7 +683,7 @@
 
       if (step === 2) {
         const f = frame(ctx, { level: 6, title: "Et si… ?", step: 2, noClient: true,
-          consigne: "Des situations qui font peur, et les bons réflexes. Il n'y a jamais de honte : ces pièges sont faits par des professionnels de l'arnaque." });
+          consigne: { info: "Il n'y a jamais de honte : ces pièges sont faits par des professionnels de l'arnaque.", goal: "Pour chaque situation qui fait peur, choisissez le <b>bon réflexe</b>.", done: "vous avez répondu pour toutes les situations." } });
         quiz(f.panel, { G, key: "whatif", questions: [
           { q: "La fausse alerte bloque tout, même avec Échap. Que faire ?", choices: ["J'appelle le numéro affiché", "Je ferme le navigateur ; si besoin, j'éteins l'ordinateur en restant appuyé sur le bouton marche", "Je paie pour débloquer"], ok: 1, why: "Fermer le navigateur, ou même éteindre l'ordinateur, fait disparaître la page. Au redémarrage, il n'y a plus rien." },
           { q: "Vous avez appelé, et la personne veut « prendre la main » sur votre ordinateur. Que faites-vous ?", choices: ["Je raccroche tout de suite", "Je la laisse faire, c'est un technicien", "Je lui donne ma carte pour payer l'intervention"], ok: 0, why: "Microsoft, votre banque ou votre fournisseur ne vous demandent <b>jamais</b> de les appeler depuis une alerte. On raccroche." },
@@ -744,7 +744,7 @@
 
         const r = L.pick;
         if (step === 1) {
-          const f = fr(ctx, { level, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: "Voici votre mission. Lisez-la en entier, puis suivez les étapes." });
+          const f = fr(ctx, { level, title: `${r.icon} ${r.title}`, step: 1, noClient: true, consigne: { goal: "Voici votre mission. Lisez-la <b>en entier</b>, puis suivez les étapes." } });
           f.panel.innerHTML = `<div class="nv-mission"><h3>🎯 ${r.task}</h3><p>💡 ${r.tip}</p></div>
             <ol class="nv-steps">${(r.steps || steps).map(x => `<li>${x}</li>`).join("")}</ol>
             <div class="alert bad">${r.warn || warn}</div>
@@ -755,7 +755,7 @@
         }
 
         if (step === 2) {
-          const f = fr(ctx, { level, title: `${r.icon} Ma réponse`, step: 2, noClient: true, consigne: `Rappel de la mission : ${r.task}` });
+          const f = fr(ctx, { level, title: `${r.icon} Ma réponse`, step: 2, noClient: true, consigne: { goal: `Rappel de la mission : ${r.task}` } });
           const siteField = r.siteField || defSite || { label: "🌐 L'adresse du site où je l'ai trouvée", ph: "exemple : www.mairie-valbourg.fr", address: true };
           f.panel.innerHTML = `<div class="nv-real">
             <label>✍️ Ce que j'ai trouvé<textarea rows="3" data-f="answer" placeholder="Écrivez votre réponse ici…"></textarea></label>

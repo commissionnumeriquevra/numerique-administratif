@@ -97,7 +97,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 1, title: "Le réveil des bulles : viser et cliquer", step: 0, noClient: true,
-        consigne: "Les bulles dorment 😴. Approchez la flèche de la souris pour les réveiller, puis cliquez dessus. Prenez votre temps : ici, rien ne peut se casser.",
+        consigne: { sit: "Les bulles dorment 😴.", goal: "Approchez la flèche pour les réveiller, puis <b>cliquez dessus</b>. Prenez votre temps : rien ne peut se casser.", done: "toutes les étapes sont cochées ✅." },
         help: "Posez la main sur la souris <b>sans serrer</b>, le poignet sur la table. L'<b>index</b> sur le bouton de gauche, le <b>majeur</b> sur celui de droite. Au bord du tapis ? On soulève la souris et on la repose plus loin." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div class="sc-stage"></div>`;
       const T = tasker(f.panel.querySelector(".wk-tasks"), [
@@ -176,7 +176,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 2, title: "Le menu secret : le clic droit", step: 0, noClient: true,
-        consigne: "Le <b>clic gauche agit</b> (il ouvre, il valide). Le <b>clic droit explore</b> : il montre un menu avec toutes les actions possibles. Avant chaque clic, une seconde : est-ce que je veux <b>agir</b>, ou <b>voir les options</b> ?",
+        consigne: { info: "Le <b>clic gauche agit</b> (il ouvre, il valide). Le <b>clic droit explore</b> : il montre un menu avec toutes les actions possibles.", goal: "Avant chaque clic, une seconde : voulez-vous <b>agir</b>, ou <b>voir les options</b> ? Suivez les étapes.", done: "toutes les étapes sont cochées ✅." },
         help: "Le <b>bouton de droite</b> est sous votre <b>majeur</b>, à droite de la molette. Il ne fait rien de grave : il ouvre seulement un menu. Pour le refermer sans rien choisir : la touche <b>Échap</b>, ou un clic à côté." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div class="sc-stage sc-objs">
           <div class="sc-obj" data-o="door"><span class="sc-ico">🚪</span><b>La porte</b></div>
@@ -277,7 +277,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 3, title: "Le double-clic : toc-toc !", step: 0, noClient: true,
-        consigne: "Sur l'ordinateur, on <b>ouvre</b> un dossier ou un fichier avec un <b>double-clic</b> : deux clics très rapprochés, sans bouger la souris. Un seul clic, lui, <b>sélectionne</b> (l'objet devient bleu).",
+        consigne: { info: "On <b>ouvre</b> un dossier ou un fichier avec un <b>double-clic</b> : deux clics très rapprochés, sans bouger la souris. Un seul clic <b>sélectionne</b> (l'objet devient bleu).", goal: "Suivez les étapes : un clic ou un double-clic ?", done: "toutes les étapes sont cochées ✅." },
         help: "Le double-clic n'est pas une question de force : c'est une question de <b>rythme</b>. « Toc-toc », comme quand on frappe à une porte. La souris reste immobile." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div class="sc-stage"></div>`;
       const T = tasker(f.panel.querySelector(".wk-tasks"), [
@@ -370,7 +370,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 4, title: "Le grand ménage : glisser-déposer", step: 0, noClient: true,
-        consigne: "<b>Glisser-déposer</b>, c'est attraper un objet et le poser ailleurs : j'appuie sur le bouton de gauche, je <b>garde le bouton enfoncé</b>, je déplace la souris, et je lâche au bon endroit.",
+        consigne: { info: "<b>Glisser-déposer</b> : j'appuie sur le bouton gauche, je le <b>garde enfoncé</b>, je déplace la souris, et je lâche au bon endroit.", goal: "Suivez les étapes : ranger les fichiers, faire défiler la recette, préparer la potion.", done: "toutes les étapes sont cochées ✅." },
         help: "Gardez le bouton gauche <b>bien enfoncé</b> pendant tout le trajet, et ne relâchez qu'au-dessus de l'arrivée (elle devient bleue). La <b>molette</b>, la petite roue entre les deux boutons, fait défiler un texte." });
       f.panel.innerHTML = `<div class="wk-tasks"></div><div class="sc-stage auto"></div>`;
       const T = tasker(f.panel.querySelector(".wk-tasks"), [
@@ -547,7 +547,7 @@
     render(ctx) {
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 5, title: "Les lettres, les majuscules… et lire avant d'agir", step: 0, noClient: true,
-        consigne: "Lisez <b>toute</b> la consigne, puis appuyez sur la touche demandée. Le clavier dessiné s'allume quand vous appuyez : regardez-le !",
+        consigne: { info: "Le clavier dessiné s'allume quand vous appuyez : regardez-le !", goal: "Lisez <b>toute</b> la consigne, puis appuyez sur la touche demandée.", done: "chaque touche demandée est tapée." },
         help: "Sur un clavier français (AZERTY), les lettres ne sont pas dans l'ordre de l'alphabet : la première ligne commence par <b>A Z E R T Y</b>. Les touches qui clignotent en bleu vous montrent où chercher." });
       const L1 = ctx.byLevel({ beginner: ["a", "l", "p", "m", "d"], intermediate: ["a", "l", "p", "m", "d", "j", "u"], expert: ["k", "b", "u", "j", "t", "m", "w"] });
       const M = ctx.byLevel({ beginner: ["A", "M", "L"], intermediate: ["A", "M", "L", "R"], expert: ["A", "M", "Q", "R", "Z"] });
@@ -586,7 +586,7 @@
     render(ctx) {
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 6, title: "Accents, circonflexes et arobase @", step: 0, noClient: true,
-        consigne: "Sur un clavier français, <b>é è à ç ù</b> ont leur propre touche. Le <b>circonflexe</b> se fait en deux temps. Et l'arobase <b>@</b> des adresses e-mail demande la touche <b>Alt Gr</b>.",
+        consigne: { info: "Sur un clavier français, <b>é è à ç ù</b> ont leur propre touche. Le <b>circonflexe</b> se fait en deux temps. L'arobase <b>@</b> demande la touche <b>Alt Gr</b>.", goal: "Tapez chaque lettre ou mot demandé.", done: "chaque réponse est correcte." },
         help: "Le chapeau ^ : j'appuie sur la touche <b>^</b> (à droite du P) et je la <b>lâche</b> : rien ne s'affiche, c'est normal ! Puis j'appuie sur la lettre : <b>ê</b>. L'arobase : je garde <b>Alt Gr</b> enfoncée (à droite de l'Espace), et j'appuie sur <b>à 0</b>." });
       const ACC = [["é", "Digit2", "la touche <b>2</b>, sans Maj"], ["è", "Digit7", "la touche <b>7</b>, sans Maj"], ["à", "Digit0", "la touche <b>0</b>, sans Maj"], ["ç", "Digit9", "la touche <b>9</b>, sans Maj"], ["ù", "Quote", "la touche <b>ù</b>, à droite du M"]];
       const CIRC = ctx.byLevel({ beginner: ["ê", "â", "ô"], intermediate: ["ê", "â", "ô", "î"], expert: ["ê", "â", "ô", "î", "û"] });
@@ -627,7 +627,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { level: 7, title: "Le curseur et les corrections", step: 0, noClient: true,
-        consigne: "Le <b>curseur</b>, c'est le petit trait qui clignote <b>|</b> : il montre où le texte va s'écrire. On le place d'un <b>clic</b> dans le texte. Ensuite, <b>⌫ Effacer</b> efface la lettre à sa gauche.",
+        consigne: { info: "Le <b>curseur</b>, c'est le petit trait qui clignote <b>|</b> : il montre où le texte va s'écrire. On le place d'un <b>clic</b>. <b>⌫ Effacer</b> efface la lettre à sa gauche.", goal: "Suivez les étapes pour placer le curseur et corriger le texte.", done: "toutes les étapes sont cochées ✅." },
         help: "Les flèches <b>←</b> et <b>→</b> du clavier déplacent le curseur d'une lettre. <b>⌫ Effacer</b> est en haut à droite du clavier (la grande flèche vers la gauche). Et en cas de bêtise : <b>Ctrl + Z</b> annule !" });
       const SENT = "Je vous dis bonjour et merci, à demain et au revoir.";
       const marks = ctx.byLevel({ beginner: ["bonjour", "merci"], intermediate: ["bonjour", "merci", "demain"], expert: ["bonjour", "merci", "demain", "revoir"] });
@@ -717,7 +717,7 @@
       const step = ctx.m.step || 0, L = ctx.local, G = grader(L);
       if (step === 0) {
         const f = frame(ctx, { level: 8, title: "Mission réelle : souris et clavier en vrai", step: 0, noClient: true,
-          consigne: "Sur le <b>vrai</b> ordinateur, on essaie les gestes appris. Rien ne peut se casser : on <b>n'enregistre rien</b> et on <b>ne supprime rien</b>." });
+          consigne: { sit: "Sur le <b>vrai</b> ordinateur, vous essayez les gestes appris.", goal: "Faites les étapes. Rien ne peut se casser : on <b>n'enregistre rien</b> et on <b>ne supprime rien</b>.", done: "toutes les étapes sont faites." } });
         f.panel.innerHTML = `<ol class="nv-steps">
             <li>🖱️ <b>Le clic droit</b> : sur le bureau, dans un espace vide, faites un clic droit. Un menu apparaît. Refermez-le avec <b>Échap</b>.</li>
             <li>✌️ <b>Le double-clic</b> : double-cliquez sur la <b>Corbeille</b> pour l'ouvrir. Regardez… puis fermez la fenêtre avec la croix <b>✕</b> en haut à droite. (On ne vide rien !)</li>
@@ -730,7 +730,7 @@
         return;
       }
       if (step === 1) {
-        const f = frame(ctx, { level: 8, title: "La dictée finale et mes observations", step: 1, noClient: true, consigne: "Une dernière phrase à recopier, puis vos observations pour le formateur." });
+        const f = frame(ctx, { level: 8, title: "La dictée finale et mes observations", step: 1, noClient: true, consigne: { goal: "Recopiez une dernière phrase, puis notez vos observations pour le formateur.", done: "la phrase est recopiée et vos réponses envoyées." } });
         f.panel.innerHTML = `<div class="nv-real">
           <div class="sc-dictee"><b>✍️ La dictée finale</b> : recopiez la phrase <b>en entier</b>.<div class="sc-model">${DICTEE}</div>
             <small>💡 Le <b>ë</b> de Noël : <b>⇧ Maj + ^</b> (on lâche), puis <b>e</b>.</small>

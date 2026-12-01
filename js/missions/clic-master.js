@@ -53,7 +53,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séance 4", level: 1, title: "Trois clics, trois rôles", step: 0, noClient: true,
-        consigne: "Lisez la consigne, puis faites le <b>bon geste</b> sur le <b>bon objet</b>. Clic gauche pour choisir ou agir, clic droit pour ouvrir un menu.",
+        consigne: { info: "Clic <b>gauche</b> : choisir ou agir. Clic <b>droit</b> : ouvrir un menu.", goal: "Lisez la consigne, puis faites le <b>bon geste</b> sur le <b>bon objet</b>.", done: "chaque geste demandé est fait sur le bon objet." },
         help: "Clic gauche : un seul appui avec l'index. Clic droit : un appui avec le majeur, sur le bouton de droite. Lisez d'abord, puis agissez." });
       f.panel.innerHTML = `<div class="cm-prompt-box"></div><div class="cm-objs" role="group"></div><div class="mk-fb"></div>`;
       const box = f.panel.querySelector(".cm-prompt-box"), objs = f.panel.querySelector(".cm-objs"), fb = f.panel.querySelector(".mk-fb");
@@ -104,7 +104,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séance 6", level: 1, title: "Lire avant d'agir : les pièges", step: 0, noClient: true,
-        consigne: "Chaque consigne peut cacher un piège : un nom presque pareil, une extension (.pdf, .jpg…), un bouton voisin. <b>Lisez en entier</b>, puis agissez.",
+        consigne: { info: "Une consigne peut cacher un piège : un nom presque pareil, une extension (.pdf, .jpg…), un bouton voisin.", goal: "<b>Lisez en entier</b>, puis agissez.", done: "chaque consigne est suivie sans tomber dans le piège." },
         help: "Avant chaque clic, trois questions : quel objet ? quelle extension ? quel geste ? Si on se trompe, ce n'est pas grave : on recommence." });
       f.panel.innerHTML = `<div class="cm-prompt-box"></div><div class="cm-stage"></div><div class="mk-fb"></div>`;
       const box = f.panel.querySelector(".cm-prompt-box"), stage = f.panel.querySelector(".cm-stage"), fb = f.panel.querySelector(".mk-fb");
@@ -198,7 +198,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séance 6", level: 1, title: "Les extensions : à quoi ça sert ?", step: 0, noClient: true,
-        consigne: "Une extension, c'est le petit mot après le point, à la fin du nom. Elle indique le <b>logiciel</b> qui ouvre le fichier.",
+        consigne: { info: "L'extension, c'est le petit mot après le point, à la fin du nom. Elle indique le <b>logiciel</b> qui ouvre le fichier.", goal: "Répondez à chaque question sur les extensions.", done: "vous avez répondu à toutes les questions." },
         help: "Repérez l'extension avant d'ouvrir un fichier. Si vous hésitez, lisez les fiches : chaque extension a son logiciel." });
       f.panel.innerHTML = `<div class="cm-stage"></div><div class="mk-fb"></div>`;
       const stage = f.panel.querySelector(".cm-stage"), fb = f.panel.querySelector(".mk-fb");
@@ -296,7 +296,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séance 6", level: 1, title: "L'arborescence : circuler dans les dossiers", step: 0, noClient: true,
-        consigne: "Vos dossiers forment un <b>arbre</b> : la racine en haut, les dossiers dedans, les fichiers au bout. Suivez les consignes pour vous déplacer.",
+        consigne: { info: "Vos dossiers forment un <b>arbre</b> : la racine en haut, les dossiers dedans, les fichiers au bout.", goal: "Suivez les consignes pour vous <b>déplacer</b> d'un dossier à l'autre.", done: "chaque dossier demandé est ouvert." },
         help: "Le + déplie un dossier. Un double-clic l'ouvre dans la fenêtre de droite. ← Précédent revient à l'endroit d'avant, ↑ Parent remonte d'un niveau." });
       const LABEL = {
         plus: "Dépliez l'arbre : cliquez sur le <b>+</b> à côté de <b>Documents</b>",
@@ -407,7 +407,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séances 5 et 6", level: 1, title: "Supprimer, corbeille et restaurer", step: 0, noClient: true,
-        consigne: "Dans le dossier <b>Documents</b>, il y a un <b>doublon</b> (un fichier en double) : son nom contient « (copie) ». Supprimez seulement ce doublon, puis récupérez-le.",
+        consigne: { sit: "Dans <b>Documents</b>, un fichier est en double : son nom contient « (copie) ».", goal: "<b>Supprimez</b> seulement ce doublon, puis <b>récupérez-le</b> dans la Corbeille.", done: "le doublon est revenu à sa place." },
         help: "Supprimer n'efface pas tout de suite : le fichier part dans la <b>Corbeille</b>. Il y reste jusqu'à ce qu'on la vide. Clic droit = menu ; double-clic = ouvrir." });
       f.panel.innerHTML = `<div class="cm-tasks"></div><div class="cm-stage"></div>`;
       const stage = f.panel.querySelector(".cm-stage");
@@ -522,7 +522,7 @@
       const L = ctx.local, G = grader(L);
       if ((ctx.m.step || 0) > 0) return ctx.finalScreen({ theme: null });
       const f = frame(ctx, { chapter: "Clic Master · séances 3 et 6", level: 1, title: "Recopier des phrases sans faute", step: 0, noClient: true,
-        consigne: "Lisez la phrase en entier, puis recopiez-la <b>lettre à lettre</b>, avec les accents et la ponctuation.",
+        consigne: { goal: "Lisez la phrase en entier, puis recopiez-la <b>lettre à lettre</b>, avec les accents et la ponctuation.", done: "votre phrase est identique au modèle." },
         help: "é = touche 2 · è = 7 · à = 0 · ç = 9 · ù à droite du m. Le « ? » : Maj + la touche « , ? », avec un espace avant. L'apostrophe : touche 4. Un espace entre les mots." });
       f.panel.innerHTML = `<div class="cm-prompt-box"></div><div class="cm-dic"></div><div class="mk-fb"></div>`;
       const box = f.panel.querySelector(".cm-prompt-box"), dic = f.panel.querySelector(".cm-dic"), fb = f.panel.querySelector(".mk-fb");

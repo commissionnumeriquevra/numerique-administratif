@@ -94,7 +94,7 @@
     render(ctx) {
       runRounds(ctx, {
         chapter: "Clavinator · séance 5", title: "Lire avant d'agir : les pièges",
-        consigne: "Lisez <b>chaque consigne en entier</b>, puis tapez exactement ce qui est demandé. Un mot « PAS », « SINON », une couleur ou un ordre peut tout changer.",
+        consigne: { info: "Un petit mot (« PAS », « SINON », une couleur, un ordre) peut tout changer.", goal: "Lisez <b>chaque consigne en entier</b>, puis tapez <b>exactement</b> ce qui est demandé.", done: "chaque réponse tapée correspond à la consigne." },
         help: "Relisez la consigne en entier, deux fois si besoin.",
         rounds: LECTURE.map((r, k) => ({
           prompt: r.prompt, visual: r.visual, show: r.expected, key: `cv_lec_${k}`,
@@ -127,7 +127,7 @@
     render(ctx) {
       runRounds(ctx, {
         chapter: "Clavinator · séances 3 et 5", title: "Le circonflexe et les mots accentués",
-        consigne: "Tapez exactement la lettre ou le mot demandé, <b>avec son accent</b>. Pour le circonflexe, appuyez sur <b>^</b> d'abord, puis sur la voyelle.",
+        consigne: { info: "Le circonflexe se fait en deux temps : la touche <b>^</b> d'abord, puis la voyelle.", goal: "Tapez la lettre ou le mot demandé, <b>avec son accent</b>.", done: "chaque mot est tapé avec le bon accent." },
         help: "Accent circonflexe : ^ puis la voyelle. Les accents comptent : « mur » et « mûr » ne sont pas pareils.",
         rounds: ACCENTS.map((a, k) => ({
           prompt: a.t, show: a.target, key: `cv_acc_${k}`, label: `Taper « ${a.target} »`,
@@ -157,7 +157,7 @@
     render(ctx) {
       runRounds(ctx, {
         chapter: "Clavinator · séances 4 et 5", title: "Corriger sans tout retaper",
-        consigne: "Le mot contient une faute de frappe. <b>Corrigez-le</b> sans le retaper entièrement : <b>⌫ Effacer</b> (Backspace) efface à gauche du curseur, <b>Suppr</b> efface à droite, les flèches ← → déplacent le curseur.",
+        consigne: { info: "<b>⌫ Effacer</b> efface à gauche du curseur, <b>Suppr</b> efface à droite, les flèches ← → déplacent le curseur.", goal: "Le mot contient une faute de frappe : <b>corrigez-la</b> sans retaper tout le mot.", done: "le mot est correct." },
         help: "⌫ Effacer et Suppr ne font pas la même chose. Regardez où est le curseur avant d'appuyer.",
         rounds: CORR.map((c, k) => ({
           prompt: `Corrigez <b>${esc(c.initial)}</b> pour obtenir <b>${esc(c.target)}</b>`,
@@ -192,7 +192,7 @@
     render(ctx) {
       runRounds(ctx, {
         chapter: "Clavinator · séance 5", title: "La dictée",
-        consigne: "Lisez la phrase <b>en entier</b>, puis tapez-la <b>exactement</b> comme le modèle : majuscule, accents, espaces. Pas de point à la fin.",
+        consigne: { goal: "Lisez la phrase <b>en entier</b>, puis tapez-la <b>exactement</b> comme le modèle : majuscule, accents, espaces.", done: "votre phrase est identique au modèle (sans point à la fin)." },
         help: "Une majuscule au début de la phrase, les accents comme dans le modèle, un espace entre les mots.",
         rounds: DICTEE.map((d, k) => ({
           prompt: `« ${esc(d.t)} »`, show: d.t, key: `cv_dic_${k}`, label: `Dictée « ${d.t} »`,
