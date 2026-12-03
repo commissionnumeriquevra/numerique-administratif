@@ -348,3 +348,29 @@
 .lg-ret{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:700}
 .lg-kind.k-prereq{background:#4c1d95;color:#ede9fe}
 .cyber-btn.ghost{background:transparent;border:1px dashed rgba(148,163,184,.5)}
+
+/* ---------- 📍 où en est chaque groupe ---------- */
+.group-marker{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,rgba(56,189,248,.16),rgba(167,139,250,.12));border:2px solid rgba(56,189,248,.55)}
+.gm-main{display:flex;gap:12px;align-items:flex-start}
+.gm-pin{font-size:1.8rem;line-height:1}
+.gm-main small{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.gm-main p{margin:2px 0}
+.gm-next{font-size:1.08rem}
+.gm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gm-edit{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:6px;align-items:start}
+.gm-edit > p{grid-column:1/-1;margin:0}
+.gm-ch{background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.3);border-radius:12px;padding:8px 10px;display:grid;gap:4px;align-content:start}
+.gm-l{display:flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer}
+.gm-l.done{opacity:.8}.gm-l.next{font-weight:800;color:#7dd3fc}
+.gm-pinbtn{margin-left:auto;background:none;border:0;cursor:pointer;font-size:1rem;opacity:.55}.gm-pinbtn:hover,.gm-l.next .gm-pinbtn{opacity:1}
+.gm-panel{margin-bottom:16px}
+.gm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.gm-card{border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.gm-card.on{border:2px solid rgba(56,189,248,.8)}
+.gm-card h3{margin:0}.gm-card p{margin:0;font-size:.92rem}
+.gm-bars{display:flex;gap:5px;flex-wrap:wrap}
+.gm-bars span{position:relative;display:inline-grid;place-items:center;width:34px;height:30px;border-radius:8px;background:rgba(148,163,184,.18);overflow:hidden;font-size:.95rem}
+.gm-bars span i{position:absolute;left:0;bottom:0;height:4px;background:#38bdf8}
+.gm-bars span.full{background:rgba(34,197,94,.25)}.gm-bars span.full i{background:#22c55e}
+.cyber-btn.gm-done{opacity:.75}
+.cyber-btn.gm-isnext{outline:3px solid #38bdf8;outline-offset:2px}

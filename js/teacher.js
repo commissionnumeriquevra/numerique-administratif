@@ -106,6 +106,7 @@
     renderBadges();
     renderGroupPicker();
     renderSession();
+    renderProgress();
     ({ dashboard: renderDashboard, live: renderLive, groups: renderGroups, participants: renderParticipants, missions: renderMissions, chapters: renderChapters, messages: renderMessages, stats: renderStats, analytics: renderAnalytics, quick: renderQuick })[T.view]?.();
   }
   /* ---------- séance en cours : distingue les essais « en atelier » et « à la maison » ---------- */
@@ -450,6 +451,7 @@
     return { seats: seats.length, started: per.length, finished: per.filter(x => x.done === x.total).length, per };
   }
   function renderChapters() {
+    const gpos = groupPos(active());
     $("#chapterList").innerHTML = AN.chapters.all.map(ch => {
       if (ch.soon) return `<article class="chapter-card soon"><div class="chapter-icon" aria-hidden="true">${ch.icon}</div><div><h3>${esc(ch.title)}</h3><p>${esc(ch.summary)}</p><span class="chip">Bientôt</span></div></article>`;
       const p = C.parcours[ch.parcours], st = chapterStats(ch);
@@ -459,7 +461,7 @@
           <ol class="chapter-levels">${p.steps.map(t => { const r = lockedByType(active()).find(x => x.k === "m:" + t); return `<li>${C.icon(t)} ${esc(C.missions[t].short)}${r ? ` <button type="button" class="mini-open" data-open-key="m:${t}" title="Ouvrir ce niveau pour le groupe">🔓 Ouvrir (${r.list.length} 🔒)</button>` : ""}</li>`; }).join("")}</ol>
           ${st ? `<div class="chapter-progress">${st.started ? `▸ ${st.started} / ${st.seats} participant(s) ont ce chapitre · ${st.finished} l'ont terminé${st.per.length ? `<div class="chapter-people">${st.per.map(x => `<span class="chip ${x.done === x.total ? "done" : ""}">${esc(seatName(x.s))} ${x.done}/${x.total}</span>`).join("")}</div>` : ""}` : "Pas encore donné à ce groupe."}</div>` : ""}
           <div class="chapter-actions">
-            ${(ch.lessons || [{ id: "", title: "Projeter la leçon", icon: "📽" }]).map((l, k) => `<button class="cyber-btn ${k ? "secondary" : "primary"}" data-ch="lesson" data-id="${ch.id}" data-lesson="${l.id}" type="button">${l.icon || "📽"} ${esc(l.title)}</button>`).join("")}
+            ${(ch.lessons || [{ id: "", title: "Projeter la leçon", icon: "📽" }]).map((l, k) => `<button class="cyber-btn ${k ? "secondary" : "primary"} ${gpos.done[`${ch.id}:${l.id}`] ? "gm-done" : gpos.next?.key === `${ch.id}:${l.id}` ? "gm-isnext" : ""}" data-ch="lesson" data-id="${ch.id}" data-lesson="${l.id}" type="button" title="${gpos.done[`${ch.id}:${l.id}`] ? `Faite avec ce groupe le ${new Date(gpos.done[`${ch.id}:${l.id}`]).toLocaleDateString("fr-FR")}` : gpos.next?.key === `${ch.id}:${l.id}` ? "Prochaine séance de ce groupe" : ""}">${gpos.done[`${ch.id}:${l.id}`] ? "✅ " : gpos.next?.key === `${ch.id}:${l.id}` ? "📍 " : ""}${l.icon || "📽"} ${esc(l.title)}</button>`).join("")}
             ${(ch.demos || [{ type: ch.demo, label: "Niveau 1 ensemble" }]).map(d => `<button class="cyber-btn secondary" data-ch="demo" data-id="${ch.id}" data-type="${d.type}" type="button">👥 ${esc(d.label)}</button>`).join("")}
             <button class="cyber-btn secondary" data-ch="assign" data-id="${ch.id}" type="button">🚀 Donner au groupe</button>
           </div></div></article>`;
@@ -495,9 +497,91 @@
     return AN.live.host(gameId, el, { store: T.store, workshop: w, onEnd: done, players: () => (active()?.seats || []).filter(s => s.displayName && isOnline(s)).length });
   }
   function chapterAction(action, id, lesson, type) {
-    if (action === "lesson") AN.lesson.open(id, { lesson, onDemo: (cid, t) => chapterAction("demo", cid, null, t), onAssign: assignChapter, onGame: launchGame });
+    if (action === "lesson") AN.lesson.open(id, { lesson, onDemo: (cid, t) => chapterAction("demo", cid, null, t), onAssign: assignChapter, onGame: launchGame, onSlide: trackSlide });
     else if (action === "demo") AN.lesson.demo(id, { type, onAssign: assignChapter });
     else if (action === "assign") assignChapter(id);
+  }
+
+  /* ======================= OÙ EN EST CHAQUE GROUPE =======================
+     workshop.parcours = { done: { "email:s3": date }, current: "email:s4" (commencée), pinned: "wifi:s1" (choisie par le formateur) }
+     Une séance est « faite » quand le formateur arrive à sa dernière diapositive avec ce groupe actif. */
+  const allLessons = () => AN.chapters.all.filter(c => !c.soon).flatMap(c => (c.lessons || []).map((l, k) => ({ key: `${c.id}:${l.id}`, ch: c, l, k, n: (c.lessons || []).length })));
+  const lessonName = x => `${x.ch.icon} ${x.ch.title} · ${x.l.title.replace(/^Séance (\d+)\s*:\s*/, "Séance $1 — ")}`;
+  function groupPos(w) {
+    const pr = w?.parcours || {}, done = pr.done || {}, list = allLessons(), find = k => list.find(x => x.key === k);
+    const lastKey = Object.keys(done).sort((a, b) => done[b] - done[a])[0];
+    const last = lastKey ? find(lastKey) : null;
+    let next = null, why = "";
+    if (pr.pinned && !done[pr.pinned]) { next = find(pr.pinned); why = "choisie par vous"; }
+    if (!next && pr.current && !done[pr.current]) { next = find(pr.current); why = "commencée, pas terminée"; }
+    if (!next && last) { next = list.find(x => x.ch.id === last.ch.id && !done[x.key]) || null; why = next ? "suite du chapitre" : ""; }
+    if (!next) { next = list.find(x => !done[x.key]) || null; why = last ? "chapitre suivant" : "pour commencer"; }
+    const chDone = c => (c.lessons || []).filter(l => done[`${c.id}:${l.id}`]).length;
+    return { done, last, lastAt: lastKey ? done[lastKey] : null, next, why, chDone };
+  }
+  async function saveParcours(w, patch) {
+    const pr = { done: {}, ...(w.parcours || {}), ...patch };
+    w.parcours = pr; // affichage immédiat
+    try { await T.store.updateWorkshop(w.id, { parcours: pr }); } catch (e) { toast(e.message, "bad"); }
+    renderProgress();
+  }
+  // appelé par la leçon projetée à chaque diapositive
+  function trackSlide(i, n, lessonId, chId) {
+    const w = active(); if (!w || !lessonId) return;
+    const key = `${chId}:${lessonId}`, pr = w.parcours || {};
+    if (i === n - 1 && !(pr.done || {})[key]) {
+      saveParcours(w, { done: { ...(pr.done || {}), [key]: Date.now() }, current: key, pinned: pr.pinned === key ? null : pr.pinned || null });
+      toast(`✅ Séance notée comme faite avec « ${w.name} ». (Erreur ? Corrigez dans le marqueur en haut.)`, "good", 6000);
+    } else if (i === 0 && pr.current !== key && !(pr.done || {})[key]) saveParcours(w, { current: key });
+  }
+  function startLesson(wid, key) {
+    if (wid && wid !== T.activeWid) { T.activeWid = wid; T.thread = null; render(); }
+    const [chId, lessonId] = key.split(":");
+    const w = active();
+    if (w) startSession(w, true).catch(() => {});
+    chapterAction("lesson", chId, lessonId);
+  }
+  function renderProgress() {
+    const w = active(), box = $("#groupMarker");
+    if (box) {
+      if (!w) box.classList.add("hidden");
+      else {
+        const g = groupPos(w);
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="gm-main"><span class="gm-pin">📍</span>
+          <div><small>Groupe « ${esc(w.name)} »</small>
+            <p>${g.last ? `Dernière séance : <b>${esc(lessonName(g.last))}</b> <span class="muted">(le ${new Date(g.lastAt).toLocaleDateString("fr-FR")})</span>` : "Aucune séance faite pour l'instant."}</p>
+            ${g.next ? `<p class="gm-next">➜ Prochaine : <b>${esc(lessonName(g.next))}</b> <span class="muted">(${esc(g.why)})</span></p>` : `<p class="gm-next">🎉 Toutes les séances sont faites !</p>`}</div></div>
+          <div class="gm-actions">${g.next ? `<button type="button" class="cyber-btn primary" data-gm-start="${g.next.key}">▶ Démarrer cette séance</button>` : ""}
+            <button type="button" class="cyber-btn secondary" data-gm-edit>✎ Corriger</button></div>
+          <div class="gm-edit hidden">${AN.chapters.all.filter(c => !c.soon).map(c => `<div class="gm-ch"><b>${c.icon} ${esc(c.title)}</b>${(c.lessons || []).map(l => { const k = `${c.id}:${l.id}`, d = g.done[k]; return `<label class="gm-l ${d ? "done" : ""} ${g.next?.key === k ? "next" : ""}"><input type="checkbox" data-gm-done="${k}" ${d ? "checked" : ""}> ${esc(l.badge || l.title)}${d ? ` <small>✅ ${new Date(d).toLocaleDateString("fr-FR")}</small>` : ""} <button type="button" class="gm-pinbtn" data-gm-pin="${k}" title="En faire la prochaine séance">📍</button></label>`; }).join("")}</div>`).join("")}
+            <p class="muted">Cochez les séances déjà faites. 📍 = choisir la prochaine séance de ce groupe.</p></div>`;
+      }
+    }
+    const gp = $("#groupsProgress");
+    if (gp) {
+      const list = sortedGroups().filter(x => !x.archived);
+      gp.innerHTML = list.length ? `<div class="gm-cards">${list.map(x => { const g = groupPos(x); return `<article class="gm-card ${x.id === T.activeWid ? "on" : ""}">
+          <h3>${x.favorite ? "★ " : ""}${esc(x.name)}</h3>
+          <div class="gm-bars">${AN.chapters.all.filter(c => !c.soon).map(c => { const n = (c.lessons || []).length, d = g.chDone(c); return `<span title="${esc(c.title)} : ${d} / ${n} séance(s)" class="${d === n && n ? "full" : d ? "part" : ""}">${c.icon}<i style="width:${n ? Math.round(100 * d / n) : 0}%"></i></span>`; }).join("")}</div>
+          <p>${g.last ? `Dernière : ${esc(lessonName(g.last))} <span class="muted">· ${new Date(g.lastAt).toLocaleDateString("fr-FR")}</span>` : `<span class="muted">Pas encore de séance</span>`}</p>
+          ${g.next ? `<p class="gm-next">➜ <b>${esc(lessonName(g.next))}</b></p><button type="button" class="cyber-btn primary" data-gm-start="${g.next.key}" data-gm-wid="${x.id}">▶ Démarrer avec ce groupe</button>` : `<p>🎉 Parcours terminé</p>`}
+        </article>`; }).join("")}</div>` : `<p class="muted">Créez un groupe pour suivre sa progression.</p>`;
+    }
+  }
+  async function progressClick(e) {
+    const st = e.target.closest("[data-gm-start]");
+    if (st) return startLesson(st.dataset.gmWid || T.activeWid, st.dataset.gmStart);
+    if (e.target.closest("[data-gm-edit]")) { $("#groupMarker .gm-edit")?.classList.toggle("hidden"); return; }
+    const w = active(); if (!w) return;
+    const pin = e.target.closest("[data-gm-pin]");
+    if (pin) { e.preventDefault(); await saveParcours(w, { pinned: pin.dataset.gmPin }); $("#groupMarker .gm-edit")?.classList.remove("hidden"); return toast("Prochaine séance choisie pour ce groupe.", "good"); }
+    const cb = e.target.closest("[data-gm-done]");
+    if (cb) {
+      const done = { ...((w.parcours || {}).done || {}) }, k = cb.dataset.gmDone;
+      if (cb.checked) done[k] = Date.now(); else delete done[k];
+      await saveParcours(w, { done }); $("#groupMarker .gm-edit")?.classList.remove("hidden");
+    }
   }
 
   /* ----- éditeur de missions personnalisées ----- */
@@ -956,6 +1040,8 @@
     $$("[data-jump]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.jump)));
     $("#teacherLogoutBtn").addEventListener("click", stop);
     $("#newGroupBtn").addEventListener("click", () => { switchView("groups"); $("#workshopName").focus(); });
+    $("#groupMarker")?.addEventListener("click", progressClick);
+    $("#groupsProgress")?.addEventListener("click", progressClick);
     $("#sessionBtn")?.addEventListener("click", toggleSession);
     setInterval(() => { renderSession(); keepSessionsAlive(); }, 60000);
     $("#activeGroupSelect").addEventListener("change", e => { T.activeWid = e.target.value; T.thread = null; $("#teacherThread").dataset.thread = ""; render(); });

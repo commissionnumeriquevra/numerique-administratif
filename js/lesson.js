@@ -102,7 +102,7 @@
     return { lesson: l, slides: typeof src === "function" ? src() : src };
   }
 
-  function open(id, { onDemo, onAssign, onClose, onGame, start = 0, lesson: lessonId } = {}) {
+  function open(id, { onDemo, onAssign, onClose, onGame, onSlide, start = 0, lesson: lessonId } = {}) {
     const ch = chapters.get(id); if (!ch) return;
     close();
     const { lesson, slides } = lessonOf(ch, lessonId);
@@ -131,6 +131,8 @@
       session.unmount = !s.game && s.mount ? s.mount(o.querySelector(".lesson-body")) : null;
       o.scrollTop = 0;
       fitSlide(o); fitLater(o);
+      // suivi des séances par groupe (console formateur) : diapositive courante / dernière
+      try { onSlide?.(session.i, slides.length, lesson?.id || "", ch.id); } catch (e) { console.warn(e); }
     };
     const pending = () => [...o.querySelectorAll(".lesson-slide [data-reveal]:not(.shown)")];
     const next = () => {
