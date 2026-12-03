@@ -374,3 +374,14 @@
 .gm-bars span.full{background:rgba(34,197,94,.25)}.gm-bars span.full i{background:#22c55e}
 .cyber-btn.gm-done{opacity:.75}
 .cyber-btn.gm-isnext{outline:3px solid #38bdf8;outline-offset:2px}
+
+.gm-help{grid-column:1/-1;margin:0 0 4px;font-size:.95rem}
+.gm-pills{display:grid;gap:5px;margin-top:6px}
+.gm-pill{display:flex;align-items:stretch;border:1px solid rgba(148,163,184,.35);border-radius:10px;overflow:hidden}
+.gm-pill button{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 8px}
+.gm-pill > button:first-child{flex:1;text-align:left;font-size:.9rem}
+.gm-pill > button:first-child:hover{background:rgba(56,189,248,.12)}
+.gm-pill.done{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.5)}
+.gm-pill.next{border:2px solid #38bdf8;font-weight:800}
+.gm-pill .gm-pinbtn{border-left:1px solid rgba(148,163,184,.3);opacity:.6}
+.gm-pill .gm-pinbtn:hover{opacity:1;background:rgba(56,189,248,.15)}
