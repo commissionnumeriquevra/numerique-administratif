@@ -29,6 +29,59 @@
   const SVG_REPLYALL = `<svg viewBox="0 0 260 160" class="l-svg" aria-hidden="true">${defs}${person(45, 60, "Moi", "#7050bf")}<g>${person(170, 18, "", "#3979b7")}<text x="196" y="40" font-size="14" fill="#2f3342">Expéditeur</text></g><g>${person(170, 100, "", "#8fb3d9")}<text x="196" y="122" font-size="14" fill="#2f3342">En copie</text></g>${arrow(72, 66, 142, 40)}${arrow(72, 80, 142, 112)}</svg>`;
   const SVG_FORWARD = `<svg viewBox="0 0 260 160" class="l-svg" aria-hidden="true">${defs}${person(45, 60, "Moi", "#7050bf")}${person(190, 60, "Quelqu'un d'autre", "#2f9d68")}${arrow(72, 72, 160, 72)}<text x="116" y="58" text-anchor="middle" font-size="22">📎</text></svg>`;
 
+
+  /* ---------- Exemples illustrés : Répondre / Répondre à tous / Transférer ----------
+     Mêmes personnages que dans les exercices : la médiathèque, Claire (la fille), Paul (le voisin). */
+  const WHO = {
+    moi: { n: "Moi", c: "purple" }, media: { n: "La médiathèque", c: "blue" }, claire: { n: "Claire, ma fille", c: "pink" },
+    paul: { n: "Paul, le voisin", c: "green" }, sophie: { n: "Sophie, ma sœur", c: "orange" }, plombier: { n: "Le plombier", c: "teal" }
+  };
+  const ppl = k => `<span class="rp-who"><span class="rp-av c-${WHO[k].c}">${AN.sch.icon("person", WHO[k].c, 34)}</span>${WHO[k].n}</span>`;
+  // une fenêtre de message : f = { de, a: [..], cc: [..], objet, texte, pj, auto: ["a","cc","objet"], cite, title }
+  const rpMail = f => `<div class="rp${f.reply ? " is-reply" : ""}">
+      <div class="rp-bar">${f.title}</div>
+      ${f.de ? `<div class="rp-row"><b>De</b>${ppl(f.de)}</div>` : ""}
+      <div class="rp-row ${f.auto?.includes("a") ? "auto" : ""} ${f.typed?.includes("a") ? "typed" : ""}"><b>À</b>${(f.a || []).map(ppl).join("") || `<i class="rp-empty">vide : je tape l'adresse</i>`}${f.auto?.includes("a") ? `<em>rempli tout seul</em>` : ""}${f.typed?.includes("a") ? `<em class="t">je l'ai tapé</em>` : ""}</div>
+      ${f.cc ? `<div class="rp-row ${f.auto?.includes("cc") ? "auto" : ""}"><b>Cc</b>${f.cc.map(ppl).join("")}${f.auto?.includes("cc") ? `<em>rempli tout seul</em>` : ""}</div>` : ""}
+      <div class="rp-row ${f.auto?.includes("objet") ? "auto" : ""}"><b>Objet</b><span class="rp-obj">${f.objet}</span>${f.auto?.includes("objet") ? `<em>rempli tout seul</em>` : ""}</div>
+      <div class="rp-body">${f.texte}${f.pj ? `<div class="rp-pj">📎 ${f.pj}</div>` : ""}${f.cite ? `<div class="rp-cite">${f.cite}</div>` : ""}</div>
+    </div>`;
+  // qui reçoit ? liste [clé, reçoit?]
+  const recoit = (list, title = "Qui reçoit ma réponse ?") => `<div class="rp-recv"><h3>${title}</h3>${list.map(([k, ok, note]) => `<div class="rp-r ${ok ? "ok" : "ko"}"><span class="rp-av c-${WHO[k].c}">${AN.sch.icon("person", WHO[k].c, 40)}</span><div><b>${WHO[k].n}</b>${note ? `<small>${note}</small>` : ""}</div><span class="rp-ok">${ok ? "✅ reçoit" : "✖ ne reçoit pas"}</span></div>`).join("")}</div>`;
+  const step = (n, label) => `<div class="rp-step"><span class="rp-n">${n}</span>${label}</div>`;
+  const rpGrid = (a, b, c) => `<div class="rp-grid"><div data-reveal="1">${step(1, "Je reçois")}${a}</div><div class="rp-click" data-reveal="2">${b}</div><div data-reveal="3">${c}</div></div>`;
+  const rbtn = (ic, t) => `<span class="rp-btn">${ic} ${t}</span>`;
+
+  const replySlides = () => [
+    { title: "Trois boutons, trois chemins", html: `
+      <p class="l-lead">Sous chaque message reçu, trois boutons. La question à se poser : <b>qui doit lire ma réponse ?</b></p>
+      <div class="rp-toolbar" data-reveal="1">${rbtn("↩️", "Répondre")}${rbtn("↩️↩️", "Répondre à tous")}${rbtn("↪️", "Transférer")}</div>
+      ${AN.sch.cards([
+        { icon: "person", label: "↩️ Répondre", sub: "Seulement à la personne <b>qui m'a écrit</b>.", color: "blue" },
+        { icon: "group", label: "↩️↩️ Répondre à tous", sub: "À la personne qui m'a écrit <b>et</b> à tous ceux qui étaient <b>dans le message</b> (en copie).", color: "orange" },
+        { icon: "envelope", label: "↪️ Transférer", sub: "À <b>quelqu'un d'autre</b>, qui n'était pas dans le message. Les pièces jointes suivent.", color: "green" }
+      ], { reveal: true, size: 96 }).replace(/data-reveal="(\d)"/g, (m, d) => `data-reveal="${+d + 1}"`)}
+      ${AN.sch.take("On va voir un exemple pour chacun.", 5)}` },
+    { title: "Exemple 1 · ↩️ Répondre", theme: "dense", html: `
+      ${rpGrid(
+        rpMail({ title: "📥 Message reçu", de: "media", a: ["moi"], objet: "Atelier de jeudi", texte: "Bonjour, venez-vous à l'atelier numérique de jeudi 14 h ?" }),
+        `${step(2, `Je clique sur ${rbtn("↩️", "Répondre")}`)}${rpMail({ title: "✏️ Ma réponse", reply: true, a: ["media"], auto: ["a", "objet"], objet: "<b>RE :</b> Atelier de jeudi", texte: "Oui, je serai là. Bonne journée !", cite: "<i>Le message de la médiathèque est recopié en dessous.</i>" })}`,
+        `${step(3, "J'envoie")}${recoit([["media", true]])}`)}
+      ${AN.sch.take("L'adresse est <b>déjà remplie</b>, l'objet commence par <b>RE :</b>. Je n'ai qu'à écrire mon texte.", 4)}` },
+    { title: "Exemple 2 · ↩️↩️ Répondre à tous", theme: "dense", html: `
+      ${rpGrid(
+        rpMail({ title: "📥 Message reçu", de: "claire", a: ["moi"], cc: ["paul", "sophie"], objet: "Repas de dimanche", texte: "Qui apporte quoi dimanche ? Moi, je fais le plat." }),
+        `${step(2, `Je clique sur ${rbtn("↩️↩️", "Répondre à tous")}`)}${rpMail({ title: "✏️ Ma réponse", reply: true, a: ["claire"], cc: ["paul", "sophie"], auto: ["a", "cc", "objet"], objet: "<b>RE :</b> Repas de dimanche", texte: "J'apporte le dessert !" })}`,
+        `${step(3, "J'envoie")}${recoit([["claire", true], ["paul", true], ["sophie", true]])}`)}
+      ${AN.sch.note("warning", "yellow", `Avec ${rbtn("↩️", "Répondre")}, seule Claire l'aurait su : Paul et Sophie auraient aussi apporté un dessert ! <b>Mais attention</b> : un « Merci ! » à une lettre d'information envoyée à 40 personnes → ${rbtn("↩️", "Répondre")} seulement, pas à tous.`, 4)}` },
+    { title: "Exemple 3 · ↪️ Transférer", theme: "dense", html: `
+      ${rpGrid(
+        rpMail({ title: "📥 Message reçu", de: "plombier", a: ["moi"], objet: "Votre facture", texte: "Bonjour, voici la facture de l'intervention.", pj: "facture-plombier.pdf" }),
+        `${step(2, `Je clique sur ${rbtn("↪️", "Transférer")}`)}${rpMail({ title: "✏️ Mon transfert", reply: true, a: ["claire"], typed: ["a"], auto: ["objet"], objet: "<b>TR :</b> Votre facture", texte: "Claire, peux-tu regarder cette facture ?", pj: "facture-plombier.pdf <i>(elle suit toute seule)</i>" })}`,
+        `${step(3, "J'envoie")}${recoit([["claire", true, "elle reçoit le message et la facture"], ["plombier", false, "il ne sait pas que je l'ai fait suivre"]], "Qui reçoit mon transfert ?")}`)}
+      ${AN.sch.take("Transférer = faire suivre à quelqu'un qui n'était <b>pas</b> dans le message. La case « À » est vide : <b>je tape l'adresse</b>. L'objet commence par <b>TR :</b>.", 4)}` },
+  ];
+
   const slides = () => [
     { theme: "cover", title: "L'e-mail", html: `
       <p class="l-lead">Envoyer et recevoir des messages par Internet, en quelques secondes.</p>
@@ -106,10 +159,14 @@
       </div>` },
 
     { title: "Quel bouton choisir ?", html: `
-      <div class="l-flips wide">
-        ${flip("La médiathèque me demande si je viens jeudi.", "↩️ <b>Répondre</b>")}
-        ${flip("Je veux envoyer la facture du plombier à ma fille.", "↪️ <b>Transférer</b>")}
-        ${flip("Toute la famille est en copie : je dis à tous que j'apporte le dessert.", "↩️↩️ <b>Répondre à tous</b>")}
+      <p class="l-lead">Pour chaque situation : <b>qui doit lire ma réponse ?</b> Retournez la carte.</p>
+      <div class="l-flips wide rp-flips">
+        ${flip("La médiathèque me demande si je viens jeudi.", "↩️ <b>Répondre</b> : seule la médiathèque a besoin de savoir")}
+        ${flip("Je veux envoyer la facture du plombier à ma fille.", "↪️ <b>Transférer</b> : ma fille n'était pas dans le message")}
+        ${flip("Toute la famille est en copie : je dis à tous que j'apporte le dessert.", "↩️↩️ <b>Répondre à tous</b> : tout le monde doit savoir")}
+        ${flip("La mairie écrit à 40 habitants pour la fête du quartier. Je veux dire « merci ».", "↩️ <b>Répondre</b> : pas besoin de déranger les 40 autres !")}
+        ${flip("Ma voisine m'envoie la recette de la tarte. Mon fils la voudrait aussi.", "↪️ <b>Transférer</b> à mon fils")}
+        ${flip("Le médecin, en copie avec ma fille, propose un rendez-vous mardi.", "↩️↩️ <b>Répondre à tous</b> : le médecin et ma fille doivent savoir")}
       </div>` },
 
     { title: "Les pièces jointes 📎", html: `
@@ -460,7 +517,7 @@
         cover(2, "Écrire et répondre", ["✏️ Les champs d'un message : À, Cc, Cci, Objet", "👋 Un message poli et clair", "↩️ Répondre, répondre à tous, transférer"]),
         pick(A, "Écrire un message"), pick(A, "Un message bien écrit"),
         game("ordre_mail", "Remets le mail dans l'ordre"), game("corrige_mail", "Corrige le mail"),
-        pick(A, "Répondre, répondre à tous"),
+        ...replySlides(), pick(A, "Quel bouton choisir"),
         game("quel_bouton", "Quel bouton ?"),
         end("les <b>niveaux 3 et 4</b> : répondre et transférer, écrire un e-mail complet", "mail_reply")] },
       { id: "s3", title: "Séance 3 : les pièces jointes", icon: "📎", badge: "Séance 3 · Les pièces jointes", slides: () => [
