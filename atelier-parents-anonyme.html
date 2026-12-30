@@ -144,6 +144,32 @@
   .fact b{display:block;color:var(--muted);font-size:.72em;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
   .fact small{display:block;color:var(--dim);font-size:.7em;margin-top:6px}
 
+  .r-body{display:grid;grid-template-columns:1fr;gap:2.4vw;align-items:start}
+  .r-body.split{grid-template-columns:1fr 1fr}
+  .col-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(1rem,1.4vw,1.25rem);margin-bottom:1.4vh;color:#E6E8F5}
+  .col-h .dot{width:12px;height:12px;border-radius:50%;background:var(--grad)}
+  .split .bars{padding:2.6vh 1.6vw;gap:1.6vh}
+  .split .bar-row{grid-template-columns:minmax(120px,42%) 1fr 64px;gap:12px;font-size:clamp(.9rem,1.25vw,1.15rem)}
+  .split .bar-track{height:clamp(18px,3vh,32px)}
+  .fr{background:rgba(22,24,40,.75);backdrop-filter:blur(12px);border:1px solid rgba(34,211,238,.35);border-radius:28px;padding:2.6vh 1.8vw;box-shadow:0 20px 60px rgba(34,211,238,.12);animation:slideIn .7s cubic-bezier(.2,1,.3,1) both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+  .fr-h{display:flex;align-items:center;gap:10px;margin-bottom:1vh}
+  .fr-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.35);border-radius:99px;padding:5px 14px;font-weight:800;font-size:clamp(.85rem,1.1vw,1rem)}
+  .fr-t{font-weight:800;font-size:clamp(1.1rem,1.6vw,1.45rem);margin-bottom:2vh;line-height:1.2}
+  .fr .bar-row{grid-template-columns:minmax(120px,46%) 1fr 70px;gap:12px;font-size:clamp(.9rem,1.25vw,1.15rem)}
+  .fr .bars{background:none;border:none;padding:0;backdrop-filter:none;gap:1.6vh}
+  .fr .bar-track{height:clamp(18px,3vh,32px)}
+  .fr .bar-fill{background:linear-gradient(90deg,#0E7490,#22D3EE)}
+  .fr .bar-row.top .bar-fill{background:linear-gradient(90deg,#22D3EE,#A5F3FC);box-shadow:0 0 22px rgba(34,211,238,.45)}
+  .fr .bar-row.top .bar-pct{color:var(--cyan)}
+  .stats{display:flex;flex-direction:column;gap:2.2vh}
+  .stat{display:flex;gap:18px;align-items:center;animation:pop .5s ease both}
+  .stat b{flex:none;min-width:6.2ch;font-size:clamp(2rem,3.6vw,3.4rem);line-height:1;font-weight:800;background:linear-gradient(120deg,#22D3EE,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{font-size:clamp(1rem,1.4vw,1.3rem);color:#D9DCEC}
+  .fr-note{margin-top:2vh;font-size:clamp(.95rem,1.3vw,1.2rem);color:#E6E8F5}
+  .fr-src{margin-top:1.6vh;font-size:clamp(.75rem,.95vw,.9rem);color:var(--dim)}
+  .cta{margin-top:2.6vh;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;background:rgba(34,211,238,.1);color:var(--cyan);border:1.5px dashed rgba(34,211,238,.5);border-radius:99px;padding:12px 22px;font-weight:800;font-size:clamp(1rem,1.3vw,1.2rem);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(34,211,238,.08)}}
   .chat{display:flex;flex-direction:column;gap:14px;max-height:62vh;overflow-y:auto;padding:4px 4px 10px}
   .msg{max-width:min(720px,70%);position:relative;padding:16px 22px;border-radius:26px 26px 26px 8px;background:var(--surface2);border:1px solid var(--line);font-size:clamp(1.05rem,1.55vw,1.4rem);align-self:flex-start;animation:pop .4s ease both}
   .msg:nth-child(even){align-self:flex-end;border-radius:26px 26px 8px 26px;background:linear-gradient(120deg,rgba(255,138,61,.22),rgba(255,61,139,.22),rgba(139,92,246,.22));border-color:rgba(255,61,139,.3)}
@@ -255,9 +281,7 @@ const QUESTIONS = [
     options:["Snapchat","TikTok","Instagram","WhatsApp","YouTube","Discord","Jeux en ligne (Roblox, Fortnite…)","Aucune","Je ne sais pas"] },
   { id:"q4", type:"single", title:"Mon enfant a-t-il déjà parlé à une IA ?",
     hint:"My AI sur Snapchat, ChatGPT, Meta AI sur WhatsApp ou Instagram…",
-    options:["Oui","Non","Je ne sais pas"],
-    fact:"En France, 54 % des 11-17 ans ont déjà confié ce qu'ils ressentaient à un chatbot avant d'en parler à un proche. Seuls 42 % des parents le savent.",
-    source:"Enquête GoStudent / Censuswide, juin 2026" },
+    options:["Oui","Non","Je ne sais pas"] },
   { id:"q2", type:"single", title:"Honnêtement, mon propre temps d'écran par jour",
     hint:"Téléphone uniquement. Personne ne vérifiera !",
     options:["Moins d'1 h","1 à 2 h","2 à 4 h","Plus de 4 h","Je préfère ne pas regarder"] },
@@ -269,6 +293,33 @@ const QUESTIONS = [
     hint:"Facultatif. Cela nous aidera à répondre à vos vraies questions." }
 ];
 const MAXLEN = 300;
+
+/* =====================================================================
+   2 bis. LES CHIFFRES « EN FRANCE » affichés après les résultats de la salle
+   bars : barres comparables · stats : grands chiffres
+   ===================================================================== */
+const FRANCE = {
+  q1: { kind:"bars", title:"Ce qui inquiète le plus les parents français", unit:"/5", max:5,
+        items:[["Les contenus inappropriés",4.18],["Les effets sur le développement",3.92],["Le cyberharcèlement",3.77],["Le sommeil",3.48],["La vue",3.38]],
+        note:"68 % des parents se disent très inquiets des effets du numérique sur leur enfant.",
+        source:"Étude Bayard Jeunesse et Observatoire Santé PRO BTP · niveau d'inquiétude noté sur 5" },
+  q5: { kind:"bars", title:"Applis utilisées chaque jour par les 11-17 ans", unit:" %", max:100,
+        items:[["YouTube",58],["Snapchat",51],["TikTok",49],["Instagram",44],["Facebook",17]],
+        source:"Arcom, septembre 2025 · 2 000 jeunes de 11 à 17 ans" },
+  q4: { kind:"stats", title:"Les ados et les IA en France",
+        stats:[["54 %","des 11-17 ans ont déjà confié ce qu'ils ressentaient à un chatbot avant d'en parler à un proche"],
+               ["42 %","des parents savent que leur enfant l'a fait"]],
+        source:"GoStudent / Censuswide, juin 2026 · 500 parents et leurs enfants" },
+  q2: { kind:"stats", title:"Le temps d'écran des adultes en France",
+        stats:[["3 h 01","passées en ligne chaque jour en moyenne, à 80 % sur smartphone"],
+               ["42 %","des Français estiment passer trop de temps devant leurs écrans"]],
+        source:"Médiamétrie, L'Année Internet 2025 · Baromètre du numérique 2025" },
+  q3: { kind:"stats", title:"Le temps en ligne des jeunes en France",
+        stats:[["2 h 50","par jour pour les 11-14 ans, dont 1 h 47 sur les réseaux sociaux"],
+               ["4 h 53","par jour pour les 15-24 ans"],
+               ["1 sur 10","des 11-14 ans qui vont sur internet est encore connecté à minuit"]],
+        source:"Médiamétrie, L'Année Internet 2025" }
+};
 
 /* =====================================================================
    3. STOCKAGE (Supabase, ou mode démo si la clé est vide)
@@ -461,7 +512,7 @@ function startScreen() {
 
   const slides = [...QUESTIONS.filter(q => q.type !== "text"), ...QUESTIONS.filter(q => q.type === "text")];
   let data = null, view = "collect", s = 0;
-  const hiddenTexts = new Set(), revealed = new Set();
+  const hiddenTexts = new Set(), revealed = new Set(), frShown = new Set();
 
   function react(n) {
     const icons = ["❤️","👍","🔥","💬","😮","🙌"];
@@ -526,33 +577,67 @@ function startScreen() {
       else if (v) { answered++; if (v in counts) counts[v]++; }
     });
     results.append(el("div", "r-n", answered + " parent" + (answered > 1 ? "s ont" : " a") + " répondu" + (q.type === "multi" ? " · plusieurs choix possibles" : "")));
-    if (!answered) { results.append(el("p", "empty", "Pas encore de réponse.")); return; }
 
-    let rows = q.options.map(o => [o, counts[o]]);
-    if (q.type === "multi") rows.sort((a, b) => b[1] - a[1]);
-    const max = Math.max(...rows.map(r => r[1]));
-    const bars = el("div", "bars");
-    rows.forEach(([o, c]) => {
-      const pct = Math.round(c / answered * 100);
-      const row = el("div", "bar-row" + (c === max && c > 0 ? " top" : ""));
-      const track = el("div", "bar-track"), fill = el("div", "bar-fill");
-      track.append(fill);
-      row.append(el("div", "bar-label", o), track, el("div", "bar-pct", pct + " %"));
-      bars.append(row);
-      if (animate) requestAnimationFrame(() => requestAnimationFrame(() => fill.style.width = pct + "%"));
-      else fill.style.width = pct + "%";
-    });
-    results.append(bars);
-
-    if (q.fact) {
-      const f = el("div", "fact");
-      const body = el("div"); body.append(el("b", null, "Le saviez-vous ?"), document.createTextNode(q.fact), el("small", null, q.source));
-      f.append(el("div", "ic", "💡"), body);
-      results.append(f);
+    const fr = FRANCE[q.id], open = fr && frShown.has(q.id);
+    const body = el("div", "r-body" + (open ? " split" : ""));
+    const left = el("div");
+    const h = el("div", "col-h"); h.append(el("span", "dot"), document.createTextNode("Ici, ce soir"));
+    left.append(h);
+    if (!answered) left.append(el("p", "empty", "Pas encore de réponse."));
+    else {
+      let rows = q.options.map(o => [o, counts[o]]);
+      if (q.type === "multi") rows.sort((a, b) => b[1] - a[1]);
+      if (open) rows = rows.filter(r => r[1] > 0 || q.type === "single");
+      left.append(barList(rows.map(([o, c]) => [o, Math.round(c / answered * 100)]), 100, " %", animate));
+    }
+    body.append(left);
+    if (open) body.append(francePanel(fr));
+    results.append(body);
+    if (fr && !open) {
+      const b = el("button", "cta", "🇫🇷  Et en France ?  →");
+      b.addEventListener("click", () => { frShown.add(q.id); draw(false); });
+      results.append(b);
     }
   }
 
-  function move(d) { if (view !== "results") return; s = (s + d + slides.length) % slides.length; draw(true); }
+  function barList(rows, max, unit, animate) {
+    const top = Math.max(...rows.map(r => r[1]));
+    const bars = el("div", "bars");
+    rows.forEach(([label, val]) => {
+      const row = el("div", "bar-row" + (val === top && val > 0 ? " top" : ""));
+      const track = el("div", "bar-track"), fill = el("div", "bar-fill");
+      track.append(fill);
+      row.append(el("div", "bar-label", label), track, el("div", "bar-pct", String(val).replace(".", ",") + unit));
+      bars.append(row);
+      const w = Math.round(val / max * 100) + "%";
+      if (animate) requestAnimationFrame(() => requestAnimationFrame(() => fill.style.width = w));
+      else fill.style.width = w;
+    });
+    return bars;
+  }
+
+  function francePanel(fr) {
+    const p = el("div", "fr");
+    const h = el("div", "fr-h"); h.append(el("span", "fr-pill", "🇫🇷 En France"));
+    p.append(h, el("div", "fr-t", fr.title));
+    if (fr.kind === "bars") p.append(barList(fr.items, fr.max, fr.unit, true));
+    else {
+      const st = el("div", "stats");
+      fr.stats.forEach(([n, t], k) => { const r = el("div", "stat"); r.style.animationDelay = (0.25 + k * 0.35) + "s"; r.append(el("b", null, n), el("span", null, t)); st.append(r); });
+      p.append(st);
+    }
+    if (fr.note) p.append(el("div", "fr-note", fr.note));
+    p.append(el("div", "fr-src", "Source : " + fr.source));
+    return p;
+  }
+
+  function move(d) {
+    if (view !== "results") return;
+    const q = slides[s];
+    if (d > 0 && FRANCE[q.id] && !frShown.has(q.id)) { frShown.add(q.id); draw(false); return; }
+    if (d < 0 && frShown.has(q.id)) { frShown.delete(q.id); draw(false); return; }
+    s = (s + d + slides.length) % slides.length; draw(true);
+  }
   tabC.addEventListener("click", () => setView("collect"));
   tabR.addEventListener("click", () => setView("results"));
   document.getElementById("prev").addEventListener("click", () => move(-1));
