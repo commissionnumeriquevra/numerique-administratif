@@ -385,3 +385,10 @@
 .gm-pill.next{border:2px solid #38bdf8;font-weight:800}
 .gm-pill .gm-pinbtn{border-left:1px solid rgba(148,163,184,.3);opacity:.6}
 .gm-pill .gm-pinbtn:hover{opacity:1;background:rgba(56,189,248,.15)}
+
+/* Suivi commun du groupe : niveaux ouverts pour le groupe */
+.chapter-levels li.is-open{font-weight:700}
+.lv-state{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 4px 2px 9px;border-radius:999px;background:#dcfce7;color:#166534;font-size:.8rem;font-weight:800}
+.lv-state.is-today{background:#7c3aed;color:#fff}
+.lv-state .chip-x{background:transparent;border:0;color:inherit;cursor:pointer;font-size:.8rem;padding:0 4px}
+.chapter-people .chip.behind{background:#ffedd5;color:#9a3412;border-color:#fdba74}

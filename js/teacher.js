@@ -380,8 +380,52 @@
   const missionKey = m => (m.type === "custom" ? "c:" + (m.custom?.templateId || m.custom?.title || m.id) : "m:" + m.type);
   function lockedByType(w) {
     const out = {};
-    (w?.seats || []).forEach(s => missionsOf(s.id).filter(m => !AN.gate.opened(m)).forEach(m => { const k = missionKey(m); (out[k] ||= { k, m, list: [] }).list.push({ m, s }); }));
+    (w?.seats || []).forEach(s => missionsOf(s.id).filter(m => !AN.gate.opened(m) && !w.levels?.[missionKey(m)]).forEach(m => { const k = missionKey(m); (out[k] ||= { k, m, list: [] }).list.push({ m, s }); }));
     return Object.values(out);
+  }
+  /* ---------- suivi commun : niveaux ouverts pour le groupe (workshop.levels) ---------- */
+  const parcoursOfType = t => Object.entries(C.parcours).find(([, p]) => p.steps.includes(t));
+  /** Premier passage en suivi de groupe : on reprend les niveaux déjà commencés par quelqu'un du groupe. */
+  function seedLevels(w) {
+    if (w.levels) return { ...w.levels };
+    const lv = {};
+    w.seats.forEach(s => missionsOf(s.id).filter(m => m.startedAt || m.completedAt || m.status === "done" || !m.locked).forEach(m => {
+      const k = missionKey(m), at = m.startedAt || m.completedAt || m.createdAt || Date.now();
+      lv[k] = Math.min(lv[k] || Infinity, at);
+    }));
+    return lv;
+  }
+  /** Donne un parcours aux participants nommés qui ne l'ont pas encore (arrivés en retard, absents le jour où il a été donné). */
+  async function giveParcours(w, pKey) {
+    const p = C.parcours[pKey]; if (!p) return 0;
+    const targets = w.seats.filter(s => s.displayName && !missionsOf(s.id).some(m => m.parcoursLabel === p.label));
+    if (!targets.length) return 0;
+    const list = [];
+    targets.forEach(s => { const pid = uid().slice(0, 12); p.steps.forEach((t, i) => list.push(AN.model.newMission({ workshopId: w.id, seatId: s.id, teacherUid: w.teacherUid, level: s.level || "beginner", type: t, parcoursId: pid, parcoursLabel: p.label, order: i, locked: true }))); });
+    await T.store.assignMissions(list);
+    return targets.length;
+  }
+  async function openLevel(w, k, silent = false) {
+    const lv = seedLevels(w);
+    lv[k] = Date.now();
+    await startSession(w, true); // ouvrir un niveau = l'atelier a commencé
+    await T.store.updateWorkshop(w.id, { levels: lv });
+    w.levels = lv;
+    const pe = k.startsWith("m:") ? parcoursOfType(k.slice(2)) : null;
+    const added = pe ? await giveParcours(w, pe[0]) : 0;
+    if (!silent) toast(`Niveau ouvert pour tout le groupe : chacun le voit en premier, « 📍 niveau du groupe ». Les absents le retrouveront « à rattraper ».${added ? ` (${added} participant(s) ont reçu le chapitre.)` : ""}`, "good", 7000);
+  }
+  async function closeLevel(w, k) {
+    if (!w.levels?.[k]) return;
+    if (!(await confirmBox({ title: "Refermer ce niveau pour le groupe ?", text: "Ceux qui l'ont déjà commencé le gardent. Les autres ne le verront plus avant que vous le rouvriez.", ok: "Refermer" }))) return;
+    const lv = { ...w.levels }; delete lv[k];
+    await T.store.updateWorkshop(w.id, { levels: lv });
+  }
+  /** Pour un participant : niveaux ouverts au groupe qu'il n'a pas encore réussis (absence, retard). */
+  function behindOf(w, sid, p) {
+    if (!w?.levels) return 0;
+    const last = p.steps.filter(t => w.levels["m:" + t]).sort((a, b) => w.levels["m:" + b] - w.levels["m:" + a])[0]; // le niveau du jour ne compte pas comme un retard
+    return missionsOf(sid).filter(m => m.parcoursLabel === p.label && m.type !== last && w.levels[missionKey(m)] && !(m.status === "done" || m.completedAt)).length;
   }
   function renderUnlock() {
     const el = $("#unlockList"); if (!el) return;
@@ -391,12 +435,8 @@
       : `<p class="muted">Aucune mission verrouillée dans ce groupe : tout ce qui est attribué est ouvert, en atelier comme à la maison.</p>`;
   }
   async function openKey(k) {
-    const w = active(); const r = lockedByType(w).find(x => x.k === k); if (!r) return;
-    try {
-      await startSession(w, true); // ouvrir une mission en séance = l'atelier a commencé
-      await Promise.all(r.list.map(({ m, s }) => T.store.updateMission(w.id, s.id, m.id, { locked: false })));
-      toast(`Ouverte pour ${r.list.length} participant(s) : ils peuvent la faire maintenant, et la refaire à la maison.`, "good", 5000);
-    } catch (e) { toast(e.message, "bad"); }
+    const w = active(); if (!w) return;
+    try { await openLevel(w, k); } catch (e) { toast(e.message, "bad"); }
   }
   function describeChoice() {
     const v = $("#missionTemplate").value || "";
@@ -458,8 +498,12 @@
       return `<article class="chapter-card" style="--ch:${ch.color}">
         <div class="chapter-icon" aria-hidden="true">${ch.icon}</div>
         <div class="chapter-main"><h3>${esc(ch.title)} <small>${esc(ch.duration || "")}</small></h3><p>${esc(ch.summary)}</p>
-          <ol class="chapter-levels">${p.steps.map(t => { const r = lockedByType(active()).find(x => x.k === "m:" + t); return `<li>${C.icon(t)} ${esc(C.missions[t].short)}${r ? ` <button type="button" class="mini-open" data-open-key="m:${t}" title="Ouvrir ce niveau pour le groupe">🔓 Ouvrir (${r.list.length} 🔒)</button>` : ""}</li>`; }).join("")}</ol>
-          ${st ? `<div class="chapter-progress">${st.started ? `▸ ${st.started} / ${st.seats} participant(s) ont ce chapitre · ${st.finished} l'ont terminé${st.per.length ? `<div class="chapter-people">${st.per.map(x => `<span class="chip ${x.done === x.total ? "done" : ""}">${esc(seatName(x.s))} ${x.done}/${x.total}</span>`).join("")}</div>` : ""}` : "Pas encore donné à ce groupe."}</div>` : ""}
+          <ol class="chapter-levels">${(() => { const w = active(), lv = w?.levels || {}; const last = p.steps.filter(t => lv["m:" + t]).sort((a, b) => lv["m:" + b] - lv["m:" + a])[0];
+            return p.steps.map(t => { const k = "m:" + t, at = lv[k];
+              const state = at ? `<span class="lv-state ${t === last ? "is-today" : ""}">${t === last ? "📍 niveau du groupe" : "✅ ouvert"} · ${new Date(at).toLocaleDateString("fr-FR")}<button type="button" class="chip-x" data-close-key="${k}" title="Refermer ce niveau pour le groupe" aria-label="Refermer ce niveau pour le groupe">✕</button></span>`
+                : st?.started ? `<button type="button" class="mini-open" data-open-key="${k}" title="Tout le groupe fera ce niveau ; les absents le retrouveront à rattraper">🔓 Ouvrir pour le groupe</button>` : "";
+              return `<li class="${at ? "is-open" : ""}">${C.icon(t)} ${esc(C.missions[t].short)} ${state}</li>`; }).join(""); })()}</ol>
+          ${st ? `<div class="chapter-progress">${st.started ? `▸ ${st.started} / ${st.seats} participant(s) ont ce chapitre · ${st.finished} l'ont terminé${st.per.length ? `<div class="chapter-people">${st.per.map(x => { const b = behindOf(active(), x.s.id, p); return `<span class="chip ${x.done === x.total ? "done" : ""} ${b ? "behind" : ""}" title="${b ? `${b} niveau(x) ouvert(s) au groupe pas encore réussi(s)` : ""}">${esc(seatName(x.s))} ${x.done}/${x.total}${b ? ` · ⏪ ${b} à rattraper` : ""}</span>`; }).join("")}</div>` : ""}` : "Pas encore donné à ce groupe."}</div>` : ""}
           <div class="chapter-actions">
             ${(ch.lessons || [{ id: "", title: "Projeter la leçon", icon: "📽" }]).map((l, k) => `<button class="cyber-btn ${k ? "secondary" : "primary"} ${gpos.done[`${ch.id}:${l.id}`] ? "gm-done" : gpos.next?.key === `${ch.id}:${l.id}` ? "gm-isnext" : ""}" data-ch="lesson" data-id="${ch.id}" data-lesson="${l.id}" type="button" title="${gpos.done[`${ch.id}:${l.id}`] ? `Faite avec ce groupe le ${new Date(gpos.done[`${ch.id}:${l.id}`]).toLocaleDateString("fr-FR")}` : gpos.next?.key === `${ch.id}:${l.id}` ? "Prochaine séance de ce groupe" : ""}">${gpos.done[`${ch.id}:${l.id}`] ? "✅ " : gpos.next?.key === `${ch.id}:${l.id}` ? "📍 " : ""}${l.icon || "📽"} ${esc(l.title)}</button>`).join("")}
             ${(ch.demos || [{ type: ch.demo, label: "Niveau 1 ensemble" }]).map(d => `<button class="cyber-btn secondary" data-ch="demo" data-id="${ch.id}" data-type="${d.type}" type="button">👥 ${esc(d.label)}</button>`).join("")}
@@ -476,7 +520,8 @@
     const already = new Set(seats.filter(s => missionsOf(s.id).some(m => m.parcoursLabel === p.label)).map(s => s.id));
     const targets = seats.filter(s => !already.has(s.id));
     if (!targets.length) return toast("Tous les participants ont déjà ce chapitre.", "info");
-    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux, au niveau de difficulté de chacun. Pendant un atelier démarré (bouton 🏫 Démarrer l'atelier), les niveaux s'ouvrent tout seuls, l'un après l'autre. Chaque niveau commencé en atelier reste ouvert à la maison ; ceux pas encore vus restent verrouillés chez soi.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
+    const first = !p.steps.some(t => w.levels?.["m:" + t]);
+    if (!(await confirmBox({ title: `Donner le chapitre « ${ch.title} » ?`, text: `${targets.length} participant(s) recevront les ${p.steps.length} niveaux.${first ? " Le niveau 1 s'ouvre tout de suite pour tout le groupe." : ""} Ensuite, c'est vous qui ouvrez chaque niveau « pour le groupe » (onglet Chapitres) : tout le monde fait le même, et ceux qui étaient absents retrouvent les niveaux manqués « à rattraper ». Un niveau commencé en atelier reste ouvert à la maison ; les autres restent verrouillés chez soi.${already.size ? ` (${already.size} participant(s) l'ont déjà.)` : ""}`, ok: "Donner le chapitre" }))) return;
     const list = [];
     targets.forEach(s => {
       const pid = uid().slice(0, 12);
@@ -485,7 +530,8 @@
     try {
       await T.store.assignMissions(list);
       await Promise.all(targets.map(s => T.store.sendMessage(w.id, s.id, AN.model.newMessage({ workshopId: w.id, seatId: s.id, teacherUid: w.teacherUid, from: "system", subject: "Nouveau chapitre", text: `Le chapitre « ${ch.title} » vous attend : ${p.steps.length} niveaux. Ouvrez « Mes missions » et commencez par le niveau 1.` }))));
-      toast(`Chapitre donné à ${targets.length} participant(s).`, "good");
+      if (first) await openLevel(w, "m:" + p.steps[0], true);
+      toast(`Chapitre donné à ${targets.length} participant(s).${first ? " Le niveau 1 est ouvert pour tout le groupe." : ""}`, "good", 6000);
       AN.lesson.close();
     } catch (e) { console.error(e); toast(e.message, "bad", 7000); }
   }
@@ -1105,6 +1151,7 @@
       const qr = e.target.closest("[data-qr]"); if (qr) { const r = quickReplies()[qr.dataset.qr]; const ta = $("#teacherReplyText"); ta.value = AN.quickReplies.fill(r.text); T.qrPicked = r.cat; ta.focus(); return; }
       if (e.target.closest("#sendTeacherReply")) return sendReply();
       const ok = e.target.closest("[data-open-key]"); if (ok) return openKey(ok.dataset.openKey);
+      const ck = e.target.closest("[data-close-key]"); if (ck) { const w = active(); return w && closeLevel(w, ck.dataset.closeKey).catch(er => toast(er.message, "bad")); }
       const lk = e.target.closest("[data-lock-mission]");
       if (lk) { const w = active(); const m = missionsOf(lk.dataset.seat).find(x => x.id === lk.dataset.lockMission); if (m) return T.store.updateMission(w.id, lk.dataset.seat, m.id, { locked: !m.locked }).catch(er => toast(er.message, "bad")); return; }
       const dm = e.target.closest("[data-del-mission]");

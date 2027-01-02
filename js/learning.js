@@ -359,10 +359,19 @@
   /* Verrou « à découvrir en atelier » : une mission verrouillée s'ouvre toute seule PENDANT un atelier démarré
      par le formateur. Une fois commencée en atelier (startedAt), elle reste ouverte à la maison. */
   const sessionOn = w => !!(w?.session && Date.now() >= w.session.start && Date.now() < w.session.end);
+  /* Suivi commun du groupe : le formateur ouvre un niveau « pour le groupe » (workshop.levels[clé] = date).
+     Pendant l'atelier, seuls les niveaux ouverts pour le groupe se débloquent : tout le monde fait la même chose,
+     et celui qui était absent retrouve les niveaux manqués « à rattraper ». Sans workshop.levels (anciens groupes),
+     l'ancien fonctionnement reste : tout s'ouvre pendant l'atelier. */
+  const keyOf = m => (m.type === "custom" ? "c:" + (m.custom?.templateId || m.custom?.title || m.id) : "m:" + m.type);
+  const groupMode = w => !!(w && w.levels);
+  const groupOpen = (m, w) => !groupMode(w) || !!w.levels[keyOf(m)];
   AN.gate = {
-    sessionOn,
+    sessionOn, keyOf, groupMode, groupOpen,
     opened: m => !m.locked || m.status === "done" || !!m.completedAt || !!m.startedAt,
-    locked: (m, w) => !AN.gate.opened(m) && !sessionOn(w)
+    locked: (m, w) => !AN.gate.opened(m) && !(sessionOn(w) && groupOpen(m, w)),
+    /** Le niveau « du jour » d'une liste : le dernier ouvert pour le groupe. */
+    today: (ms, w) => groupMode(w) ? ms.filter(m => w.levels[keyOf(m)]).sort((a, b) => w.levels[keyOf(b)] - w.levels[keyOf(a)] || (b.order || 0) - (a.order || 0))[0] || null : null
   };
   AN.learning = { SKILLS, STAGES, MASTERY, skill, skillOfType, attemptsOf, skillState, profile, profileFor, readyNext, decide, overview, STATUS, DAY, KIND };
 })(window.AN);

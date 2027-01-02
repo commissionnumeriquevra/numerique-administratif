@@ -227,3 +227,38 @@ body.hc #missionContent .help-tip{border:2px solid #000;background:#fff;color:#0
 .consigne .c-done span{background:#dcfce7;color:#166534}
 body.hc .consigne .c-goal b{color:#000;text-decoration:underline}
 .consigne.c-struct > .speak-btn{position:absolute;top:6px;right:10px;margin:0}
+
+/* ---------- Suivi commun du groupe (espace participant) ---------- */
+.now-banner{display:flex;align-items:center;gap:16px;padding:16px 18px;margin:0 0 14px;border-radius:18px;background:linear-gradient(135deg,#ede9fe,#e0f2fe);border:3px solid #7c3aed}
+.now-banner.ok{border-color:#16a34a;background:#f0fdf4}
+.now-banner .nb-ic{font-size:2.2rem}
+.now-banner div{flex:1;display:flex;flex-direction:column;gap:2px}
+.now-banner small{font-size:1rem;color:#4c1d95;font-weight:700}
+.now-banner strong{font-size:1.35rem;color:#1e1b4b}
+.now-banner .primary{font-size:1.15rem;padding:14px 26px}
+.parcours-block.group-mode{border-style:solid;background:#fff}
+.parcours-block.group-mode .parcours-head{font-size:1.1rem}
+.lvl-strip{list-style:none;display:flex;gap:6px;margin:12px 0 4px;padding:0}
+.lvl-strip li{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.lvl-strip b{width:100%;max-width:54px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;border:2px solid #e5e7eb;background:#f9fafb;color:#9ca3af}
+.lvl-strip span{font-size:.8rem;color:#6b7280;font-weight:700;white-space:nowrap}
+.lvl-strip .lv-done b{background:#dcfce7;border-color:#86efac;color:#166534}
+.lvl-strip .lv-today b{background:#7c3aed;border-color:#7c3aed;color:#fff;box-shadow:0 0 0 4px #ddd6fe}
+.lvl-strip .lv-today span{color:#5b21b6}
+.lvl-strip .lv-catchup b{background:#fff7ed;border-color:#fb923c;color:#c2410c}
+.lvl-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:#4b5563;margin-bottom:8px}
+.lvl-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid #e5e7eb;background:#f9fafb}
+.lvl-legend i.lv-done{background:#dcfce7;border-color:#86efac}.lvl-legend i.lv-today{background:#7c3aed;border-color:#7c3aed}.lvl-legend i.lv-catchup{background:#fff7ed;border-color:#fb923c}
+.gp-sec{margin-top:14px}
+.gp-sec h3,.gp-sec summary{font-size:1.1rem;margin:0 0 4px;font-weight:800;color:#1f2937}
+.gp-sec h3 small,.gp-sec summary small{font-weight:600;color:#6b7280;font-size:.88rem}
+.gp-sec summary{cursor:pointer;padding:8px 0}
+.gp-sec.today .mission-card{border-width:3px;border-color:#7c3aed}
+.gp-sec.catch .mission-card{border-color:#fdba74;background:#fffbf5}
+.gp-ok{margin:4px 0;font-weight:700;color:#166534}
+.gp-later{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.gp-later span{background:#f3f4f6;border-radius:999px;padding:5px 11px;font-size:.92rem;color:#4b5563}
+.lv-num{display:inline-block;background:#f1ecfb;color:#5b21b6;border-radius:8px;padding:1px 7px;font-size:.85rem;margin-right:4px}
+.status-tag.catch{background:#ffedd5;color:#9a3412}
+@media (max-width:760px){.lvl-strip span{display:none}.now-banner{flex-wrap:wrap}.now-banner .primary{width:100%}}
+body.hc .lvl-strip .lv-today b{background:#000;color:#fff}

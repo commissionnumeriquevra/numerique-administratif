@@ -55,7 +55,8 @@
       refreshVisible();
     }));
     const beat = () => store.updateMySeat(workshop.id, seat.id, { lastSeen: Date.now() }).catch(() => {});
-    state.heartbeat = setInterval(beat, 40000);
+    // toutes les 40 s : signe de vie, et mise à jour de l'écran (l'atelier peut se terminer tout seul)
+    state.heartbeat = setInterval(() => { beat(); if (document.body.dataset.screen === "studentDashboard" && !RV) renderDashboard(); }, 40000);
   }
   function stopWatchers() {
     state.unsubs.forEach(u => { try { u(); } catch (e) {} });
@@ -162,14 +163,15 @@
     const n = m.score.attempts || 1;
     return `<div class="mc-score ${AN.scoreTone ? AN.scoreTone(b.s, b.t) : ""}" title="Meilleur score"><b>${b.s}</b><span>/${b.t}</span><small>${n > 1 ? `${n} essais` : "1 essai"}</small></div>`;
   }
-  function missionCard(m, locked, prevLabel) {
+  function missionCard(m, locked, prevLabel, cat) {
     const label = missionLabel(m);
     const ok = succeeded(m);
     const retrying = ok && m.status !== "done";
     const b = bestOf(m);
     const perfect = b && b.s >= b.t;
     const tlock = AN.gate.locked(m, state.workshop); // verrou formateur : s'ouvre pendant l'atelier, reste ouverte ensuite
-    const status = tlock ? `<span class="status-tag">🔒 À découvrir en atelier</span>`
+    const status = tlock ? (cat === "catchup" ? `<span class="status-tag catch">⏪ À rattraper en atelier</span>` : `<span class="status-tag">🔒 À découvrir en atelier</span>`)
+      : cat === "catchup" && !ok && m.status !== "in_progress" ? `<span class="status-tag catch">⏪ À rattraper</span>`
       : locked ? `<span class="status-tag">🔒 Pas encore</span>`
       : retrying ? `<span class="status-tag doing">↺ Nouvel essai en cours</span>`
       : ok ? (b && b.s / b.t < (AN.learning?.MASTERY || 0.7) ? `<span class="status-tag doing">✓ Terminée · à retravailler</span>` : `<span class="status-tag done">✓ Réussie</span>`)
@@ -188,7 +190,7 @@
       <div class="mission-card-main"><strong>${esc(label)}</strong>
         <div><span class="level-tag">${esc(levelName(m.level))}</span> ${m.home ? `<span class="status-tag home">🏠 À faire à la maison</span> ` : ""}${status}${quiz}</div>
         ${locked && !tlock ? `<small>Se débloque après : ${esc(prevLabel)}</small>` : ""}
-        ${tlock ? `<small>Elle s'ouvrira pendant l'atelier. Ensuite, vous pourrez la refaire chez vous.</small>` : ""}
+        ${tlock ? `<small>${cat === "catchup" ? "Le groupe l'a déjà faite. Elle s'ouvrira pour vous au prochain atelier : le formateur vous aidera à la rattraper." : cat === "today" ? "C'est le niveau du groupe : on le fait ensemble au prochain atelier. Ensuite, vous pourrez le refaire chez vous." : "Elle s'ouvrira pendant l'atelier. Ensuite, vous pourrez la refaire chez vous."}</small>` : ""}
       </div>
       ${ok ? scoreBadge(m) : ""}
       <div class="mc-actions">${actions}</div>
@@ -260,6 +262,7 @@
     const el = $("#studentReview"); if (!el) return;
     const card = el.closest("section");
     if (RV) return drawReview();
+    if (AN.gate.groupMode(state.workshop) && AN.gate.sessionOn(state.workshop)) { card?.classList.add("hidden"); el.innerHTML = ""; return; }
     const prof = AN.learning.profileFor(state.missions, state.seat, state.workshop);
     const p = AN.review.todaySkill(prof);
     if (!p) { card?.classList.add("hidden"); el.innerHTML = ""; return; }
@@ -310,13 +313,60 @@
     AN.missions.restart(level ? { level } : {});
   }
 
+  /* ---------- suivi commun du groupe : frise + « aujourd'hui / à rattraper / déjà fait / plus tard » ---------- */
+  function catOf(m, today, w) {
+    if (succeeded(m)) return "done";
+    if (today && m.id === today.id) return "today";
+    if ((AN.gate.groupMode(w) && w.levels[AN.gate.keyOf(m)]) || AN.gate.opened(m)) return "catchup";
+    return "later";
+  }
+  function stripHTML(g, cats) {
+    const TXT = { done: "fait", today: "niveau du groupe", catchup: "à rattraper", later: "prochainement" };
+    return `<ol class="lvl-strip" aria-label="Où j'en suis dans ce chapitre">${g.map((m, i) => `<li class="lv-${cats[i]}" title="Niveau ${i + 1} · ${esc(missionLabel(m))} : ${TXT[cats[i]]}"><b>${cats[i] === "done" ? "✓" : cats[i] === "today" ? "📍" : cats[i] === "catchup" ? "⏪" : i + 1}</b><span>Niv. ${i + 1}</span></li>`).join("")}</ol>
+      <div class="lvl-legend"><span><i class="lv-done"></i> fait</span><span><i class="lv-today"></i> niveau du groupe</span>${cats.includes("catchup") ? `<span><i class="lv-catchup"></i> à rattraper</span>` : ""}<span><i class="lv-later"></i> prochainement</span></div>`;
+  }
+  function groupBlock(g) {
+    const w = state.workshop;
+    const today = AN.gate.today(g, w);
+    const cats = g.map(m => catOf(m, today, w));
+    const done = cats.filter(c => c === "done").length;
+    const idx = m => g.indexOf(m) + 1;
+    const card = (m, cat) => missionCard(m, false, "", cat).replace('<strong>', `<strong><span class="lv-num">Niv. ${idx(m)}</span> `);
+    const todayDone = today && succeeded(today);
+    const catch_ = g.filter((m, i) => cats[i] === "catchup");
+    const dones = g.filter((m, i) => cats[i] === "done");
+    const later = g.filter((m, i) => cats[i] === "later");
+    const parts = [];
+    parts.push(`<div class="gp-sec today"><h3>📍 Le niveau du groupe</h3>${today
+      ? (todayDone ? `<p class="gp-ok">✅ Vous avez terminé le niveau du groupe. Bravo !${catch_.length ? " Il vous reste un niveau à rattraper, juste en dessous." : " Vous pouvez le refaire pour améliorer votre score, ou attendre le groupe."}</p>${card(today, "done")}` : card(today, "today"))
+      : `<p class="muted">Le formateur n'a pas encore ouvert de niveau. Il l'ouvrira pendant l'atelier : il apparaîtra ici.</p>`}</div>`);
+    if (catch_.length) parts.push(`<div class="gp-sec catch"><h3>⏪ À rattraper <small>· le groupe les a faits pendant votre absence</small></h3>${catch_.map(m => card(m, "catchup")).join("")}</div>`);
+    if (dones.length && !(todayDone && dones.length === 1)) parts.push(`<details class="gp-sec done"><summary>✓ Déjà faits (${dones.length}) <small>· pour revoir ou améliorer un score</small></summary>${dones.filter(m => !(todayDone && m.id === today.id)).map(m => card(m, "done")).join("")}</details>`);
+    if (later.length) parts.push(`<div class="gp-sec later"><h3>🔒 Pour les prochains ateliers</h3><p class="gp-later">${later.map(m => `<span>Niv. ${idx(m)} · ${esc(C.missions[m.type]?.short || missionLabel(m))}</span>`).join("")}</p><small class="muted">On les découvrira ensemble, dans l'ordre.</small></div>`);
+    return `<div class="parcours-block group-mode"><div class="parcours-head"><strong>${esc(g[0].parcoursLabel || "Parcours")}</strong><span>${done} / ${g.length} faits</span></div>
+      ${stripHTML(g, cats)}${parts.join("")}</div>`;
+  }
+  /** Bandeau en haut : ce que le groupe fait maintenant (pendant l'atelier). */
+  function nowBanner(groups) {
+    const w = state.workshop;
+    if (!AN.gate.groupMode(w) || !AN.gate.sessionOn(w)) return "";
+    const todays = Object.values(groups).map(g => AN.gate.today(g, w)).filter(Boolean).sort((a, b) => w.levels[AN.gate.keyOf(b)] - w.levels[AN.gate.keyOf(a)]);
+    const t = todays[0]; if (!t) return "";
+    const ok = succeeded(t);
+    return `<div class="now-banner ${ok ? "ok" : ""}"><span class="nb-ic" aria-hidden="true">📍</span><div><small>En atelier, aujourd'hui, tout le groupe fait :</small><strong>${esc(missionLabel(t))}</strong>${ok ? `<small>✅ Vous l'avez terminé.</small>` : ""}</div>
+      ${ok ? "" : `<button type="button" class="primary" data-open-mission="${t.id}">${t.status === "in_progress" ? "Continuer" : "Commencer"}</button>`}</div>`;
+  }
+
   function renderDashboard() {
     if (!state.seat) return;
     document.querySelectorAll("[data-student-name]").forEach(e => e.textContent = state.seat.displayName || "");
     $("#studentWorkshopLabel").textContent = `${state.workshop?.name || "Atelier"} · niveau ${levelName(state.seat.level || "beginner")}`;
     const { groups, solo, locked } = orderedMissions();
     const parts = [];
+    const gm = AN.gate.groupMode(state.workshop);
+    if (gm) parts.push(nowBanner(groups));
     Object.values(groups).forEach(g => {
+      if (gm) return parts.push(groupBlock(g));
       const done = g.filter(m => m.status === "done").length;
       parts.push(`<div class="parcours-block"><div class="parcours-head"><strong>${esc(g[0].parcoursLabel || "Parcours")}</strong><span>${done} / ${g.length}</span></div>
         <div class="progress-track light"><span style="width:${(done / g.length) * 100}%"></span></div>
